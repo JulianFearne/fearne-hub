@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from './context/AuthContext.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
@@ -33,7 +34,6 @@ import Frogger from './pages/games/frogger/Frogger.jsx'
 import Checkers from './pages/games/checkers/Checkers.jsx'
 import GemClash from './pages/games/gem-clash/GemClash.jsx'
 import GravityWell from './pages/games/gravity-well/GravityWell.jsx'
-import Emberdelve from './pages/games/emberdelve/Emberdelve.jsx'
 import IQPuzzler from './pages/games/iq-puzzler/IQPuzzler.jsx'
 import Chess from './pages/games/chess/Chess.jsx'
 import HighScores from './pages/games/HighScores.jsx'
@@ -88,7 +88,6 @@ const ROUTE_HEADERS = {
   '/games/checkers': { title: 'Checkers', back: '/games' },
   '/games/gem-clash': { title: 'Gem Clash', back: '/games', fill: true },
   '/games/gravity-well': { title: 'Gravity Well', back: '/games', fill: true },
-  '/games/emberdelve': { title: 'Emberdelve', back: '/games', fill: true },
   '/games/iq-puzzler': { title: 'IQ Puzzler Pro', back: '/games', fill: true },
   '/games/chess': { title: 'Chess', back: '/games' },
   '/games/scores': { title: 'High scores', back: '/games' },
@@ -96,6 +95,15 @@ const ROUTE_HEADERS = {
   '/workouts': { title: 'Workouts', tab: true },
   '/workouts/tracker': { title: 'Workout', back: '/workouts' },
   '/workouts/history': { title: 'History', back: '/workouts' },
+}
+
+// Leaves the React app for a static page served alongside it (a game build
+// in public/), replacing the history entry so Back returns to the hub.
+function FullPageRedirect({ href }) {
+  useEffect(() => {
+    window.location.replace(href)
+  }, [href])
+  return null
 }
 
 function HubShell({ children }) {
@@ -396,14 +404,8 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/games/emberdelve"
-          element={
-            <ProtectedRoute>
-              <Emberdelve />
-            </ProtectedRoute>
-          }
-        />
+        {/* Emberdelve moved to its own repo and lives at /emberdelve/; old links still land there. */}
+        <Route path="/games/emberdelve" element={<FullPageRedirect href="/emberdelve/" />} />
         <Route
           path="/games/chess"
           element={

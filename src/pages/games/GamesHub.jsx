@@ -4,7 +4,7 @@
 // roadmap is visible without needing a route yet. An entry with `href` instead
 // of `to` is a static page outside the React app (e.g. CARVE's Godot web build in
 // public/carve/, Marginalia's build in public/idle/, or Wayhaven's in
-// public/wayhaven/), so it
+// public/wayhaven/, Emberdelve's in public/emberdelve/), so it
 // gets a plain link and a full page load.
 //
 // The list is sorted and grouped alphabetically at render time (source order
@@ -207,10 +207,10 @@ const GAMES = [
   {
     key: 'emberdelve',
     title: 'Emberdelve',
-    blurb: 'A 3D roguelike for one thumb. Guide a little candle down through a dark keep, take a new power after every room, pick your door and face the Warden every fifth floor. One life, a fresh delve every time.',
+    blurb: 'Julian’s 3D roguelike for one thumb. Guide a little candle down through a dark keep, take a new power after every room, pick your door and face a different boss in each zone. One life a run, but every delve earns wax for lasting upgrades.',
     icon: 'flame',
-    to: '/games/emberdelve',
-    tags: ['1 player, offline'],
+    href: '/emberdelve/',
+    tags: ['1 player'],
     live: true,
   },
   {

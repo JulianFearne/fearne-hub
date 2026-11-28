@@ -55,9 +55,15 @@ export default function HighScores() {
       <div className="lb-page-table">
         <Board key={`${game}-${board}`} game={game} board={board} />
       </div>
-      <Link className="lb-page-play" to={SCORE_GAMES[game].to}>
-        Play {SCORE_GAMES[game].title} →
-      </Link>
+      {SCORE_GAMES[game].href ? (
+        <a className="lb-page-play" href={SCORE_GAMES[game].href}>
+          Play {SCORE_GAMES[game].title} →
+        </a>
+      ) : (
+        <Link className="lb-page-play" to={SCORE_GAMES[game].to}>
+          Play {SCORE_GAMES[game].title} →
+        </Link>
+      )}
     </div>
   )
 }

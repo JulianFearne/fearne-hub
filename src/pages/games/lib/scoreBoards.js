@@ -66,9 +66,11 @@ export const SCORE_GAMES = {
       wizard: { label: 'Wizard', order: 'low', format: formatTime },
     },
   },
+  // Emberdelve lives in its own repo and is served from public/emberdelve/
+  // (`href`, a full page load); its board id must match that repo's.
   emberdelve: {
     title: 'Emberdelve',
-    to: '/games/emberdelve',
+    href: '/emberdelve/',
     boards: {
       run: { label: 'Best delve', order: 'high', format: points },
     },

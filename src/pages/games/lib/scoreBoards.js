@@ -68,13 +68,15 @@ export const SCORE_GAMES = {
   },
   // Emberdelve lives in its own repo and is served from public/emberdelve/
   // (`href`, a full page load); its board ids must match that repo's
-  // src/lib/scoreBoards.js. `endless` holds runs carried on past room 20.
+  // src/lib/scoreBoards.js. `endless` holds runs carried on past room 20;
+  // `quick` holds the 10-room quick delve.
   emberdelve: {
     title: 'Emberdelve',
     href: '/emberdelve/',
     boards: {
       run: { label: 'Best delve', order: 'high', format: points },
       endless: { label: 'Endless delve', order: 'high', format: points },
+      quick: { label: 'Quick delve', order: 'high', format: points },
     },
   },
   'gravity-well': {

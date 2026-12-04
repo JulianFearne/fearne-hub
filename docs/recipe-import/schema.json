@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fearne Hub recipe import",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["title", "category", "ingredients", "steps"],
+    "properties": {
+      "title": { "type": "string", "minLength": 1 },
+      "category": { "enum": ["starter", "main", "dessert", "snack", "drink"] },
+      "emoji": { "type": "string" },
+      "serves": { "type": "number" },
+      "time": { "type": "string" },
+      "difficulty": { "enum": ["Easy", "Medium", "Hard"] },
+      "tags": { "type": "array", "items": { "type": "string" } },
+      "ingredients": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": ["group"],
+              "properties": { "group": { "type": "string" } },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": ["name"],
+              "properties": {
+                "name": { "type": "string" },
+                "amount": { "type": "string" }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "steps": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+      "notes": { "type": "string" }
+    }
+  }
+}

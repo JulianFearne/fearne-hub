@@ -1,0 +1,23 @@
+[
+  {
+    "title": "Spaghetti and Meatballs",
+    "category": "main",
+    "emoji": "🍝",
+    "serves": 4,
+    "time": "45 min",
+    "difficulty": "Medium",
+    "tags": ["Comfort Food", "Kid-Friendly"],
+    "ingredients": [
+      { "group": "Meatballs" },
+      { "name": "Minced beef", "amount": "500g" },
+      { "name": "Garlic cloves, minced", "amount": "2" },
+      { "group": "Sauce" },
+      { "name": "Tomato passata", "amount": "500g" }
+    ],
+    "steps": [
+      "Brown the meatballs in a hot pan, about 8 minutes.",
+      "Add the sauce and simmer for 20 minutes."
+    ],
+    "notes": "Freezes well before the pasta is added."
+  }
+]

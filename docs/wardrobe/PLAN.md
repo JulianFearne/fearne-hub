@@ -77,7 +77,7 @@ All thresholds come from the profile (`rules`, palette verdicts, occasions), so 
 Local single-file app plus engine, profile, tests and docs. **Exit:** Julian uses it with real photos for two weeks and notes what's missing or wrong.
 
 ### Phase 2a: two-week test on the hub (now)
-- The same single-file app is built a second time with a Supabase storage adapter and served from `public/wardrobe/`, the same way CARVE and Marginalia are hosted.
+- The same single-file app is built a second time with a Supabase storage adapter and served from `public/wardrobe/`, the same way CARVE is hosted.
 - It shares fearne.org's origin, so the hub login carries over.
 - Data goes in one owner-only row (`wardrobe_state`) and photos in a private bucket. Setup: run `_reference/wardrobe-state-schema.sql` once.
 - A Wardrobe tile sits on Home, replacing the "This week's meals" tile (the banner above already opens the meal plan). Anyone in the family can open it, but each person only ever sees their own wardrobe.

@@ -41,6 +41,9 @@ const ROCKET_DAMAGE = 35
 const ROCKET_EVERY = 0.7
 const AMMO_MAX = 6
 const MISSILE_TURN = 2.6
+// Freighters won't build on a planet that's been shot at this recently, so
+// a raider has time to flatten the lot and land before anything comes back.
+const REBUILD_AFTER = 25
 export const SAVE_VERSION = 1
 
 // What the labs invent, in order, and how much research each takes in all.
@@ -122,6 +125,7 @@ export function angleDiff(to, from) {
 
 export const hasInstall = (p) => !!(p.base || p.colony || p.port)
 export const installNeed = (p) => BUILD_ORDER.find((k) => !p[k]) ?? null
+const underFire = (game, p) => game.time - p.hitAt < REBUILD_AFTER
 export const planetById = (game, id) => game.planets[id]
 export const fighterOf = (game, owner) => game.ships.find((s) => s.kind === 'fighter' && s.owner === owner) ?? null
 
@@ -491,7 +495,7 @@ function pickNeed(game, empire, from, skip = null) {
   const claimed = new Set(game.ships.filter((s) => s.kind === 'freighter' && s.owner === empire.id && s !== skip && !s.returning).map((s) => s.target))
   let best = null
   for (const p of game.planets) {
-    if (p.owner !== empire.id || claimed.has(p.id)) continue
+    if (p.owner !== empire.id || claimed.has(p.id) || underFire(game, p)) continue
     const need = installNeed(p)
     if (!need) continue
     const score = BUILD_ORDER.indexOf(need) * 4000 + Math.hypot(p.x - from.x, p.y - from.y)
@@ -700,7 +704,7 @@ function stepFighter(game, s, dt) {
 function stepFreighter(game, f, dt) {
   const e = game.empires[f.owner]
   let t = game.planets[f.target]
-  if (!f.returning && (t.owner !== f.owner || !installNeed(t))) {
+  if (!f.returning && (t.owner !== f.owner || !installNeed(t) || underFire(game, t))) {
     const next = pickNeed(game, e, f, f)
     if (next) t = next
     else {

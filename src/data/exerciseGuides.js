@@ -80,6 +80,7 @@ const FAMILIES = [
     variants: {
       "Cable or band face pull": "Rope or band at head height, pulled towards the face.",
       "Band face pull": "Band anchored to the rack at head height.",
+      "Face pull": "Rope on a cable at head height, or a band anchored there.",
     },
     setup: [
       "Anchor at head height. Hold the ends with palms facing in or down.",
@@ -180,6 +181,7 @@ const FAMILIES = [
       "Kneeling pushup": "From the knees, with hips in line between knees and shoulders, not bent at the hips.",
       "Half way pushup": "Full push-up position, lowering only halfway (elbows to about 90 degrees) and pressing back up.",
       "Normal pushup": "The full version: chest to a fist's height from the floor, then press to straight arms.",
+      "Pushup": "The full version: chest to a fist's height from the floor, then press to straight arms.",
       "Full push-up on push-up bars": "Hands on push-up bars keeps the wrists straight and lets you go a little deeper.",
       "Full push-up on push-up bars, higher reps": "Same full push-up, chasing more clean reps. Stop the set when the body line goes.",
       "Push-up negatives on push-up bars": "From the toes, lower over 3 to 5 seconds, then drop the knees to come back up.",
@@ -370,6 +372,7 @@ const FAMILIES = [
       "Parallel bar dips, band assisted": "Band looped over the bars and under the knees or feet to take some weight.",
       "Parallel bar negative dips": "Jump or step to the top, then lower over 3 to 5 seconds.",
       "Parallel bar dips, full": "Full dip on parallel bars.",
+      "Dips": "Full dip on parallel bars.",
       "Wide grip dips": "Bars wider than shoulder width. Lean forward a little more for chest.",
       "Weighted dips": "Add weight with a dip belt or backpack once 3 sets of 12 or more are easy.",
       "Ring support hold": "Hold the top position on rings, arms straight and turned slightly out. The rings will shake: fight to keep them still.",
@@ -406,6 +409,7 @@ const FAMILIES = [
       "Horizontal pulls, legs bent": "Lie under a sturdy table or low bar, knees bent, and pull your chest up to it.",
       "Horizontal pulls": "Under a table or low bar with the legs straight.",
       "Inverted rows, legs bent": "Under a bar or rings at waist height, knees bent and feet flat.",
+      "Inverted row": "Under a bar or rings at waist height, body straight, pulling the chest up.",
       "Inverted rows, legs straight": "Legs straight with the heels on the floor.",
       "Inverted rows, one leg extended": "One leg straight in the air. Swap legs each set.",
       "Inverted rows, legs elevated": "Feet on a bench so the body is horizontal or lower.",
@@ -501,6 +505,7 @@ const FAMILIES = [
       "Band-assisted pull-up, light band": "Thinner band for less help.",
       "Half pullup": "Upper half only: from elbows at 90 degrees to chin over the bar.",
       "Pull up": "Full pull-up from a dead hang to chin over the bar.",
+      "Chin-up": "Palms facing you, from a dead hang to chin over the bar.",
       "Close grip pullup": "Hands close together.",
       "Wide grip pullup": "Hands well outside the shoulders.",
       "Uneven pullup": "One hand on the bar, the other holding a towel or lower grip. Do both sides.",
@@ -544,6 +549,8 @@ const FAMILIES = [
       "Bodyweight squat, full comfortable depth": "Only as deep as the back stays neutral and the heels stay down.",
       "Tempo squat, 3s down, 1s pause": "3 seconds down, pause 1 second at the bottom, then stand.",
       "Goblet squat, light dumbbell": "A light dumbbell held upright against the chest.",
+      "Goblet squat": "A dumbbell or kettlebell held upright against the chest.",
+      "Squat": "Bodyweight or holding a weight, down as deep as is comfortable.",
       "Goblet squat, moderate dumbbell": "Heavier dumbbell at the chest. Elbows point down between the knees.",
       "Goblet squat, heavier dumbbell": "Heavier again. Keep adding small jumps when you hit the top of the range.",
     },
@@ -568,6 +575,7 @@ const FAMILIES = [
       "Bulgarian split squats": "Back foot on a bench behind you, front foot far enough forward that the knee stays over the foot.",
       "Rear-foot-elevated split squat, holding the rack": "Back foot on the bench, one hand on the rack for balance.",
       "Rear-foot-elevated split squat with dumbbells": "Back foot on the bench, a dumbbell in each hand.",
+      "Split squat": "One foot forward, one back, dropping the back knee straight down. Reps are each side.",
       "Split squat holding the rack, short range": "Long stance, torso tall, lower a few inches and stand.",
       "Split squat holding the rack, full range": "Lower until the back knee nearly touches the floor.",
       "Split squat, no support": "No hand support, so balance is part of the work.",
@@ -816,6 +824,8 @@ const FAMILIES = [
   {
     variants: {
       "Single-arm dumbbell row, light": "A light dumbbell. Reps are each side.",
+      "Dumbbell row": "One hand and knee on a bench, the other arm rowing. Reps are each side.",
+      "Single-arm dumbbell row": "One hand on a bench, the other arm rowing. Reps are each side.",
       "Single-arm dumbbell row, moderate": "A heavier dumbbell. Reps are each side.",
     },
     setup: [
@@ -860,6 +870,7 @@ const FAMILIES = [
       "Heel slides": "Lying on the back, knees bent, slide one heel away along the floor and back. Reps are each side.",
       "Tabletop toe taps": "Knees over hips at 90 degrees, lower one foot to tap the floor and return.",
       "Dead bug, arms only": "Legs held in tabletop while the arms reach overhead in turn.",
+      "Dead bug": "Opposite arm and leg reach away in turn while the low back stays down.",
       "Dead bug, legs only": "Arms still, lower one foot at a time.",
       "Dead bug, opposite arm and leg": "Reach one arm overhead and straighten the opposite leg together.",
       "Dead bug, opposite arm and leg, leg straighter": "Same as above, with the leg extending lower and straighter.",
@@ -885,6 +896,7 @@ const FAMILIES = [
       "Bird dog": "On hands and knees, reach one arm forward and the opposite leg back. Reps are each side.",
       "Half-kneeling Pallof press": "Half kneeling side-on to a band anchored at chest height, press the band straight out and back.",
       "Standing Pallof press": "Standing side-on to the anchor, feet hip width.",
+      "Pallof press": "Side-on to a band or cable, pressing the handle straight out and resisting the twist.",
     },
     setup: [
       "Get set with the spine neutral and the stomach gently braced.",
@@ -914,6 +926,7 @@ const FAMILIES = [
       "Banded hip thrust": "Hip thrust with a band just above the knees.",
       "Dumbbell hip thrust": "A dumbbell resting on the hips, padded with a towel.",
       "Barbell hip thrust": "Bar padded across the hips. Start with the empty bar.",
+      "Hip thrust": "Upper back on a bench, weight across the hips if you're using one.",
     },
     setup: [
       "Feet flat, hip width, close enough that the shins are vertical at the top.",
@@ -1005,6 +1018,421 @@ const FAMILIES = [
       "Arching the back off the bench.",
     ],
   },
+
+  // ======================================================================
+  // Gym: dumbbells, barbells, cables and machines
+  // ======================================================================
+  {
+    variants: {
+      "Bicep curl": "Dumbbells by the sides, palms facing forward, curled to the shoulders.",
+      "Dumbbell bicep curl": "Both dumbbells together, palms facing forward.",
+      "Alternating dumbbell curl": "One arm at a time, the other waiting straight by your side.",
+      "Barbell curl": "Bar held shoulder width, palms facing forward.",
+      "EZ bar curl": "Hands on the angled part of the EZ bar, which is kinder on the wrists.",
+      "Wide grip bicep curl": "Hands wider than the shoulders, which works the inner (short) head more.",
+      "Close grip bicep curl": "Hands closer than shoulder width, which works the outer (long) head more.",
+      "Hammer curl": "Palms facing each other the whole way, like holding a hammer.",
+      "Cable curl": "Bar or rope on the low pulley, standing a short step back.",
+      "Band bicep curl": "Standing on the middle of a band, a handle in each hand.",
+      "Concentration curl": "Seated, elbow braced against the inside of the thigh. Reps are each side.",
+      "Preacher curl": "Upper arms resting flat on the preacher pad. Don't let the elbows lift.",
+      "Incline dumbbell curl": "Lying back on a bench set to about 45 degrees, arms hanging straight down.",
+      "Reverse curl": "Palms facing down, which works the forearms as well.",
+    },
+    setup: [
+      "Stand tall, feet hip width, knees soft, weights hanging at arm's length.",
+      "Elbows tucked in by your sides, shoulders back and down.",
+      "Pick a weight you can lift for every rep without swinging.",
+    ],
+    cues: [
+      "Curl the weight up by bending only at the elbow. The upper arm stays still.",
+      "Squeeze the biceps at the top, just short of the shoulder.",
+      "Lower slowly, about 2 to 3 seconds, all the way to straight arms.",
+      "Breathe out on the way up.",
+    ],
+    mistakes: [
+      "Swinging the body or leaning back to get the weight up.",
+      "Elbows drifting forward or out to the sides.",
+      "Only doing the top half of the movement.",
+      "Dropping the weight down quickly.",
+    ],
+  },
+  {
+    variants: {
+      "Tricep pushdown": "Bar or rope on the high pulley, pushed down to straight arms.",
+      "Rope tricep pushdown": "Rope on the high pulley, pulled apart at the bottom.",
+      "Overhead tricep extension": "One dumbbell held in both hands above the head, lowered behind it.",
+      "Cable overhead tricep extension": "Facing away from the low pulley, rope behind the head.",
+      "Skull crusher": "Lying on a bench, bar or dumbbells lowered towards the forehead.",
+      "Dumbbell tricep kickback": "Hinged forward, upper arm level with the body, straightening the elbow back. Reps are each side.",
+      "Band tricep pushdown": "Band anchored high, pushed down to straight arms.",
+    },
+    setup: [
+      "Set up so the upper arm can stay still: tucked by your side, or pointing up for overhead versions.",
+      "Stomach braced, ribs down, shoulders away from the ears.",
+    ],
+    cues: [
+      "Move only at the elbow. Straighten the arm fully and squeeze the back of the arm.",
+      "Lower slowly until you feel a stretch in the triceps.",
+      "Breathe out as you straighten the arm.",
+    ],
+    mistakes: [
+      "Elbows flaring out or swinging forward.",
+      "Leaning the body into it to move more weight.",
+      "Arching the lower back on overhead versions.",
+    ],
+  },
+  {
+    variants: {
+      "Lateral raise": "Dumbbells raised out to the sides to shoulder height.",
+      "Dumbbell lateral raise": "Dumbbells raised out to the sides to shoulder height.",
+      "Cable lateral raise": "Low pulley on the opposite side, one arm at a time. Reps are each side.",
+      "Front raise": "Dumbbells or a plate raised straight in front to shoulder height.",
+      "Rear delt fly": "Hinged forward with a flat back, arms opened out to the sides.",
+      "Reverse fly": "Hinged forward with a flat back, arms opened out to the sides.",
+      "Upright row": "Weights pulled up the front of the body to chest height, elbows leading.",
+    },
+    setup: [
+      "Stand tall with light dumbbells, a slight bend in the elbows.",
+      "Shoulders down and back, stomach gently braced.",
+    ],
+    cues: [
+      "Lift with the elbows leading, no higher than shoulder height.",
+      "Pause briefly at the top, then lower slowly.",
+      "Keep the neck long. Don't shrug.",
+    ],
+    mistakes: [
+      "Going too heavy and swinging the weights up.",
+      "Shrugging the shoulders towards the ears.",
+      "Lifting above shoulder height, which can pinch the shoulder.",
+    ],
+  },
+  {
+    variants: {
+      "Shoulder press": "Pressing overhead, seated or standing.",
+      "Dumbbell shoulder press": "Dumbbells pressed from the shoulders to overhead.",
+      "Seated dumbbell shoulder press": "Seated with back support, dumbbells pressed overhead.",
+      "Arnold press": "Start palms facing you, rotate to palms forward as you press.",
+      "Machine shoulder press": "Seat set so the handles start at shoulder height.",
+      "Landmine press": "One end of a bar in a corner or landmine, pressed up and forward. Reps are each side.",
+    },
+    setup: [
+      "Weights at shoulder height, elbows slightly in front of the body.",
+      "Ribs down, glutes squeezed if standing, stomach braced.",
+    ],
+    cues: [
+      "Breathe out and press straight up until the arms are by the ears.",
+      "Keep the ribs down. Don't lean back.",
+      "Lower under control to shoulder height.",
+    ],
+    mistakes: [
+      "Arching the lower back to finish the press.",
+      "Shrugging the shoulders up.",
+      "Bouncing out of the bottom.",
+    ],
+  },
+  {
+    variants: {
+      "Incline bench press": "Bench at about 30 degrees, bar lowered to the upper chest.",
+      "Incline dumbbell press": "Bench at about 30 degrees, dumbbells pressed over the upper chest.",
+      "Dumbbell bench press": "On the bench, dumbbells pressed over the chest.",
+      "Dumbbell chest press": "On the bench, dumbbells pressed over the chest.",
+      "Machine chest press": "Seat set so the handles line up with mid-chest.",
+      "Close grip bench press": "Hands about shoulder width, elbows tucked, more triceps.",
+    },
+    setup: [
+      "Feet flat on the floor, shoulder blades squeezed back and down into the bench.",
+      "Weights over the chest, wrists stacked over the elbows.",
+    ],
+    cues: [
+      "Lower under control, elbows about 45 to 70 degrees from the body.",
+      "Light touch or a stretch at the bottom, then press back up.",
+      "Breathe out as you press.",
+    ],
+    mistakes: [
+      "Elbows flared straight out to the sides.",
+      "Bouncing the weight.",
+      "Bum lifting off the bench.",
+    ],
+  },
+  {
+    variants: {
+      "Chest fly": "Arms opened wide with a soft elbow, then hugged back together.",
+      "Dumbbell fly": "Lying on a bench, dumbbells opened wide and brought back together over the chest.",
+      "Cable fly": "Standing between two pulleys, hands brought together in front of the chest.",
+      "Pec deck": "Seated machine fly. Seat set so the handles line up with the chest.",
+    },
+    setup: [
+      "Weights or handles in front of the chest, a slight bend in the elbows that stays fixed.",
+      "Shoulder blades gently pinned back.",
+    ],
+    cues: [
+      "Open the arms wide in an arc until you feel a stretch across the chest.",
+      "Bring them back together as if hugging a big tree.",
+      "Squeeze the chest at the end and control the way back.",
+    ],
+    mistakes: [
+      "Going too deep and straining the front of the shoulder.",
+      "Bending and straightening the elbows so it turns into a press.",
+      "Going too heavy.",
+    ],
+  },
+  {
+    variants: {
+      "Lat pulldown": "Wide overhand grip, bar pulled to the upper chest.",
+      "Close grip lat pulldown": "Close or neutral handle pulled to the upper chest.",
+      "Wide grip lat pulldown": "Hands well outside the shoulders, bar pulled to the upper chest.",
+      "Straight arm pulldown": "Arms straight, bar or rope swept down to the thighs.",
+    },
+    setup: [
+      "Seat and knee pad set so your thighs are locked in.",
+      "Take the bar with straight arms, sit tall with a slight lean back.",
+    ],
+    cues: [
+      "Start by pulling the shoulders down, away from the ears.",
+      "Drive the elbows down towards your back pockets.",
+      "Bring the bar to the top of the chest, then let it rise slowly to straight arms.",
+    ],
+    mistakes: [
+      "Leaning right back and yanking with the body.",
+      "Pulling the bar behind the neck.",
+      "Only doing half reps.",
+    ],
+  },
+  {
+    variants: {
+      "Seated cable row": "Seated at the low pulley, handle pulled to the stomach.",
+      "Cable row": "Seated at the low pulley, handle pulled to the stomach.",
+      "Machine row": "Chest against the pad, handles pulled back.",
+      "Chest supported row": "Lying face down on an incline bench, dumbbells rowed up.",
+      "T-bar row": "Hinged over the bar, handles pulled to the stomach.",
+      "Bent over dumbbell row": "Hinged forward with a flat back, both dumbbells rowed to the stomach.",
+    },
+    setup: [
+      "Sit or hinge with a flat back, chest up, arms straight in front.",
+      "Shoulders down and back before you start.",
+    ],
+    cues: [
+      "Pull the elbows back past the body, squeezing the shoulder blades together.",
+      "Pause, then let the arms straighten slowly with the shoulders still in control.",
+      "Keep the torso still.",
+    ],
+    mistakes: [
+      "Rocking back and forth to move the weight.",
+      "Rounding the back as you reach forward.",
+      "Shrugging the shoulders up.",
+    ],
+  },
+  {
+    variants: {
+      "Romanian deadlift": "Bar or dumbbells sliding down the front of the legs, hips pushed back.",
+      "Barbell Romanian deadlift": "Bar held just outside the thighs, sliding down to just below the knees.",
+      "Dumbbell Romanian deadlift": "Dumbbells in front of the thighs, sliding down to mid-shin.",
+      "Kettlebell Romanian deadlift": "One kettlebell held in both hands in front of the hips.",
+      "Stiff leg deadlift": "Knees a little straighter than a Romanian deadlift. Go gently.",
+      "Single leg Romanian deadlift": "Balancing on one leg, the other reaching back. Reps are each side.",
+      "Good morning": "Bar across the upper back, hinge forward with a flat back.",
+    },
+    setup: [
+      "Feet hip width, soft knees, weight held in front of the thighs.",
+      "Stand tall with the back flat, chest proud and shoulders back.",
+    ],
+    cues: [
+      "Push the hips back, as if closing a car door with your bum.",
+      "Keep the weight close, sliding down the front of the legs.",
+      "Stop when you feel a stretch in the hamstrings or the back starts to round.",
+      "Breathe out and drive the hips forward to stand tall, squeezing the glutes.",
+    ],
+    mistakes: [
+      "Rounding the back to reach lower.",
+      "Bending the knees so it turns into a squat.",
+      "Weight drifting away from the legs.",
+      "Leaning back at the top.",
+    ],
+  },
+  {
+    variants: {
+      "Kettlebell swing": "Hinge and snap the hips to swing the bell to chest height.",
+      "Dumbbell swing": "One dumbbell held by the end, swung like a kettlebell.",
+    },
+    setup: [
+      "Feet just wider than hip width, bell on the floor a foot in front.",
+      "Hinge, grip the handle with both hands, back flat.",
+    ],
+    cues: [
+      "Hike the bell back between the legs like a rugby snap.",
+      "Snap the hips forward and squeeze the glutes. The arms just guide it.",
+      "Let it float to chest height, then hinge again as it comes back.",
+    ],
+    mistakes: [
+      "Squatting instead of hinging.",
+      "Lifting with the arms.",
+      "Leaning back at the top.",
+    ],
+  },
+  {
+    variants: {
+      "Lunge": "Step forward and drop the back knee towards the floor.",
+      "Walking lunge": "Lunge forward, then bring the back foot through into the next step.",
+      "Dumbbell lunge": "A dumbbell in each hand by your sides.",
+      "Lateral lunge": "Step out to the side, sitting back into that hip. Reps are each side.",
+      "Curtsy lunge": "Step the back foot behind and across, like a curtsy. Reps are each side.",
+      "Step-up": "Step onto a box or bench, driving through the front foot.",
+      "Dumbbell step-up": "A dumbbell in each hand, stepping onto a box or bench.",
+    },
+    setup: [
+      "Stand tall, feet hip width, weights by your sides if using them.",
+      "Stomach braced, eyes forward.",
+    ],
+    cues: [
+      "Take a long enough step that both knees reach about 90 degrees.",
+      "Front knee tracks over the toes, whole front foot planted.",
+      "Drive up through the front heel.",
+      "Keep the torso tall.",
+    ],
+    mistakes: [
+      "Front knee caving in.",
+      "Pushing off the back foot instead of the front.",
+      "Steps so short that the front heel lifts.",
+    ],
+  },
+  {
+    variants: {
+      "Front squat": "Bar resting on the front of the shoulders, elbows high.",
+      "Dumbbell squat": "A dumbbell in each hand by your sides or on the shoulders.",
+      "Sumo squat": "Wide stance, toes out, one weight held between the legs.",
+      "Hack squat": "Machine squat, back flat against the pad.",
+      "Smith machine squat": "Bar on a fixed track. Feet slightly in front of you.",
+      "Leg press": "Feet hip width on the platform, lowered until the knees reach about 90 degrees.",
+    },
+    setup: [
+      "Feet about shoulder width, toes turned out slightly.",
+      "Big breath into the belly and brace before each rep.",
+    ],
+    cues: [
+      "Sit down between your heels, knees pushed out in line with the toes.",
+      "Keep the whole foot planted.",
+      "Go as deep as you can with a neutral back, then drive up.",
+    ],
+    mistakes: [
+      "Knees caving in.",
+      "Heels lifting.",
+      "On the leg press, lowering so deep the bum curls off the seat, or locking the knees hard at the top.",
+    ],
+  },
+  {
+    variants: {
+      "Leg extension": "Seated, pad on the front of the ankles, legs straightened.",
+      "Leg curl": "Pad on the back of the ankles, heels pulled towards the bum.",
+      "Lying leg curl": "Face down on the machine, heels curled towards the bum.",
+      "Seated leg curl": "Seated, thigh pad snug, heels pulled down and under.",
+      "Hamstring curl": "Heels pulled towards the bum on a machine, ball or band.",
+    },
+    setup: [
+      "Line the knee up with the machine's pivot point.",
+      "Ankle pad just above the shoes, back against the seat or hips pinned to the pad.",
+    ],
+    cues: [
+      "Move only at the knee, smoothly.",
+      "Squeeze at the end of the movement for a moment.",
+      "Lower slowly. Don't let the weights crash.",
+    ],
+    mistakes: [
+      "Swinging or using momentum.",
+      "Hips lifting off the pad.",
+      "Going too heavy and cutting the range short.",
+    ],
+  },
+  {
+    variants: {
+      "Calf raise": "Rise up onto the toes, then lower the heels slowly.",
+      "Standing calf raise": "Standing, balls of the feet on a step, heels dropping below it.",
+      "Seated calf raise": "Seated, weight on the knees, rising onto the toes.",
+      "Single leg calf raise": "One foot at a time on a step. Reps are each side.",
+    },
+    setup: [
+      "Balls of the feet on a step or flat floor, hold something for balance.",
+      "Knees straight but not locked (bent for seated).",
+    ],
+    cues: [
+      "Rise as high as you can onto the big toe.",
+      "Pause at the top.",
+      "Lower slowly until the heels drop below the step for a stretch.",
+    ],
+    mistakes: [
+      "Bouncing quickly through short reps.",
+      "Rolling onto the little toes.",
+    ],
+  },
+  {
+    variants: {
+      "Shrug": "Shoulders lifted straight up towards the ears.",
+      "Dumbbell shrug": "A dumbbell in each hand by your sides.",
+      "Barbell shrug": "Bar held at arm's length in front of the thighs.",
+    },
+    setup: [
+      "Stand tall, weights at arm's length.",
+      "Arms stay straight throughout.",
+    ],
+    cues: [
+      "Lift the shoulders straight up towards the ears.",
+      "Hold for a second at the top.",
+      "Lower slowly all the way down.",
+    ],
+    mistakes: [
+      "Rolling the shoulders round in circles.",
+      "Bending the elbows to help.",
+      "Pushing the head forward.",
+    ],
+  },
+  {
+    variants: {
+      "Hip abduction": "Seated machine or banded, knees pushed apart.",
+      "Hip adduction": "Seated machine, knees squeezed together.",
+      "Cable kickback": "Ankle strap on the low pulley, leg pushed straight back. Reps are each side.",
+      "Donkey kick": "On all fours, one bent leg pushed up towards the ceiling. Reps are each side.",
+      "Fire hydrant": "On all fours, one bent leg lifted out to the side. Reps are each side.",
+      "Clamshell": "Lying on your side, knees bent, top knee opened like a clam. Reps are each side.",
+    },
+    setup: [
+      "Hips square and stomach gently braced.",
+      "Start with a light weight or band.",
+    ],
+    cues: [
+      "Move only at the hip, slowly.",
+      "Squeeze the glute at the end of each rep.",
+      "Control the way back.",
+    ],
+    mistakes: [
+      "Rocking the pelvis or twisting to get more range.",
+      "Arching the lower back.",
+      "Rushing the reps.",
+    ],
+  },
+  {
+    variants: {
+      "Crunch": "Lying on the back, knees bent, shoulders curled off the floor.",
+      "Cable crunch": "Kneeling at the high pulley, rope by the head, curling down.",
+      "Russian twist": "Seated, leaning back a little, rotating side to side.",
+      "Bicycle crunch": "Elbow towards the opposite knee, legs pedalling.",
+      "Mountain climber": "Plank position, driving the knees towards the chest in turn.",
+      "Ab wheel rollout": "Kneeling, rolling the wheel out with a braced stomach, then back.",
+    },
+    setup: [
+      "Stomach braced, lower back in control.",
+      "If you are healing from diastasis or pregnancy, check with a physio first and stop if the stomach domes.",
+    ],
+    cues: [
+      "Breathe out as you work.",
+      "Move slowly and with control, not speed.",
+      "Keep the neck relaxed.",
+    ],
+    mistakes: [
+      "Pulling on the head or neck.",
+      "Lower back arching off the floor.",
+      "Rushing through with momentum.",
+    ],
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -1031,9 +1459,57 @@ FAMILIES.forEach((family) => {
   });
 });
 
-/** `{ focus, setup, cues, mistakes }` for an exercise name, or null. */
+// Short forms people type, expanded before a looser second look.
+const ALIASES = [
+  [/\bwg\b/g, "wide grip"],
+  [/\bcg\b/g, "close grip"],
+  [/\bdb\b/g, "dumbbell"],
+  [/\bbb\b/g, "barbell"],
+  [/\bkb\b/g, "kettlebell"],
+  [/\brdl\b/g, "romanian deadlift"],
+  [/\bsldl\b/g, "stiff leg deadlift"],
+  [/\bohp\b/g, "overhead press"],
+  [/\bstiff legged\b/g, "stiff leg"],
+  [/\bsingle legged\b|\bone leg(ged)?\b/g, "single leg"],
+];
+// Words that change the load, pace or kit but not how it's done. Dropped,
+// a group at a time, when the full name has no guide of its own.
+const DROP = [
+  /\b(light|lighter|moderate|medium|heavy|heavier|weighted|slow|tempo|paused?|each side|per side|both side|easy|hard|warm up|working set|top set|back off)\b/g,
+  /\b(dumbbell|barbell|kettlebell|cable|band|banded|machine|smith|plate|bodyweight|ez bar|ez|standing|seated)\b/g,
+  /\b(wide grip|close grip|narrow grip|neutral grip|overhand|underhand|alternating|alternate)\b/g,
+];
+
+const tidy = (k) => k.replace(/\s+/g, " ").trim();
+
+/**
+ * `{ focus, setup, cues, mistakes }` for an exercise name, or null. An
+ * exact name gets its own focus line. Otherwise the name is loosened (the
+ * part before a comma or bracket, short forms like RDL and DB expanded,
+ * load and kit words dropped) and the family's cues are used without the
+ * focus line, since that was written for a different version.
+ */
 export function guideFor(name) {
-  return INDEX.get(guideKey(name)) ?? null;
+  const exact = INDEX.get(guideKey(name));
+  if (exact) return exact;
+  const raw = String(name || "");
+  const bases = [raw, raw.split(/[,(\[]/)[0]];
+  for (const base of bases) {
+    let k = guideKey(base);
+    for (const [re, to] of ALIASES) k = k.replace(re, to);
+    k = tidy(k);
+    const tries = [k];
+    for (const re of DROP) {
+      k = tidy(k.replace(re, " "));
+      tries.push(k);
+    }
+    for (let i = 0; i < tries.length; i++) {
+      const hit = tries[i] && INDEX.get(tries[i]);
+      // Nothing dropped: still the same version, so its focus line fits.
+      if (hit) return i === 0 ? hit : { ...hit, focus: null };
+    }
+  }
+  return null;
 }
 
 /** Every built-in guide, one per distinct name, for the cue library page. */

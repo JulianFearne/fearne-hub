@@ -12,17 +12,13 @@
      carve repo's workflow) are left alone too: their files keep the same names
      on every build, so cache-first would pin an old build forever, and a
      navigation to them must not be cached as the hub's index.html.
-   - /idle/ and /idle-preview/ (Marginalia, pushed in by the idle repo's
-     workflow) are left alone as well: they are separate pages, and a navigation
-     to them must not be cached as the hub's index.html.
-   - /wayhaven/ (Wayhaven's Vite build, copied in from the wayhaven repo) and
-     /emberdelve/ (Emberdelve's, from the emberdelve repo) are left alone for
-     the same reason.
+   - /emberdelve/ (Emberdelve's Vite build, from the emberdelve repo) is left
+     alone for the same reason.
 
    IMPORTANT: bump CACHE_VERSION on every deploy. The activate step deletes old
    caches, which clears any stale bundles from a previous release. */
 
-const CACHE_VERSION = 'fearne-hub-v46';
+const CACHE_VERSION = 'fearne-hub-v47';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -49,9 +45,6 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/carve/')) return;
   if (url.pathname.startsWith('/carve-preview/')) return;
-  if (url.pathname.startsWith('/idle/')) return;
-  if (url.pathname.startsWith('/idle-preview/')) return;
-  if (url.pathname.startsWith('/wayhaven/')) return;
   if (url.pathname.startsWith('/emberdelve/')) return;
 
   // App navigations: network-first with an offline fallback to index.html.

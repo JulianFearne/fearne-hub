@@ -1062,6 +1062,8 @@ const FAMILIES = [
       "Tricep pushdown": "Bar or rope on the high pulley, pushed down to straight arms.",
       "Rope tricep pushdown": "Rope on the high pulley, pulled apart at the bottom.",
       "Overhead tricep extension": "One dumbbell held in both hands above the head, lowered behind it.",
+      "Overhead extension": "One dumbbell held in both hands above the head, lowered behind it.",
+      "Tricep extension": "Straightening the elbow against a dumbbell, cable or band, upper arm kept still.",
       "Cable overhead tricep extension": "Facing away from the low pulley, rope behind the head.",
       "Skull crusher": "Lying on a bench, bar or dumbbells lowered towards the forehead.",
       "Dumbbell tricep kickback": "Hinged forward, upper arm level with the body, straightening the elbow back. Reps are each side.",
@@ -1458,6 +1460,14 @@ FAMILIES.forEach((family) => {
     INDEX.set(guideKey(name), { name, focus, setup: family.setup, cues: family.cues, mistakes: family.mistakes });
   });
 });
+// The part of each name before a comma ("Suitcase carry" from "Suitcase
+// carry, one dumbbell"), for the looser look when it isn't a name itself.
+const BASE = new Map();
+INDEX.forEach((g) => {
+  const k = guideKey(g.name.split(",")[0]);
+  if (!INDEX.has(k) && !BASE.has(k)) BASE.set(k, g);
+});
+const find = (k) => (k && (INDEX.get(k) ?? BASE.get(k))) || null;
 
 // Short forms people type, expanded before a looser second look.
 const ALIASES = [
@@ -1476,7 +1486,7 @@ const ALIASES = [
 // a group at a time, when the full name has no guide of its own.
 const DROP = [
   /\b(light|lighter|moderate|medium|heavy|heavier|weighted|slow|tempo|paused?|each side|per side|both side|easy|hard|warm up|working set|top set|back off)\b/g,
-  /\b(dumbbell|barbell|kettlebell|cable|band|banded|machine|smith|plate|bodyweight|ez bar|ez|standing|seated)\b/g,
+  /\b(dumbbell|barbell|kettlebell|cable|band|banded|machine|smith|plate|bodyweight|ez bar|ez|standing|seated|ring|trx|suspension|rope|landmine)\b/g,
   /\b(wide grip|close grip|narrow grip|neutral grip|overhand|underhand|alternating|alternate)\b/g,
 ];
 
@@ -1486,27 +1496,36 @@ const tidy = (k) => k.replace(/\s+/g, " ").trim();
  * `{ focus, setup, cues, mistakes }` for an exercise name, or null. An
  * exact name gets its own focus line. Otherwise the name is loosened (the
  * part before a comma or bracket, short forms like RDL and DB expanded,
- * load and kit words dropped) and the family's cues are used without the
+ * load and kit words dropped, then leading words dropped, so "Incline hammer
+ * curl" finds "Hammer curl") and the family's cues are used without the
  * focus line, since that was written for a different version.
  */
 export function guideFor(name) {
   const exact = INDEX.get(guideKey(name));
   if (exact) return exact;
   const raw = String(name || "");
-  const bases = [raw, raw.split(/[,(\[]/)[0]];
-  for (const base of bases) {
+  const tries = [];
+  for (const base of [raw, raw.split(/[,(\[]/)[0]]) {
     let k = guideKey(base);
     for (const [re, to] of ALIASES) k = k.replace(re, to);
     k = tidy(k);
-    const tries = [k];
+    tries.push(k);
     for (const re of DROP) {
       k = tidy(k.replace(re, " "));
       tries.push(k);
     }
-    for (let i = 0; i < tries.length; i++) {
-      const hit = tries[i] && INDEX.get(tries[i]);
-      // Nothing dropped: still the same version, so its focus line fits.
-      if (hit) return i === 0 ? hit : { ...hit, focus: null };
+  }
+  for (let i = 0; i < tries.length; i++) {
+    const hit = find(tries[i]);
+    // Only a comma's worth dropped: still the same version, so its focus fits.
+    if (hit) return guideKey(hit.name) === tries[i] && i === 0 ? hit : { ...hit, focus: null };
+  }
+  // Last go: drop leading words, keeping at least two ("Ring face pull").
+  for (const t of [...new Set(tries)]) {
+    const words = t.split(" ");
+    for (let n = 1; words.length - n >= 2; n++) {
+      const hit = find(words.slice(n).join(" "));
+      if (hit) return { ...hit, focus: null };
     }
   }
   return null;

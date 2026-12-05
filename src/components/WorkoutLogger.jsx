@@ -205,7 +205,7 @@ export default function WorkoutLogger({
         )}
 
         <h2 style={{ margin: "6px 0 3px" }}>{exercise.name}</h2>
-        <ExerciseGuide key={`${chain.id}:${cur.idx}`} exercise={exercise} />
+        <ExerciseGuide key={`${chain.id}:${cur.idx}`} exercise={exercise} family={chain.label} />
         <p className="fh-workout-card__sub">
           Target {describeTarget(target)}
           {mode === "load" && ` at ${workingKg}kg`}

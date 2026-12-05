@@ -10,12 +10,15 @@ import { useState } from "react";
 import { guideFor } from "../data/exerciseGuides";
 import { useSharedGuides, sharedGuideFor } from "../lib/sharedGuides";
 
-export default function ExerciseGuide({ exercise }) {
+export default function ExerciseGuide({ exercise, family = "" }) {
   const [open, setOpen] = useState(false);
   const shared = useSharedGuides();
   // the programme's own cues, then the family's shared library, then the
-  // cues built into the app
-  const guide = exercise.guide ?? sharedGuideFor(shared, exercise.name) ?? guideFor(exercise.name);
+  // cues built into the app, and failing all that the cues for the chain's
+  // own label ("Face pull" for "Ring face pull"), without its focus line
+  const fromFamily = family ? guideFor(family) : null;
+  const guide = exercise.guide ?? sharedGuideFor(shared, exercise.name) ?? guideFor(exercise.name)
+    ?? (fromFamily && { ...fromFamily, focus: null });
   if (!guide && !exercise.note && !exercise.video_url) return null;
 
   return (

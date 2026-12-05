@@ -774,7 +774,7 @@ export default function WorkoutTracker() {
                       ? <>target {describeTarget(target)} at {cur.loadKg ?? 0}kg</>
                       : <>step {cur.idx + 1} of {total} · target {describeTarget(target)}{maxed && " · top of the chain"}</>}
                   </div>
-                  <ExerciseGuide key={`${chain.id}:${cur.idx}`} exercise={exercise} />
+                  <ExerciseGuide key={`${chain.id}:${cur.idx}`} exercise={exercise} family={chain.label} />
 
                   <div className="fh-workout-track">
                     <div className="fh-workout-track__fill" style={{ width: `${pct}%` }} />
@@ -881,7 +881,7 @@ function SupersetCard({ program, group, progress, drafts, onLog }) {
           <div key={chain.id} style={{ marginBottom: i < group.length - 1 ? 14 : 10 }}>
             <div className="fh-workout-card__label" style={{ "--w-accent": chain.color }}>{chain.label}</div>
             <div className="fh-workout-exercise-name" style={{ fontSize: "1.05em" }}>{exercise.name}</div>
-            <ExerciseGuide key={`${chain.id}:${cur.idx}`} exercise={exercise} />
+            <ExerciseGuide key={`${chain.id}:${cur.idx}`} exercise={exercise} family={chain.label} />
             <div className="fh-workout-step">
               {mode === "load" ? <>target {describeTarget(target)} at {cur.loadKg ?? 0}kg</> : <>target {describeTarget(target)}</>}
             </div>

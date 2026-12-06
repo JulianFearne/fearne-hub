@@ -270,7 +270,7 @@ function clampRpe(v) {
  *
  * @returns {{advanced: boolean, streak: number, newIndex: number, newLoadKg: number|null,
  *            newExercise: object|null, hitTarget: boolean, allCeiling: boolean,
- *            migrationMissing: boolean}}
+ *            migrationMissing: boolean, unitFallback: boolean}}
  *
  * With `deloadPercent` set (a deload week), the sets are saved at the
  * lightened weight and nothing progresses or resets.
@@ -332,12 +332,26 @@ export async function logSet({ program, programId, chain, entry, sessionId = nul
   // loads_kg and note arrive with workout-schema-v5.sql; until that's run,
   // save without them rather than lose the workout
   let migrationMissing = false;
+  let unitFallback = false;
   let { error: setErr } = await supabase.from("workout_sets").insert(rows);
   if (setErr && isMissingColumn(setErr, ["loads_kg", "note"])) {
     migrationMissing = true;
     ({ error: setErr } = await supabase
       .from("workout_sets")
       .insert(rows.map(({ loads_kg: _l, note: _n, ...rest }) => rest)));
+  }
+  // 'metres' arrives with workout-schema-v7.sql; until that's run the old
+  // check constraint refuses it, so save the same numbers as reps instead
+  if (setErr && /workout_sets_unit_check/.test(`${setErr.message ?? ""} ${setErr.details ?? ""}`)) {
+    unitFallback = true;
+    const asReps = (r) => ({ ...r, unit: "reps" });
+    ({ error: setErr } = await supabase.from("workout_sets").insert(rows.map(asReps)));
+    if (setErr && isMissingColumn(setErr, ["loads_kg", "note"])) {
+      migrationMissing = true;
+      ({ error: setErr } = await supabase
+        .from("workout_sets")
+        .insert(rows.map(({ loads_kg: _l, note: _n, ...rest }) => asReps(rest))));
+    }
   }
   if (setErr) throw setErr;
 
@@ -359,6 +373,7 @@ export async function logSet({ program, programId, chain, entry, sessionId = nul
   return {
     ...res,
     migrationMissing,
+    unitFallback,
     newExercise: res.advanced && mode === "ladder" ? chain.exercises[res.newIndex] : null,
   };
 }

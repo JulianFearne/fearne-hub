@@ -365,7 +365,9 @@ the migration that added `load_kg` and `side`, and
 [`_reference/workout-schema-v3.sql`](../_reference/workout-schema-v3.sql) for
 `rpe`, and [`_reference/workout-schema-v5.sql`](../_reference/workout-schema-v5.sql)
 for `loads_kg`, `note` and own-row delete policies on `workout_sets` and
-`workout_sessions`.
+`workout_sessions`, and [`_reference/workout-schema-v7.sql`](../_reference/workout-schema-v7.sql)
+for letting `unit` be `'metres'` (the original check constraint allowed only
+reps and seconds; until v7 is run the app saves distances as `'reps'`).
 
 Day assignment (`day`), supersets (`superset_group`), the `"metres"` unit
 and `video_url` are all fields inside the `definition` jsonb on

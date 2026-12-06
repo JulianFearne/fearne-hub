@@ -191,6 +191,7 @@ export default function WorkoutTracker() {
       if (gap > 0.15) msgs.push(`${chain.label}: ${Math.round(gap * 100)}% left/right gap, ${l < r ? "left" : "right"} side is behind`);
     }
     if (res.migrationMissing) msgs.push("Saved without per-set weights and notes: workout-schema-v5.sql still needs running.");
+    if (res.unitFallback) msgs.push("Saved the distance as reps: workout-schema-v7.sql still needs running to store metres.");
 
     // for the end-of-session summary
     const allSets = chain.per_side ? [...entry.left, ...entry.right] : entry.sets;

@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import {
@@ -7,21 +7,11 @@ import {
   fetchRecipe,
   addRecipe,
   deleteRecipe,
-  fetchFavouriteIds,
   addFavourite,
   removeFavourite,
-  searchMethodIds,
 } from './recipesData'
-import {
-  EMPTY_FILTERS,
-  SORTS,
-  activeFilterCount,
-  buildIndex,
-  filterRecipes,
-  sortRecipes,
-  splitWords,
-  topTags,
-} from '../lib/recipeSearch'
+import { EMPTY_FILTERS, SORTS, activeFilterCount } from '../lib/recipeSearch'
+import { useFavourites, useRecipeSearch } from '../lib/useRecipeSearch'
 import RecipeModal from '../components/RecipeModal.jsx'
 import RecipeForm from '../components/RecipeForm.jsx'
 import RecipeFilters from '../components/RecipeFilters.jsx'
@@ -50,8 +40,6 @@ function loadFilters() {
   }
 }
 
-const categoryLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label || ''
-
 function recipeMeta(r) {
   return [r.time, r.serves ? `serves ${r.serves}` : null, r.difficulty].filter(Boolean).join(', ')
 }
@@ -63,21 +51,14 @@ export default function Recipes() {
   const [loadError, setLoadError] = useState(null)
   const [filters, setFilters] = useState(loadFilters)
   const [showFilters, setShowFilters] = useState(() => activeFilterCount(loadFilters()) > 0)
-  const [favourites, setFavourites] = useState(null) // Set of ids, or null if not available
-  const [favouritesReady, setFavouritesReady] = useState(false)
+  const { favourites, setFavourites, ready: favouritesReady } = useFavourites()
   const [favError, setFavError] = useState(null)
-  const [methodIds, setMethodIds] = useState(null)
-  const [methodReady, setMethodReady] = useState(true)
   const [selected, setSelected] = useState(null)
   const [showForm, setShowForm] = useState(false)
   const [cooking, setCooking] = useState(null)
   const [selectedError, setSelectedError] = useState(null)
   const [shown, setShown] = useState(RENDER_STEP)
   const sentinelRef = useRef(null)
-  // Keeps typing responsive: filtering thousands of recipes runs at a lower
-  // priority than the keystroke itself.
-  const deferredFilters = useDeferredValue(filters)
-
   const setFilter = (patch) => setFilters((f) => ({ ...f, ...patch }))
 
   useEffect(() => {
@@ -96,81 +77,19 @@ export default function Recipes() {
       .finally(() => {
         if (!cancelled) setLoading(false)
       })
-    fetchFavouriteIds()
-      .then((ids) => {
-        if (cancelled) return
-        setFavourites(ids ? new Set(ids) : null)
-        setFavouritesReady(ids != null)
-      })
-      .catch(() => {
-        if (!cancelled) setFavouritesReady(false)
-      })
     return () => {
       cancelled = true
     }
   }, [])
 
-  // Without the search migration the list has no ingredient names.
-  const hasIngredientNames = recipes.length === 0 || recipes.some((r) => typeof r.ingredient_names === 'string')
-
-  // "Search the method too": ask the server for recipes whose steps contain
-  // every word, a moment after typing stops.
-  const queryWords = useMemo(() => splitWords(deferredFilters.query), [deferredFilters.query])
-  useEffect(() => {
-    if (!filters.searchMethod || queryWords.length === 0) {
-      setMethodIds(null)
-      return
-    }
-    let cancelled = false
-    const timer = setTimeout(() => {
-      searchMethodIds(queryWords)
-        .then((ids) => {
-          if (cancelled) return
-          if (ids == null) {
-            setMethodReady(false)
-            setMethodIds(null)
-            setFilter({ searchMethod: false })
-          } else setMethodIds(new Set(ids))
-        })
-        .catch(() => {
-          if (!cancelled) setMethodIds(null)
-        })
-    }, 400)
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-    }
-  }, [filters.searchMethod, queryWords])
-
-  const index = useMemo(() => buildIndex(recipes, categoryLabel), [recipes])
-  const tags = useMemo(() => topTags(recipes), [recipes])
-
-  // Everything but the category first, so each category chip can show how
-  // many recipes it would give with the other filters as they are.
-  const { matched, words } = useMemo(
-    () =>
-      filterRecipes(
-        recipes,
-        index,
-        // "Favourites only" can't apply until favourites have loaded.
-        { ...deferredFilters, favouritesOnly: deferredFilters.favouritesOnly && favouritesReady },
-        { methodIds, favourites }
-      ),
-    [recipes, index, deferredFilters, methodIds, favourites, favouritesReady]
-  )
-
-  const counts = useMemo(() => {
-    const c = { all: matched.length }
-    for (const cat of CATEGORIES) if (cat.id !== 'all') c[cat.id] = 0
-    for (const { recipe } of matched) if (recipe.category in c) c[recipe.category] += 1
-    return c
-  }, [matched])
-
-  const visible = useMemo(() => {
-    const inCategory =
-      deferredFilters.category === 'all' ? matched : matched.filter((m) => m.recipe.category === deferredFilters.category)
-    return sortRecipes(inCategory, index, deferredFilters.sort, { words, query: deferredFilters.query })
-  }, [matched, index, deferredFilters.category, deferredFilters.sort, deferredFilters.query, words])
+  const {
+    visible,
+    counts,
+    tags,
+    deferred: deferredFilters,
+    hasIngredientNames,
+    methodReady,
+  } = useRecipeSearch(recipes, filters, setFilters, { favourites, favouritesReady })
 
   // Back to the first screenful whenever the results change.
   useEffect(() => {
@@ -288,7 +207,7 @@ export default function Recipes() {
           tags={tags}
           hasIngredientNames={hasIngredientNames}
           favouritesReady={favouritesReady}
-          methodReady={methodReady && hasIngredientNames}
+          methodReady={methodReady}
         />
       )}
 

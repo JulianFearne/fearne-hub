@@ -58,10 +58,31 @@ Read/written by `src/pages/recipesData.js`.
 | `notes` | text | nullable |
 | `created_by` | uuid | references `auth.users.id` |
 | `created_at` | timestamptz | |
+| `ingredient_names` | text | generated: lower-case ingredient names, one per line. Loaded by the recipe list for ingredient search |
+| `method_text` | text | generated: the steps as one lower-case string, for "search the method" (filtered on the server, never loaded in bulk) |
+
+The two generated columns come from
+[`_reference/recipe-search-migration.sql`](../_reference/recipe-search-migration.sql).
+The app still works without them; ingredient and method search then say they
+need that SQL.
 
 Shared/family-readable; only the creator can delete their own recipe
 (enforced client-side too via `canDelete={selected.created_by === user?.id}`
 in `Recipes.jsx`, but should also be enforced by RLS).
+
+## `recipe_favourites`
+
+Each person's starred recipes, read/written by `src/pages/recipesData.js`.
+Created by [`_reference/recipe-search-migration.sql`](../_reference/recipe-search-migration.sql).
+
+| Column | Type | Notes |
+|---|---|---|
+| `user_id` | uuid | default `auth.uid()`, references `auth.users.id`, on delete cascade |
+| `recipe_id` | same as `recipes.id` | references `recipes.id`, on delete cascade |
+| `created_at` | timestamptz | |
+
+Primary key `(user_id, recipe_id)`. RLS: each person reads, adds and removes
+only their own rows.
 
 ## `meal_plan_entries`
 

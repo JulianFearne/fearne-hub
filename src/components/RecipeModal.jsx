@@ -13,7 +13,16 @@ function catIcon(id) {
   return CATEGORIES.find((c) => c.id === id)?.icon ?? 'utensils'
 }
 
-export default function RecipeModal({ recipe, canDelete, onClose, onDelete, onCook, loadError }) {
+export default function RecipeModal({
+  recipe,
+  canDelete,
+  onClose,
+  onDelete,
+  onCook,
+  loadError,
+  favourite, // true / false, or null when favourites aren't available
+  onToggleFavourite,
+}) {
   // The recipe list loads summary rows only; the full recipe (ingredients,
   // steps, notes) arrives a moment after the sheet opens.
   const isFull = Array.isArray(recipe.steps)
@@ -31,6 +40,18 @@ export default function RecipeModal({ recipe, canDelete, onClose, onDelete, onCo
       </span>
       <p className="fh-recipedetail__cat">{catLabel(recipe.category)}</p>
       <p className="fh-recipedetail__title">{recipe.title}</p>
+      {favourite != null && (
+        <Button
+          variant="quiet"
+          size="sm"
+          className={`fh-recipedetail__fav${favourite ? ' fh-recipedetail__fav--on' : ''}`}
+          aria-pressed={favourite ? 'true' : 'false'}
+          onClick={onToggleFavourite}
+        >
+          <Icon name="star" size={16} fill={favourite ? 'currentColor' : 'none'} />
+          {favourite ? 'Favourite' : 'Add to favourites'}
+        </Button>
+      )}
 
       <div className="fh-recipedetail__facts">
         {recipe.time && (

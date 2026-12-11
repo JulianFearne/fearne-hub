@@ -73,6 +73,10 @@ import {
   CarFront,
   Volleyball,
   Turtle,
+  EggFried,
+  Salad,
+  Croissant,
+  CookingPot,
 } from 'lucide-react'
 
 // Lucide (2px stroke, rounded caps), the design system's icon substitution.
@@ -152,6 +156,10 @@ const ICONS = {
   'car-front': CarFront,
   volleyball: Volleyball,
   turtle: Turtle,
+  'egg-fried': EggFried,
+  salad: Salad,
+  croissant: Croissant,
+  'cooking-pot': CookingPot,
 }
 
 export default function Icon({ name, size = 20, label, className, ...rest }) {

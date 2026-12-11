@@ -47,7 +47,7 @@ Read/written by `src/pages/recipesData.js`.
 |---|---|---|
 | `id` | uuid / bigint | PK |
 | `title` | text | |
-| `category` | text | `starter` \| `main` \| `dessert` \| `snack` \| `drink` |
+| `category` | text | `breakfast` \| `starter` \| `main` \| `side` \| `bread` \| `dessert` \| `snack` \| `drink` \| `basic` (see `CATEGORIES` in `recipesData.js`; any database check on this column must allow all of them, see [`_reference/recipe-categories-migration.sql`](../_reference/recipe-categories-migration.sql)) |
 | `emoji` | text | |
 | `serves` | int | nullable |
 | `time` | text | nullable, free text |

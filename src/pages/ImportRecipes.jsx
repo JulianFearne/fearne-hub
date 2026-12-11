@@ -1,11 +1,22 @@
-import { useRef, useState } from 'react'
-import { CATEGORIES, addRecipe, fetchRecipes } from './recipesData'
+import { useEffect, useRef, useState } from 'react'
+import { CATEGORIES, RECIPE_CATEGORY_IDS, addRecipes, currentUserId, fetchRecipes, recipeKey } from './recipesData'
 import Card from '../components/ds/Card.jsx'
 import Button from '../components/ds/Button.jsx'
 import Icon from '../components/ds/Icon.jsx'
 
-const VALID_CATEGORIES = CATEGORIES.filter((c) => c.id !== 'all').map((c) => c.id)
+const VALID_CATEGORIES = RECIPE_CATEGORY_IDS
 const VALID_DIFFICULTIES = ['Easy', 'Medium', 'Hard']
+const CATEGORY_HELP = CATEGORIES.filter((c) => c.id !== 'all')
+  .map((c) => `${c.id} (${c.label})`)
+  .join(', ')
+
+// Recipes go to the database this many at a time: one request per batch,
+// and a batch either saves whole or not at all.
+const BATCH_SIZE = 50
+// How many validation problems to list before summarising the rest.
+const MAX_PROBLEMS_SHOWN = 50
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // Validates one recipe object; returns a list of problems (empty = valid).
 function validateRecipe(r, index) {
@@ -17,7 +28,7 @@ function validateRecipe(r, index) {
   }
   if (!r.title || typeof r.title !== 'string') problems.push(`${label}: missing a title.`)
   if (!VALID_CATEGORIES.includes(r.category))
-    problems.push(`${label}: category must be one of ${VALID_CATEGORIES.join(', ')}.`)
+    problems.push(`${label}: category "${r.category ?? ''}" is not one of ${VALID_CATEGORIES.join(', ')}.`)
   if (!Array.isArray(r.ingredients) || r.ingredients.length === 0)
     problems.push(`${label}: needs at least one ingredient.`)
   else {
@@ -62,12 +73,25 @@ function cleanRecipe(r) {
 
 export default function ImportRecipes() {
   const fileRef = useRef(null)
-  const [parsed, setParsed] = useState(null) // validated recipes ready to import
+  const [parsed, setParsed] = useState(null) // every valid recipe in the file
+  const [toImport, setToImport] = useState([]) // the ones not already in the cookbook
+  const [skipped, setSkipped] = useState([]) // titles already in the cookbook
+  const [checkFailed, setCheckFailed] = useState(false)
   const [problems, setProblems] = useState([])
-  const [duplicates, setDuplicates] = useState([])
-  const [status, setStatus] = useState('idle') // idle | previewing | importing | done | error
-  const [imported, setImported] = useState([])
+  const [status, setStatus] = useState('idle') // idle | checking | previewing | importing | done | error
+  const [savedCount, setSavedCount] = useState(0)
   const [error, setError] = useState(null)
+
+  // Leaving the page mid-import stops it, so ask first.
+  useEffect(() => {
+    if (status !== 'importing') return
+    const warn = (e) => {
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [status])
 
   async function handleFile(e) {
     const file = e.target.files?.[0]
@@ -75,7 +99,10 @@ export default function ImportRecipes() {
     setError(null)
     setProblems([])
     setParsed(null)
-    setDuplicates([])
+    setToImport([])
+    setSkipped([])
+    setCheckFailed(false)
+    setSavedCount(0)
     setStatus('idle')
 
     let data
@@ -102,14 +129,25 @@ export default function ImportRecipes() {
     }
 
     const cleaned = data.map(cleanRecipe)
+    setStatus('checking')
 
-    // Warn about titles that already exist in the cookbook
+    // Recipes already in the cookbook (same title and category) are skipped,
+    // so uploading the same file again after a failed import only adds what
+    // is missing. fetchRecipes pages through every row, not just the first
+    // 1,000.
     try {
       const existing = await fetchRecipes()
-      const existingTitles = new Set(existing.map((r) => r.title.toLowerCase()))
-      setDuplicates(cleaned.filter((r) => existingTitles.has(r.title.toLowerCase())).map((r) => r.title))
+      const existingKeys = new Set(existing.map(recipeKey))
+      const fresh = []
+      const already = []
+      for (const r of cleaned) (existingKeys.has(recipeKey(r)) ? already : fresh).push(r)
+      setToImport(fresh)
+      setSkipped(already.map((r) => r.title))
     } catch (err) {
-      // If the duplicate check fails we still allow import; it's only a warning
+      // Without the check we can't tell what's already there; allow the
+      // import but say so, since it may add duplicates.
+      setToImport(cleaned)
+      setCheckFailed(true)
     }
 
     setParsed(cleaned)
@@ -118,25 +156,56 @@ export default function ImportRecipes() {
 
   async function runImport() {
     setStatus('importing')
-    setImported([])
+    setSavedCount(0)
     setError(null)
+
+    let userId
     try {
-      for (const recipe of parsed) {
-        await addRecipe(recipe)
-        setImported((prev) => [...prev, recipe.title])
-      }
-      setStatus('done')
+      userId = await currentUserId()
     } catch (err) {
-      setError(err.message || 'Something went wrong while saving.')
+      setError(`Could not confirm you're signed in: ${err.message || 'unknown error'}. Nothing was saved.`)
       setStatus('error')
+      return
     }
+
+    let saved = 0
+    for (let start = 0; start < toImport.length; start += BATCH_SIZE) {
+      const batch = toImport.slice(start, start + BATCH_SIZE)
+      let lastError = null
+      // One retry, for a dropped connection or a brief hiccup.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          await addRecipes(batch, userId)
+          lastError = null
+          break
+        } catch (err) {
+          lastError = err
+          if (attempt === 0) await wait(1500)
+        }
+      }
+      if (lastError) {
+        const first = start + 1
+        const last = start + batch.length
+        setError(
+          `Recipes ${first} to ${last} of ${toImport.length} did not save: ${lastError.message || 'unknown error'}. ` +
+            `None of that batch was saved.`
+        )
+        setStatus('error')
+        return
+      }
+      saved += batch.length
+      setSavedCount(saved)
+    }
+    setStatus('done')
   }
 
   function reset() {
     setParsed(null)
+    setToImport([])
+    setSkipped([])
+    setCheckFailed(false)
     setProblems([])
-    setDuplicates([])
-    setImported([])
+    setSavedCount(0)
     setError(null)
     setStatus('idle')
     if (fileRef.current) fileRef.current.value = ''
@@ -148,12 +217,16 @@ export default function ImportRecipes() {
         Upload a recipe <strong>.json</strong> file in the Fearne Hub format. Ask Claude to create
         recipes using the format spec, download the file it produces, and drop it here.
       </p>
+      <p style={{ font: 'var(--type-meta)', color: 'var(--ink-3)', marginBottom: 'var(--sp-6)' }}>
+        Categories: {CATEGORY_HELP}. Recipes already in the cookbook (same title and category) are
+        skipped, so a file can safely be uploaded again.
+      </p>
 
       <Card style={{ marginBottom: 'var(--sp-6)' }}>
         <input ref={fileRef} type="file" accept=".json,application/json" onChange={handleFile} />
       </Card>
 
-      {error && (
+      {error && status !== 'error' && (
         <div className="fh-notice fh-notice--danger" style={{ display: 'block' }}>
           <p style={{ font: 'var(--type-label)', marginBottom: 'var(--sp-2)' }}>
             <Icon name="alert-circle" size={16} /> That file has a problem
@@ -166,63 +239,86 @@ export default function ImportRecipes() {
         <div className="fh-notice fh-notice--danger" style={{ display: 'block' }}>
           <strong>The file has some problems — nothing was imported:</strong>
           <ul style={{ margin: 'var(--sp-4) 0 0 1.1rem' }}>
-            {problems.map((p, i) => (
+            {problems.slice(0, MAX_PROBLEMS_SHOWN).map((p, i) => (
               <li key={i}>{p}</li>
             ))}
           </ul>
+          {problems.length > MAX_PROBLEMS_SHOWN && (
+            <p style={{ marginTop: 'var(--sp-4)' }}>…and {problems.length - MAX_PROBLEMS_SHOWN} more.</p>
+          )}
         </div>
       )}
+
+      {status === 'checking' && <p className="fh-loading">Checking the cookbook for recipes you already have…</p>}
 
       {status === 'previewing' && parsed && (
         <div>
           <p className="fh-recipedetail__h">
-            Ready to import {parsed.length} recipe{parsed.length === 1 ? '' : 's'}
+            {toImport.length === 0
+              ? 'Nothing new to import'
+              : `Ready to import ${toImport.length} recipe${toImport.length === 1 ? '' : 's'}`}
           </p>
-          <div className="fh-rows" style={{ marginBottom: 'var(--sp-6)' }}>
-            {parsed.map((r) => (
-              <div key={r.title} className="fh-row fh-row--static">
-                <span className="fh-row__lead">
-                  <Icon name={CATEGORIES.find((c) => c.id === r.category)?.icon ?? 'utensils'} size={18} />
-                </span>
-                <span className="fh-row__body">
-                  <span className="fh-row__label">{r.title}</span>
-                  <span className="fh-row__meta">
-                    {CATEGORIES.find((c) => c.id === r.category)?.label}, {r.ingredients.filter((i) => i.name).length}{' '}
-                    ingredients, {r.steps.length} steps
-                  </span>
-                </span>
-              </div>
-            ))}
-          </div>
 
-          {duplicates.length > 0 && (
+          {skipped.length > 0 && (
             <div className="fh-notice" style={{ background: 'var(--warning-soft)', color: 'var(--warning-soft-ink)', display: 'block' }}>
-              Heads up: {duplicates.join(', ')} {duplicates.length === 1 ? 'already exists' : 'already exist'} in the
-              cookbook. Importing will add {duplicates.length === 1 ? 'a duplicate' : 'duplicates'} rather than
-              replacing.
+              {skipped.length} of {parsed.length} {skipped.length === 1 ? 'is' : 'are'} already in the cookbook and
+              will be skipped
+              {skipped.length <= 20 ? `: ${skipped.join(', ')}` : '.'}
             </div>
           )}
 
-          <Button block onClick={runImport} style={{ marginBottom: 'var(--sp-5)' }}>
-            Import {parsed.length} recipe{parsed.length === 1 ? '' : 's'}
-          </Button>
+          {checkFailed && (
+            <div className="fh-notice" style={{ background: 'var(--warning-soft)', color: 'var(--warning-soft-ink)', display: 'block' }}>
+              Couldn't check the cookbook for recipes you already have, so any that are already there will be added
+              again. Cancel and try the file again if you'd rather check first.
+            </div>
+          )}
+
+          {toImport.length > 0 && (
+            <div className="fh-rows" style={{ marginBottom: 'var(--sp-6)', maxHeight: 420, overflowY: 'auto' }}>
+              {toImport.map((r, idx) => (
+                <div key={idx} className="fh-row fh-row--static">
+                  <span className="fh-row__lead">
+                    <Icon name={CATEGORIES.find((c) => c.id === r.category)?.icon ?? 'utensils'} size={18} />
+                  </span>
+                  <span className="fh-row__body">
+                    <span className="fh-row__label">{r.title}</span>
+                    <span className="fh-row__meta">
+                      {CATEGORIES.find((c) => c.id === r.category)?.label}, {r.ingredients.filter((i) => i.name).length}{' '}
+                      ingredients, {r.steps.length} steps
+                    </span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {toImport.length > 0 && (
+            <Button block onClick={runImport} style={{ marginBottom: 'var(--sp-5)' }}>
+              Import {toImport.length} recipe{toImport.length === 1 ? '' : 's'}
+            </Button>
+          )}
           <Button variant="quiet" block onClick={reset}>
-            Cancel
+            {toImport.length > 0 ? 'Cancel' : 'Choose another file'}
           </Button>
         </div>
       )}
 
       {status === 'importing' && (
-        <p className="fh-loading">
-          Importing… ({imported.length} of {parsed?.length} done)
-        </p>
+        <div>
+          <p className="fh-loading">
+            Importing… {savedCount} of {toImport.length} saved. Keep this page open until it finishes.
+          </p>
+          <progress value={savedCount} max={toImport.length} style={{ width: '100%' }} />
+        </div>
       )}
 
       {status === 'done' && (
         <div>
           <div className="fh-notice fh-notice--success">
             <Icon name="check-circle" size={16} />
-            Done — added {imported.length} recipe{imported.length === 1 ? '' : 's'} to the cookbook.
+            Done: added {savedCount} recipe{savedCount === 1 ? '' : 's'} to the cookbook
+            {skipped.length > 0 ? `, skipped ${skipped.length} already there` : ''}.
           </div>
           <Button block onClick={reset}>
             Import another file
@@ -234,11 +330,13 @@ export default function ImportRecipes() {
         <div>
           <div className="fh-notice fh-notice--danger" style={{ display: 'block' }}>
             {error}
-            {imported.length > 0 && (
-              <div style={{ marginTop: 'var(--sp-4)' }}>
-                These were saved before the error, so they won't need re-importing: {imported.join(', ')}
-              </div>
-            )}
+            <div style={{ marginTop: 'var(--sp-4)' }}>
+              {savedCount > 0
+                ? `${savedCount} of ${toImport.length} were saved before that. `
+                : 'Nothing from this file was saved. '}
+              Upload the same file again to finish: recipes already in the cookbook are skipped, so nothing is
+              added twice.
+            </div>
           </div>
           <Button block onClick={reset}>
             Start over

@@ -10,7 +10,10 @@ function catIcon(id) {
   return CATEGORIES.find((c) => c.id === id)?.icon ?? 'utensils'
 }
 
-export default function RecipeModal({ recipe, canDelete, onClose, onDelete, onCook }) {
+export default function RecipeModal({ recipe, canDelete, onClose, onDelete, onCook, loadError }) {
+  // The recipe list loads summary rows only; the full recipe (ingredients,
+  // steps, notes) arrives a moment after the sheet opens.
+  const isFull = Array.isArray(recipe.steps)
   return (
     <Sheet title={recipe.title} onClose={onClose} wide>
       <span className="fh-recipedetail__mark">
@@ -56,32 +59,47 @@ export default function RecipeModal({ recipe, canDelete, onClose, onDelete, onCo
         </Button>
       )}
 
-      <div className="fh-recipedetail__cols" style={{ marginTop: 'var(--sp-8)' }}>
-        <div>
-          <p className="fh-recipedetail__h">Ingredients</p>
-          {(recipe.ingredients || []).map((i, idx) =>
-            i.group ? (
-              <p key={idx} className="fh-recipedetail__group">
-                {i.group}
-              </p>
-            ) : (
-              <div key={idx} className="fh-recipedetail__ing">
-                <span>{i.name}</span>
-                {i.amount && <span>{i.amount}</span>}
+      {loadError && (
+        <div className="fh-notice fh-notice--danger" style={{ marginTop: 'var(--sp-8)' }}>
+          <Icon name="alert-circle" size={16} />
+          {loadError}
+        </div>
+      )}
+
+      {!isFull && !loadError && (
+        <p className="fh-loading" style={{ marginTop: 'var(--sp-8)' }}>
+          Loading recipe…
+        </p>
+      )}
+
+      {isFull && (
+        <div className="fh-recipedetail__cols" style={{ marginTop: 'var(--sp-8)' }}>
+          <div>
+            <p className="fh-recipedetail__h">Ingredients</p>
+            {(recipe.ingredients || []).map((i, idx) =>
+              i.group ? (
+                <p key={idx} className="fh-recipedetail__group">
+                  {i.group}
+                </p>
+              ) : (
+                <div key={idx} className="fh-recipedetail__ing">
+                  <span>{i.name}</span>
+                  {i.amount && <span>{i.amount}</span>}
+                </div>
+              )
+            )}
+          </div>
+          <div>
+            <p className="fh-recipedetail__h">Method</p>
+            {(recipe.steps || []).map((s, i) => (
+              <div key={i} className="fh-recipedetail__step">
+                <span className="fh-recipedetail__num">{i + 1}</span>
+                <span>{s}</span>
               </div>
-            )
-          )}
+            ))}
+          </div>
         </div>
-        <div>
-          <p className="fh-recipedetail__h">Method</p>
-          {(recipe.steps || []).map((s, i) => (
-            <div key={i} className="fh-recipedetail__step">
-              <span className="fh-recipedetail__num">{i + 1}</span>
-              <span>{s}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      )}
 
       {recipe.notes && (
         <div className="fh-recipedetail__notes">

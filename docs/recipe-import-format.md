@@ -42,7 +42,7 @@ recipe:
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `title` | string | yes | |
-| `category` | string | yes | One of `starter`, `main`, `dessert`, `snack`, `drink` (see `CATEGORIES` in `src/pages/recipesData.js`; `all` is a UI filter, not a valid category). |
+| `category` | string | yes | One of the ids in [Categories](#categories). |
 | `emoji` | string | no | Defaults to 🍽️ if missing or blank. |
 | `serves` | number | no | Must be a number if present. |
 | `time` | string | no | Free text, e.g. `"45 min"`. |
@@ -51,6 +51,23 @@ recipe:
 | `ingredients` | array | yes | At least one entry. See [Ingredients](#ingredients). |
 | `steps` | array of strings | yes | At least one entry, each a plain string describing one step. |
 | `notes` | string | no | |
+
+### Categories
+
+| id | Shown as | Use for |
+|---|---|---|
+| `breakfast` | Breakfast | Breakfast and brunch dishes |
+| `starter` | Starters | Starters, soups, small plates |
+| `main` | Mains | Main courses |
+| `side` | Sides & Salads | Side dishes and salads |
+| `bread` | Breads | Breads, rolls, flatbreads, scones |
+| `dessert` | Desserts | Puddings, cakes, sweet bakes |
+| `snack` | Snacks | Snacks and nibbles |
+| `drink` | Drinks | Drinks of any kind |
+| `basic` | Sauces & Basics | Sauces, dressings, stocks, spice mixes, doughs and other building blocks |
+
+The list lives in `CATEGORIES` in `src/pages/recipesData.js`; `all` there is a
+UI filter, not a valid category. Ids are lower case and must match exactly.
 
 ### Ingredients
 
@@ -78,9 +95,19 @@ problem, the whole file is rejected with a list of every issue found (nothing
 is imported). Once the file passes validation:
 
 - Unknown/extra fields are stripped before saving.
-- The tool checks recipe titles against what's already in the cookbook
-  (case-insensitive) and warns about likely duplicates, but doesn't block the
-  import — recipes are matched by title only, so importing again adds
-  duplicates rather than replacing.
-- Recipes are saved one at a time; if a save fails partway through, the
-  titles already saved are reported so they don't need re-importing.
+- The tool checks every recipe in the cookbook (paging past Supabase's
+  1,000-row limit) and **skips** any recipe whose title and category match
+  one already there (trimmed, case-insensitive). Nothing is replaced or
+  updated. Two different recipes with the same title and category are only
+  both saved if they arrive in the same file on its first import.
+- Recipes are saved in batches of 50, with a progress bar. Each batch is one
+  insert, so it saves whole or not at all, and a failed batch is retried
+  once. If a batch still fails, the import stops and says which recipes did
+  not save; uploading the same file again finishes the job, because the
+  recipes already saved are skipped.
+
+## Large imports
+
+Files of up to about 500 recipes each work well. Keep the page open until
+the import finishes: leaving it stops the import between batches (the
+browser asks first). If that happens, upload the same file again.

@@ -2,20 +2,61 @@ import { supabase } from '../supabaseClient'
 
 // No emoji per the design system's content rules — categories carry a
 // Lucide icon name instead, rendered through the Icon component.
+// The order here is the display order (filter chips, the add-recipe form).
 export const CATEGORIES = [
-  { id: 'all',     label: 'All',      icon: 'utensils' },
-  { id: 'starter', label: 'Starters', icon: 'soup' },
-  { id: 'main',    label: 'Mains',    icon: 'chef-hat' },
-  { id: 'dessert', label: 'Desserts', icon: 'sparkles' },
-  { id: 'snack',   label: 'Snacks',   icon: 'cookie' },
-  { id: 'drink',   label: 'Drinks',   icon: 'cup-soda' },
+  { id: 'all',       label: 'All',             icon: 'utensils' },
+  { id: 'breakfast', label: 'Breakfast',       icon: 'egg-fried' },
+  { id: 'starter',   label: 'Starters',        icon: 'soup' },
+  { id: 'main',      label: 'Mains',           icon: 'chef-hat' },
+  { id: 'side',      label: 'Sides & Salads',  icon: 'salad' },
+  { id: 'bread',     label: 'Breads',          icon: 'croissant' },
+  { id: 'dessert',   label: 'Desserts',        icon: 'sparkles' },
+  { id: 'snack',     label: 'Snacks',          icon: 'cookie' },
+  { id: 'drink',     label: 'Drinks',          icon: 'cup-soda' },
+  { id: 'basic',     label: 'Sauces & Basics', icon: 'cooking-pot' },
 ]
 
-export async function fetchRecipes() {
-  const { data, error } = await supabase
-    .from('recipes')
-    .select('*')
-    .order('created_at', { ascending: false })
+// Every id a recipe row may carry (`all` is only a UI filter).
+export const RECIPE_CATEGORY_IDS = CATEGORIES.filter((c) => c.id !== 'all').map((c) => c.id)
+
+// Columns the recipe list, the meal-planner picker and the import duplicate
+// check need. The heavy columns (ingredients, steps, notes) are left out so
+// loading thousands of recipes stays light; fetchRecipe() gets the full row
+// when one is opened.
+const SUMMARY_COLUMNS = 'id, title, category, serves, time, difficulty, tags, created_by, created_at'
+
+// Supabase (PostgREST) caps each response at the project's max-rows setting,
+// 1,000 by default, so a plain select silently drops the rest. This pages
+// through with range() until a page comes back empty, which works whatever
+// the cap is set to. id is a tie-breaker so rows sharing a created_at (a
+// batch import) don't shift between pages.
+const PAGE_SIZE = 1000
+
+async function fetchAllPages(columns) {
+  const rows = []
+  for (let from = 0; ; ) {
+    const { data, error } = await supabase
+      .from('recipes')
+      .select(columns)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(from, from + PAGE_SIZE - 1)
+    if (error) throw error
+    if (!data || data.length === 0) break
+    rows.push(...data)
+    from += data.length
+  }
+  return rows
+}
+
+// Every recipe, summary columns only (no ingredients, steps or notes).
+export function fetchRecipes() {
+  return fetchAllPages(SUMMARY_COLUMNS)
+}
+
+// One full recipe, for the detail sheet and Cook Mode.
+export async function fetchRecipe(id) {
+  const { data, error } = await supabase.from('recipes').select('*').eq('id', id).single()
   if (error) throw error
   return data
 }
@@ -32,6 +73,26 @@ export async function addRecipe(recipe) {
     .single()
   if (error) throw error
   return data
+}
+
+// Inserts many recipes in one request. A single insert statement is atomic,
+// so a failed batch saves none of its rows.
+export async function addRecipes(recipes, userId) {
+  const rows = recipes.map((r) => ({ emoji: '🍽️', ...r, created_by: userId }))
+  const { error } = await supabase.from('recipes').insert(rows)
+  if (error) throw error
+}
+
+export async function currentUserId() {
+  const { data, error } = await supabase.auth.getUser()
+  if (error) throw error
+  return data.user.id
+}
+
+// The key the import uses to spot a recipe that is already in the cookbook:
+// title and category, trimmed and case-insensitive.
+export function recipeKey(r) {
+  return `${r.category}::${(r.title || '').trim().toLowerCase()}`
 }
 
 export async function deleteRecipe(id) {

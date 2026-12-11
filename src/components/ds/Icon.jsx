@@ -77,6 +77,10 @@ import {
   Salad,
   Croissant,
   CookingPot,
+  Star,
+  Shuffle,
+  SlidersHorizontal,
+  ArrowUpDown,
 } from 'lucide-react'
 
 // Lucide (2px stroke, rounded caps), the design system's icon substitution.
@@ -160,6 +164,10 @@ const ICONS = {
   salad: Salad,
   croissant: Croissant,
   'cooking-pot': CookingPot,
+  star: Star,
+  shuffle: Shuffle,
+  'sliders-horizontal': SlidersHorizontal,
+  'arrow-up-down': ArrowUpDown,
 }
 
 export default function Icon({ name, size = 20, label, className, ...rest }) {

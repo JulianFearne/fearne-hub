@@ -22,8 +22,16 @@ export const RECIPE_CATEGORY_IDS = CATEGORIES.filter((c) => c.id !== 'all').map(
 // Columns the recipe list, the meal-planner picker and the import duplicate
 // check need. The heavy columns (ingredients, steps, notes) are left out so
 // loading thousands of recipes stays light; fetchRecipe() gets the full row
-// when one is opened.
-const SUMMARY_COLUMNS = 'id, title, category, serves, time, difficulty, tags, created_by, created_at'
+// when one is opened. ingredient_names is a generated column (lower-case
+// names, one per line) added by _reference/recipe-search-migration.sql.
+const BASE_COLUMNS = 'id, title, category, serves, time, difficulty, tags, created_by, created_at'
+const SUMMARY_COLUMNS = `${BASE_COLUMNS}, ingredient_names`
+
+// Postgres "undefined column" / "undefined table", or PostgREST not knowing
+// about them yet: the search migration hasn't been run.
+function isMissingSchema(error) {
+  return ['42703', '42P01', 'PGRST204', 'PGRST205'].includes(error?.code)
+}
 
 // Supabase (PostgREST) caps each response at the project's max-rows setting,
 // 1,000 by default, so a plain select silently drops the rest. This pages
@@ -32,12 +40,11 @@ const SUMMARY_COLUMNS = 'id, title, category, serves, time, difficulty, tags, cr
 // batch import) don't shift between pages.
 const PAGE_SIZE = 1000
 
-async function fetchAllPages(columns) {
+// `build` adds filters to each page's query.
+async function fetchAllPages(columns, build = (q) => q) {
   const rows = []
   for (let from = 0; ; ) {
-    const { data, error } = await supabase
-      .from('recipes')
-      .select(columns)
+    const { data, error } = await build(supabase.from('recipes').select(columns))
       .order('created_at', { ascending: false })
       .order('id', { ascending: true })
       .range(from, from + PAGE_SIZE - 1)
@@ -50,8 +57,67 @@ async function fetchAllPages(columns) {
 }
 
 // Every recipe, summary columns only (no ingredients, steps or notes).
-export function fetchRecipes() {
-  return fetchAllPages(SUMMARY_COLUMNS)
+// Before the search migration has been run, ingredient_names doesn't exist:
+// load without it, and the ingredient search says it needs the SQL.
+export async function fetchRecipes() {
+  try {
+    return await fetchAllPages(SUMMARY_COLUMNS)
+  } catch (err) {
+    if (!isMissingSchema(err)) throw err
+    const rows = await fetchAllPages(BASE_COLUMNS)
+    return rows.map((r) => ({ ...r, ingredient_names: undefined }))
+  }
+}
+
+// Ids of recipes whose method contains every word, searched on the server
+// (method_text is a generated column from the search migration).
+// Returns null if that column doesn't exist yet.
+export async function searchMethodIds(words) {
+  const clean = words.map((w) => w.replace(/[%_\\,()]/g, '')).filter(Boolean)
+  if (clean.length === 0) return []
+  try {
+    const rows = await fetchAllPages('id', (q) =>
+      clean.reduce((acc, w) => acc.ilike('method_text', `%${w}%`), q)
+    )
+    return rows.map((r) => r.id)
+  } catch (err) {
+    if (isMissingSchema(err)) return null
+    throw err
+  }
+}
+
+// ---------- favourites ----------
+
+// The signed-in person's starred recipe ids, or null if the favourites table
+// doesn't exist yet.
+export async function fetchFavouriteIds() {
+  const ids = []
+  for (let from = 0; ; ) {
+    const { data, error } = await supabase
+      .from('recipe_favourites')
+      .select('recipe_id')
+      .order('recipe_id', { ascending: true })
+      .range(from, from + PAGE_SIZE - 1)
+    if (error) {
+      if (isMissingSchema(error)) return null
+      throw error
+    }
+    if (!data || data.length === 0) break
+    ids.push(...data.map((r) => r.recipe_id))
+    from += data.length
+  }
+  return ids
+}
+
+export async function addFavourite(recipeId) {
+  const { error } = await supabase.from('recipe_favourites').insert([{ recipe_id: recipeId }])
+  // Already starred (a double tap): fine.
+  if (error && error.code !== '23505') throw error
+}
+
+export async function removeFavourite(recipeId) {
+  const { error } = await supabase.from('recipe_favourites').delete().eq('recipe_id', recipeId)
+  if (error) throw error
 }
 
 // One full recipe, for the detail sheet and Cook Mode.

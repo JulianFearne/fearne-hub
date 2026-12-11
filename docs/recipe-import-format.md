@@ -80,6 +80,17 @@ Each entry is either:
 
 Every entry needs either `name` or `group`; anything else fails validation.
 
+### Scaling to a different number of servings
+
+The recipe sheet has a "Serves" stepper that rescales the ingredient list for
+that visit (nothing is saved). It only appears when `serves` is set, and it
+works best when each `amount` **starts with a number**, optionally followed by
+a unit: `"500g"`, `"2 tbsp"`, `"1½ tsp"`, `"3 cloves"`, `"2 x 400g tins"`,
+`"2-3"`. Amounts without a number (`"to taste"`, `"a handful"`) are left as
+they are. Rounding follows `src/lib/scaleRecipe.js`: whole eggs, tins and
+cloves, halves for things like onions and lemons, sensible steps for grams,
+millilitres and spoons. Quantities written inside the steps are not scaled.
+
 ### Cook Mode timers
 
 Steps aren't structured beyond plain text, but `CookMode.jsx` scans each

@@ -1,7 +1,10 @@
+import { useMemo, useState } from 'react'
 import { CATEGORIES } from '../pages/recipesData'
+import { scaleIngredients } from '../lib/scaleRecipe'
 import Sheet from './ds/Sheet.jsx'
 import Button from './ds/Button.jsx'
 import Icon from './ds/Icon.jsx'
+import ServesStepper from './ServesStepper.jsx'
 
 function catLabel(id) {
   return CATEGORIES.find((c) => c.id === id)?.label || id
@@ -14,6 +17,13 @@ export default function RecipeModal({ recipe, canDelete, onClose, onDelete, onCo
   // The recipe list loads summary rows only; the full recipe (ingredients,
   // steps, notes) arrives a moment after the sheet opens.
   const isFull = Array.isArray(recipe.steps)
+  // Servings for this visit only: nothing is saved back to the recipe.
+  const [serves, setServes] = useState(recipe.serves || null)
+  const scaled = serves && recipe.serves && serves !== recipe.serves
+  const ingredients = useMemo(
+    () => scaleIngredients(recipe.ingredients, recipe.serves, serves),
+    [recipe.ingredients, recipe.serves, serves]
+  )
   return (
     <Sheet title={recipe.title} onClose={onClose} wide>
       <span className="fh-recipedetail__mark">
@@ -29,12 +39,7 @@ export default function RecipeModal({ recipe, canDelete, onClose, onDelete, onCo
             {recipe.time}
           </span>
         )}
-        {recipe.serves && (
-          <span className="fh-recipedetail__fact">
-            <Icon name="users" size={14} />
-            Serves {recipe.serves}
-          </span>
-        )}
+        {recipe.serves && <ServesStepper value={serves} original={recipe.serves} onChange={setServes} />}
         {recipe.difficulty && (
           <span className="fh-recipedetail__fact">
             <Icon name="sparkles" size={14} />
@@ -54,7 +59,7 @@ export default function RecipeModal({ recipe, canDelete, onClose, onDelete, onCo
       )}
 
       {recipe.steps?.length > 0 && (
-        <Button variant="primary" icon="chef-hat" block onClick={onCook}>
+        <Button variant="primary" icon="chef-hat" block onClick={() => onCook(serves)}>
           Start cooking
         </Button>
       )}
@@ -76,7 +81,13 @@ export default function RecipeModal({ recipe, canDelete, onClose, onDelete, onCo
         <div className="fh-recipedetail__cols" style={{ marginTop: 'var(--sp-8)' }}>
           <div>
             <p className="fh-recipedetail__h">Ingredients</p>
-            {(recipe.ingredients || []).map((i, idx) =>
+            {scaled && (
+              <p className="fh-recipedetail__scalenote">
+                Scaled from serves {recipe.serves} to serves {serves}, rounded to amounts you can measure. Check any
+                amounts mentioned in the method.
+              </p>
+            )}
+            {ingredients.map((i, idx) =>
               i.group ? (
                 <p key={idx} className="fh-recipedetail__group">
                   {i.group}
@@ -84,7 +95,16 @@ export default function RecipeModal({ recipe, canDelete, onClose, onDelete, onCo
               ) : (
                 <div key={idx} className="fh-recipedetail__ing">
                   <span>{i.name}</span>
-                  {i.amount && <span>{i.amount}</span>}
+                  {i.amount && (
+                    <span>
+                      {i.amount}
+                      {i.scaled?.rounded && (
+                        <span className="fh-recipedetail__rounded" title={`Exact amount: ${i.scaled.exact}`}>
+                          rounded from {i.scaled.exact}
+                        </span>
+                      )}
+                    </span>
+                  )}
                 </div>
               )
             )}

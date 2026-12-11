@@ -208,13 +208,14 @@ export default function Recipes() {
 
       {selected && (
         <RecipeModal
+          key={selected.id}
           recipe={selected}
           canDelete={selected.created_by === user?.id}
           loadError={selectedError}
           onClose={() => setSelected(null)}
           onDelete={() => handleDelete(selected.id)}
-          onCook={() => {
-            setCooking(selected)
+          onCook={(serves) => {
+            setCooking({ recipe: selected, serves })
             setSelected(null)
           }}
         />
@@ -222,7 +223,7 @@ export default function Recipes() {
 
       {showForm && <RecipeForm onClose={() => setShowForm(false)} onSubmit={handleAddRecipe} />}
 
-      {cooking && <CookMode recipe={cooking} onExit={() => setCooking(null)} />}
+      {cooking && <CookMode recipe={cooking.recipe} serves={cooking.serves} onExit={() => setCooking(null)} />}
     </div>
   )
 }

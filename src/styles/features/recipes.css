@@ -54,3 +54,10 @@
 .fh-cook .fh-iconbtn{color:inherit}
 .fh-cook .fh-iconbtn:hover:not(:disabled){background:color-mix(in srgb,currentColor 18%,transparent);color:inherit}
 .fh-cook__ingredients{scroll-margin-top:var(--sp-6)}
+.fh-serves{display:inline-flex;align-items:center;gap:var(--sp-2);color:var(--ink-2)}
+.fh-serves .fh-iconbtn{width:32px;height:32px;border-color:var(--border)}
+.fh-serves__value{min-width:5.5em;text-align:center;font-variant-numeric:tabular-nums}
+.fh-serves__value--changed{color:var(--primary);font-weight:var(--fw-semibold)}
+.fh-serves__reset{background:none;border:0;padding:0 var(--sp-2);font:var(--type-meta);color:var(--primary);text-decoration:underline;cursor:pointer}
+.fh-recipedetail__scalenote{font:var(--type-meta);color:var(--ink-3);margin-bottom:var(--sp-4)}
+.fh-recipedetail__rounded{display:block;font:var(--type-meta);font-size:var(--fs-caption);color:var(--ink-3);text-align:right}

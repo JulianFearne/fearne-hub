@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { scaleIngredients } from '../lib/scaleRecipe'
 import Button from './ds/Button.jsx'
 import IconButton from './ds/IconButton.jsx'
 
@@ -51,8 +52,13 @@ function beep() {
   }
 }
 
-export default function CookMode({ recipe, onExit }) {
+export default function CookMode({ recipe, serves, onExit }) {
   const [step, setStep] = useState(0)
+  const scaled = serves && recipe.serves && serves !== recipe.serves
+  const ingredients = useMemo(
+    () => scaleIngredients(recipe.ingredients, recipe.serves, serves),
+    [recipe.ingredients, recipe.serves, serves]
+  )
   const [ingOpen, setIngOpen] = useState(false)
   // The timer counts down to a stored end time rather than ticking a counter,
   // so switching apps or the phone locking doesn't stall it: coming back shows
@@ -227,9 +233,14 @@ export default function CookMode({ recipe, onExit }) {
 
         {ingOpen && (
           <div className="fh-cook__ingredients" ref={ingRef}>
-            <h4>Ingredients</h4>
+            <h4>Ingredients{serves ? `, serves ${serves}` : ''}</h4>
+            {scaled && (
+              <p style={{ font: 'var(--type-meta)', opacity: 0.8, marginBottom: 'var(--sp-4)' }}>
+                Scaled from serves {recipe.serves}. Amounts in the steps are for the original recipe.
+              </p>
+            )}
             <ul>
-              {recipe.ingredients.map((i, idx) =>
+              {ingredients.map((i, idx) =>
                 i.group ? (
                   <li key={idx} style={{ fontWeight: 'var(--fw-semibold)' }}>
                     {i.group}

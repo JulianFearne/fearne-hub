@@ -19,6 +19,14 @@ export function formatTime(seconds) {
 
 const points = (n) => plural(n, 'point')
 
+// Emberdelve's daily delve has one board per day (daily-YYYY-MM-DD, by the
+// player's local date), so the High scores page shows today's.
+function todayKey() {
+  const d = new Date()
+  const two = (n) => String(n).padStart(2, '0')
+  return `daily-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`
+}
+
 export const SCORE_GAMES = {
   snake: {
     title: 'Snake',
@@ -69,7 +77,7 @@ export const SCORE_GAMES = {
   // Emberdelve lives in its own repo and is served from public/emberdelve/
   // (`href`, a full page load); its board ids must match that repo's
   // src/lib/scoreBoards.js. `endless` holds runs carried on past room 20;
-  // `quick` holds the 10-room quick delve.
+  // `quick` holds the 10-room quick delve; the daily board changes each day.
   emberdelve: {
     title: 'Emberdelve',
     href: '/emberdelve/',
@@ -77,6 +85,7 @@ export const SCORE_GAMES = {
       run: { label: 'Best delve', order: 'high', format: points },
       endless: { label: 'Endless delve', order: 'high', format: points },
       quick: { label: 'Quick delve', order: 'high', format: points },
+      [todayKey()]: { label: "Today's delve", order: 'high', format: points },
     },
   },
   'gravity-well': {
@@ -168,6 +177,8 @@ export const SCORE_GAMES = {
 }
 
 export function boardInfo(game, board) {
+  // Older daily boards, e.g. a score sent while offline and saved later.
+  if (game === 'emberdelve' && board?.startsWith('daily-')) return { label: "Today's delve", order: 'high', format: points }
   return SCORE_GAMES[game]?.boards[board] ?? { label: board, order: 'high', format: String }
 }
 

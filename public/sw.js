@@ -18,7 +18,7 @@
    IMPORTANT: bump CACHE_VERSION on every deploy. The activate step deletes old
    caches, which clears any stale bundles from a previous release. */
 
-const CACHE_VERSION = 'fearne-hub-v50';
+const CACHE_VERSION = 'fearne-hub-v51';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

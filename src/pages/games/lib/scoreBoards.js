@@ -21,6 +21,17 @@ const points = (n) => plural(n, 'point')
 
 // Emberdelve's daily delve has one board per day (daily-YYYY-MM-DD, by the
 // player's local date), so the High scores page shows today's.
+// And its weekly challenge has one board per ISO week (weekly-2026-W51),
+// worked out exactly as the game does, so the challenge turns over on Mondays.
+function weekKey(date = new Date()) {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+  const day = d.getUTCDay() || 7
+  d.setUTCDate(d.getUTCDate() + 4 - day)
+  const start = new Date(Date.UTC(d.getUTCFullYear(), 0, 1))
+  const n = Math.ceil(((d - start) / 86400000 + 1) / 7)
+  return `weekly-${d.getUTCFullYear()}-W${String(n).padStart(2, '0')}`
+}
+
 function todayKey() {
   const d = new Date()
   const two = (n) => String(n).padStart(2, '0')
@@ -86,6 +97,11 @@ export const SCORE_GAMES = {
       endless: { label: 'Endless delve', order: 'high', format: points },
       quick: { label: 'Quick delve', order: 'high', format: points },
       [todayKey()]: { label: "Today's delve", order: 'high', format: points },
+      [weekKey()]: { label: "This week's challenge", order: 'high', format: points },
+      // Total stars across the realms' levels.
+      stars: { label: 'Realm stars', order: 'high', format: (n) => plural(n, 'star') },
+      // Last Light: seconds the candle stayed lit.
+      survival: { label: 'Last Light', order: 'high', format: (n) => `${Math.floor(n / 60)}m ${String(n % 60).padStart(2, '0')}s` },
     },
   },
   'gravity-well': {
@@ -179,6 +195,7 @@ export const SCORE_GAMES = {
 export function boardInfo(game, board) {
   // Older daily boards, e.g. a score sent while offline and saved later.
   if (game === 'emberdelve' && board?.startsWith('daily-')) return { label: "Today's delve", order: 'high', format: points }
+  if (game === 'emberdelve' && board?.startsWith('weekly-')) return { label: "This week's challenge", order: 'high', format: points }
   return SCORE_GAMES[game]?.boards[board] ?? { label: board, order: 'high', format: String }
 }
 

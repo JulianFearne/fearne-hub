@@ -1,27 +1,47 @@
 /* public/sw.js
-   Fearne Hub service worker. Runtime caching only, so it never needs to know the
-   hashed Vite bundle names in advance.
+   Fearne Hub service worker.
 
-   - Navigations: network-first, falling back to the cached index.html when
+   - On install it saves the whole hub (every page and game), so all of it
+     works with no signal. The list of files is filled in by vite.config.js at
+     build time.
+   - Navigations: network-first, falling back to the saved index.html when
      offline (this is what makes React Router routes work with no signal).
-   - Static assets: cache-first, populated on demand. Vite's hashed filenames
-     mean a new deploy fetches new files (cache miss -> network) automatically.
+     GitHub Pages answers a deep link like /games with a 404 page, so any
+     failed answer is swapped for index.html too.
+   - Static assets: cache-first. Vite's hashed filenames mean a new deploy
+     asks for new files.
    - Cross-origin requests (Supabase REST/realtime, Google Fonts CDN) are left
      completely alone.
-   - /carve/ and /carve-preview/ (CARVE's Godot web builds, pushed in by the
-     carve repo's workflow) are left alone too: their files keep the same names
-     on every build, so cache-first would pin an old build forever, and a
-     navigation to them must not be cached as the hub's index.html.
-   - /emberdelve/ (Emberdelve's Vite build, from the emberdelve repo) is left
-     alone for the same reason.
+   - /carve/ (CARVE's Godot web build) and /emberdelve/ (Emberdelve's Vite
+     build) are pushed in by their own repos and left alone: cache-first
+     could pin an old build forever.
+   - /wardrobe/ is one self-contained page. It is saved under its own address,
+     never as the hub's index.html.
 
-   IMPORTANT: bump CACHE_VERSION on every deploy. The activate step deletes old
-   caches, which clears any stale bundles from a previous release. */
+   The build fingerprint below changes on every deploy that changes the hub,
+   and the activate step then deletes the old cache. CACHE_VERSION no longer
+   needs bumping by hand, but keep the line: the emberdelve repo's workflow
+   edits the number when it copies a build in. */
 
-const CACHE_VERSION = 'fearne-hub-v51';
+const CACHE_VERSION = 'fearne-hub-v52';
+const BUILD_ID = '__BUILD_ID__';
+const PRECACHE = ['__PRECACHE__'];
+const CACHE = `${CACHE_VERSION}-${BUILD_ID}`;
+const SEPARATE_APPS = ['/carve/', '/emberdelve/'];
 
-self.addEventListener('install', () => {
+self.addEventListener('install', (event) => {
   self.skipWaiting();
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      // index.html is the one file offline can't do without; the rest are
+      // saved one by one so a single hiccup doesn't lose them all.
+      const page = await fetch('/', { cache: 'no-cache' });
+      if (!page.ok) throw new Error('Could not save the hub for offline use');
+      await cache.put('/index.html', page);
+      await Promise.all(PRECACHE.map((file) => cache.add(file).catch(() => {})));
+    })(),
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -29,12 +49,39 @@ self.addEventListener('activate', (event) => {
     (async () => {
       const keys = await caches.keys();
       await Promise.all(
-        keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k)),
+        keys.filter((k) => k.startsWith('fearne-hub-') && k !== CACHE).map((k) => caches.delete(k)),
       );
       await self.clients.claim();
     })(),
   );
 });
+
+async function hubPage(req) {
+  const cache = await caches.open(CACHE);
+  try {
+    const fresh = await fetch(req);
+    if (fresh.ok) {
+      cache.put('/index.html', fresh.clone());
+      return fresh;
+    }
+    // e.g. /carve being sent on to /carve/
+    if (fresh.type === 'opaqueredirect') return fresh;
+  } catch {
+    // No signal: use the saved copy below.
+  }
+  return (await cache.match('/index.html')) || fetch('/index.html');
+}
+
+async function wardrobePage(req) {
+  const cache = await caches.open(CACHE);
+  try {
+    const fresh = await fetch(req);
+    if (fresh.ok) cache.put('/wardrobe/', fresh.clone());
+    return fresh;
+  } catch {
+    return (await cache.match('/wardrobe/')) || Response.error();
+  }
+}
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
@@ -43,44 +90,22 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   // Only handle same-origin requests. Supabase and font CDNs pass straight through.
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/carve/')) return;
-  if (url.pathname.startsWith('/carve-preview/')) return;
-  if (url.pathname.startsWith('/emberdelve/')) return;
+  if (SEPARATE_APPS.some((path) => url.pathname.startsWith(path))) return;
 
-  // App navigations: network-first with an offline fallback to index.html.
   if (req.mode === 'navigate') {
-    event.respondWith(
-      (async () => {
-        try {
-          const fresh = await fetch(req);
-          const cache = await caches.open(CACHE_VERSION);
-          cache.put('/index.html', fresh.clone());
-          return fresh;
-        } catch {
-          const cache = await caches.open(CACHE_VERSION);
-          const cached = await cache.match('/index.html');
-          return cached || Response.error();
-        }
-      })(),
-    );
+    event.respondWith(url.pathname.startsWith('/wardrobe') ? wardrobePage(req) : hubPage(req));
     return;
   }
 
   // Static assets: cache-first, fill the cache on a miss.
   event.respondWith(
     (async () => {
-      const cache = await caches.open(CACHE_VERSION);
+      const cache = await caches.open(CACHE);
       const cached = await cache.match(req);
       if (cached) return cached;
-      try {
-        const fresh = await fetch(req);
-        if (fresh && fresh.status === 200 && fresh.type === 'basic') {
-          cache.put(req, fresh.clone());
-        }
-        return fresh;
-      } catch {
-        return cached || Response.error();
-      }
+      const fresh = await fetch(req);
+      if (fresh.status === 200 && fresh.type === 'basic') cache.put(req, fresh.clone());
+      return fresh;
     })(),
   );
 });

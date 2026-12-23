@@ -1,0 +1,45 @@
+/* Fearne Five: tiles and keyboard. The rest is lib/game.css. Each colour has a
+   mark as well, so it doesn't rely on telling green from yellow. */
+
+.wd-grid { display: grid; gap: 5px; }
+.wd-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.wd-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(42px, 13vw, 54px);
+  aspect-ratio: 1;
+  font: var(--fw-black) 1.7rem/1 var(--font-text);
+  text-transform: uppercase;
+  color: var(--ink-1);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--r-sm);
+}
+.wd-tile.is-typed { border-color: var(--ink-3); }
+.wd-tile.is-right, .wd-tile.is-near, .wd-tile.is-no { color: #fff; border-color: transparent; animation: wd-turn 0.3s var(--ease-out) backwards; }
+.wd-key.is-right, .wd-tile.is-right { background: #2f7d4c; color: #fff; }
+.wd-key.is-near, .wd-tile.is-near { background: #a86f00; color: #fff; }
+.wd-tile.is-no { background: #6d6268; }
+.wd-key.is-no { opacity: 0.38; }
+.wd-tile.is-right::after, .wd-tile.is-near::after { position: absolute; top: 2px; right: 4px; font-size: 0.65rem; content: '✓'; }
+.wd-tile.is-near::after { content: '●'; }
+@keyframes wd-turn { from { transform: scaleY(0); } }
+
+.wd-keys { display: grid; gap: 6px; width: 100%; }
+.wd-keyrow { display: flex; justify-content: center; gap: 4px; }
+.wd-key {
+  flex: 1 1 0;
+  max-width: 44px;
+  min-height: 48px;
+  padding: 0;
+  font: var(--fw-bold) 1rem/1 var(--font-text);
+  text-transform: uppercase;
+  color: var(--ink-1);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.wd-key.is-wide { flex: 1.6 1 0; max-width: 70px; font-size: 0.8rem; text-transform: none; }
+@media (prefers-reduced-motion: reduce) { .wd-tile { animation: none !important; } }

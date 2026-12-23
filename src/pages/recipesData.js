@@ -1,4 +1,5 @@
 import { supabase } from '../supabaseClient'
+import { oneSaved } from '../lib/saved'
 
 // No emoji per the design system's content rules — categories carry a
 // Lucide icon name instead, rendered through the Icon component.
@@ -141,6 +142,12 @@ export async function addRecipe(recipe) {
   return data
 }
 
+// Needs the update policy from _reference/editing-migration.sql.
+export async function updateRecipe(id, recipe) {
+  const { data, error } = await supabase.from('recipes').update(recipe).eq('id', id).select()
+  return oneSaved(data, error)
+}
+
 // Inserts many recipes in one request. A single insert statement is atomic,
 // so a failed batch saves none of its rows.
 export async function addRecipes(recipes, userId) {
@@ -181,6 +188,13 @@ export function parseIngredients(text) {
       const [name, amount] = line.split('|').map((s) => s?.trim())
       return { name, amount: amount || undefined }
     })
+}
+
+// The other way round, for editing a saved recipe.
+export function ingredientsToText(ingredients) {
+  return (ingredients || [])
+    .map((i) => (i.group ? `## ${i.group}` : i.amount ? `${i.name} | ${i.amount}` : i.name))
+    .join('\n')
 }
 
 export function parseSteps(text) {

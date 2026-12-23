@@ -7,6 +7,7 @@ import {
   currentPeriodKey,
   fetchChores,
   createChore,
+  updateChore,
   deleteChore,
   completeChore,
   uncompleteChore,
@@ -33,6 +34,7 @@ export default function Chores() {
   const [title, setTitle] = useState('')
   const [assignedTo, setAssignedTo] = useState('')
   const [frequency, setFrequency] = useState('daily')
+  const [editing, setEditing] = useState(null) // the chore being changed, or null when adding
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -52,25 +54,41 @@ export default function Chores() {
 
   const memberName = useMemo(() => Object.fromEntries(members.map((m) => [m.id, displayName(m)])), [members])
 
-  async function handleCreate(e) {
+  function closeForm() {
+    setShowForm(false)
+    setEditing(null)
+    setTitle('')
+    setAssignedTo('')
+    setFrequency('daily')
+  }
+
+  function startEdit(chore) {
+    setEditing(chore)
+    setTitle(chore.title)
+    setAssignedTo(chore.assigned_to ?? '')
+    setFrequency(chore.frequency)
+    setShowForm(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  async function handleSave(e) {
     e.preventDefault()
     if (!title.trim()) return
     setSaving(true)
     try {
-      const created = await createChore({ title: title.trim(), assigned_to: assignedTo, frequency })
-      setChores((prev) => [...prev, created])
-      if (created.assigned_to && created.assigned_to !== user?.id) {
+      const fields = { title: title.trim(), assigned_to: assignedTo, frequency }
+      const saved = editing ? await updateChore(editing.id, fields) : await createChore(fields)
+      setChores((prev) => (editing ? prev.map((c) => (c.id === saved.id ? saved : c)) : [...prev, saved]))
+      const newlyTheirs = saved.assigned_to && saved.assigned_to !== editing?.assigned_to
+      if (newlyTheirs && saved.assigned_to !== user?.id) {
         notify({
-          userId: created.assigned_to,
+          userId: saved.assigned_to,
           title: 'New chore',
-          body: created.title,
+          body: saved.title,
           url: '/chores',
         })
       }
-      setTitle('')
-      setAssignedTo('')
-      setFrequency('daily')
-      setShowForm(false)
+      closeForm()
     } catch (err) {
       setError(err.message)
     } finally {
@@ -79,6 +97,8 @@ export default function Chores() {
   }
 
   async function handleDelete(id) {
+    const title = chores.find((c) => c.id === id)?.title
+    if (!window.confirm(`Delete "${title}"?`)) return
     try {
       await deleteChore(id)
       setChores((prev) => prev.filter((c) => c.id !== id))
@@ -92,7 +112,7 @@ export default function Chores() {
     setChores((prev) =>
       prev.map((c) => {
         if (c.id !== chore.id) return c
-        const others = c.chore_completions.filter((x) => x.period_key !== period)
+        const others = (c.chore_completions ?? []).filter((x) => x.period_key !== period)
         return {
           ...c,
           chore_completions: done
@@ -114,7 +134,7 @@ export default function Chores() {
 
   const withStatus = visible.map((c) => {
     const period = currentPeriodKey(c.frequency)
-    return { ...c, done: c.chore_completions.some((x) => x.period_key === period) }
+    return { ...c, done: (c.chore_completions ?? []).some((x) => x.period_key === period) }
   })
 
   const toDo = withStatus.filter((c) => !c.done)
@@ -138,13 +158,13 @@ export default function Chores() {
             Everyone
           </Chip>
         </ChipRow>
-        <Button icon="plus" onClick={() => setShowForm((v) => !v)}>
-          Add chore
+        <Button icon={showForm ? 'x' : 'plus'} variant={showForm ? 'quiet' : 'primary'} onClick={() => (showForm ? closeForm() : setShowForm(true))}>
+          {showForm ? 'Cancel' : 'Add chore'}
         </Button>
       </div>
 
       {showForm && (
-        <form onSubmit={handleCreate} className="fh-chores__form">
+        <form onSubmit={handleSave} className="fh-chores__form">
           <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -167,7 +187,7 @@ export default function Chores() {
             ))}
           </Select>
           <Button type="submit" loading={saving}>
-            Save
+            {editing ? 'Save changes' : 'Save'}
           </Button>
         </form>
       )}
@@ -194,6 +214,7 @@ export default function Chores() {
               user={user}
               isAdmin={isAdmin}
               onToggle={handleToggle}
+              onEdit={startEdit}
               onDelete={handleDelete}
             />
           ))}
@@ -214,7 +235,8 @@ export default function Chores() {
                 user={user}
                 isAdmin={isAdmin}
                 onToggle={handleToggle}
-                onDelete={handleDelete}
+                onEdit={startEdit}
+              onDelete={handleDelete}
               />
             ))}
           </div>
@@ -224,8 +246,8 @@ export default function Chores() {
   )
 }
 
-function ChoreRow({ chore, memberName, user, isAdmin, onToggle, onDelete }) {
-  const canDelete = isAdmin || chore.created_by === user?.id
+function ChoreRow({ chore, memberName, user, isAdmin, onToggle, onEdit, onDelete }) {
+  const canEdit = isAdmin || chore.created_by === user?.id
   const assigneeLabel = chore.assigned_to ? memberName[chore.assigned_to] ?? '…' : 'Anyone'
 
   return (
@@ -233,8 +255,11 @@ function ChoreRow({ chore, memberName, user, isAdmin, onToggle, onDelete }) {
       checked={chore.done}
       onToggle={() => onToggle(chore, !chore.done)}
       trail={
-        canDelete ? (
-          <IconButton icon="trash-2" label={`Delete ${chore.title}`} onClick={() => onDelete(chore.id)} />
+        canEdit ? (
+          <>
+            <IconButton icon="pencil" label={`Edit ${chore.title}`} onClick={() => onEdit(chore)} />
+            <IconButton icon="trash-2" label={`Delete ${chore.title}`} onClick={() => onDelete(chore.id)} />
+          </>
         ) : null
       }
     >

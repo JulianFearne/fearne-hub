@@ -7,4 +7,9 @@ import { createClient } from '@supabase/supabase-js'
 const SUPABASE_URL = 'https://zcfidrjkpobpetxqmjiy.supabase.co'
 const SUPABASE_ANON_KEY = 'sb_publishable_5OiN2Gtpt2xAyFa4k4terQ_yv9EPlM_'
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+// Where the sign-in is kept on the device. This is Supabase's own default
+// name, spelled out because AuthContext checks it, and because Wardrobe and
+// Emberdelve share the same sign-in.
+export const SESSION_KEY = 'sb-zcfidrjkpobpetxqmjiy-auth-token'
+
+export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { storageKey: SESSION_KEY } })

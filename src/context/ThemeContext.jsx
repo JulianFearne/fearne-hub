@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 
 const ThemeContext = createContext(undefined)
 const STORAGE_KEY = 'fh-theme'
@@ -26,16 +26,12 @@ export function ThemeProvider({ children }) {
     try {
       localStorage.setItem(STORAGE_KEY, theme)
     } catch {
-      // private browsing / storage disabled — theme just won't persist
+      // private browsing / storage disabled: the theme just won't persist
     }
   }, [theme])
 
-  const cycleTheme = useCallback(() => {
-    setTheme((current) => ORDER[(ORDER.indexOf(current) + 1) % ORDER.length])
-  }, [])
-
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, cycleTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme }}>
       {children}
     </ThemeContext.Provider>
   )

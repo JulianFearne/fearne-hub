@@ -13,6 +13,7 @@
 //   status      optional line that replaces the default one
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { play } from '../../../lib/sound'
 import CheckersBoard from './CheckersBoard'
 import { RED, legalMoves, pieceCounts } from './engine'
 
@@ -57,6 +58,7 @@ function useAnimatedPieces(state) {
         .filter((p) => !gone.has(p.square))
         .map((p) => (p.id === mv.pieceId ? { ...p, square: mv.path[step] } : p))
       setFrame(pieces)
+      play(mv.captures[step - 1] != null ? 'hit' : 'place')
       step += 1
       timer = setTimeout(tick, HOP_MS)
     }
@@ -113,6 +115,11 @@ export default function CheckersTable({ state, names, canAct, flipped = false, o
     // A tap anywhere else lets go of the piece (but not half way through a jump).
     if (chosen.length <= 1) setPrefix([])
   }
+
+  useEffect(() => {
+    if (over && !animating && state.seq) play(state.draw ? 'good' : 'win')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [over, animating])
 
   const counts = pieceCounts(state.board)
   let line = status

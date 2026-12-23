@@ -18,13 +18,13 @@
 // tall: well in the middle, buttons underneath.
 
 import { useCallback, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { useHighScores } from '../lib/scores'
 import Leaderboard from '../lib/Leaderboard'
 import { MODES, createGame, hardDrop, move, receive, rotate, setSoftDrop, takeEvents, update } from './engine'
 import { AI_LEVELS, plan } from './ai'
 import GemStage from './GemStage'
-import GemOnline, { storedMatchId } from './GemOnline'
+import { useGameLink } from '../lib/GameModes'
+import GemOnline from './GemOnline'
 import './gem-clash.css'
 
 const MODE_KEY = 'gc-mode'
@@ -51,18 +51,13 @@ const hudFrom = (g) => ({ score: g.score, chain: g.biggestChain, smashed: g.smas
 const sameHud = (a, b) => a.score === b.score && a.chain === b.chain && a.smashed === b.smashed
 
 export default function GemClash() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const [inviteCode, setInviteCode] = useState(() => (searchParams.get('code') || '').toUpperCase())
-  const [online, setOnline] = useState(() => !!inviteCode || !!storedMatchId())
+  const invited = useGameLink('gem-clash')
+  const [online, setOnline] = useState(invited.online)
 
   if (online) {
     return (
       <GemOnline
-        initialCode={inviteCode}
-        onCodeUsed={() => {
-          setInviteCode('')
-          setSearchParams({}, { replace: true })
-        }}
+        {...invited.link}
         onExit={() => setOnline(false)}
       />
     )

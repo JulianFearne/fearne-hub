@@ -5,7 +5,7 @@ import {
   startOfWeek,
   addDays,
   weekDates,
-  toISODate,
+  localISO,
   fetchMealPlanEntries,
   addMealPlanEntry,
   deleteMealPlanEntry,
@@ -52,7 +52,7 @@ export default function MealPlanner() {
   }, [weekStart, weekEnd])
 
   function entryFor(date, mealType) {
-    const iso = toISODate(date)
+    const iso = localISO(date)
     return entries.find((e) => e.entry_date === iso && e.meal_type === mealType)
   }
 
@@ -60,7 +60,7 @@ export default function MealPlanner() {
     const { date, mealType } = pickerSlot
     try {
       const saved = await addMealPlanEntry({
-        entry_date: toISODate(date),
+        entry_date: localISO(date),
         meal_type: mealType,
         recipe_id: recipe.id,
       })
@@ -82,7 +82,7 @@ export default function MealPlanner() {
   }
 
   const weekLabel = `${weekStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} – ${weekEnd.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
-  const todayISO = toISODate(new Date())
+  const todayISO = localISO(new Date())
 
   return (
     <div>
@@ -112,7 +112,7 @@ export default function MealPlanner() {
       ) : (
         <div className="fh-planner__days">
           {days.map((d, i) => {
-            const isToday = toISODate(d) === todayISO
+            const isToday = localISO(d) === todayISO
             return (
               <div key={i} className={`fh-planner__day${isToday ? ' fh-planner__day--today' : ''}`}>
                 <div className="fh-planner__dayhead">

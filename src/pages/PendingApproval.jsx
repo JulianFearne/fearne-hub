@@ -14,7 +14,7 @@ export default function PendingApproval() {
           <h1>You're almost in</h1>
           <p className="fh-authscreen__sub">
             {user?.email} has signed up, but needs approval from a family admin before you can
-            get into the hub. This is usually quick — check back shortly, or ask whoever manages
+            get into the hub. This is usually quick. Check back shortly, or ask whoever manages
             the hub to approve you.
           </p>
           <Button variant="quiet" block onClick={() => signOut()}>

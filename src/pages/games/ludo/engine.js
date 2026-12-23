@@ -53,10 +53,6 @@ export function isOnRing(pos) {
   return pos >= 0 && pos <= RING_LENGTH - 2 // 0..50
 }
 
-export function isHome(pos) {
-  return pos === FINISH
-}
-
 export function createGame(numPlayers) {
   return {
     numPlayers,

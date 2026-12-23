@@ -126,7 +126,6 @@ export function angleDiff(to, from) {
 export const hasInstall = (p) => !!(p.base || p.colony || p.port)
 export const installNeed = (p) => BUILD_ORDER.find((k) => !p[k]) ?? null
 const underFire = (game, p) => game.time - p.hitAt < REBUILD_AFTER
-export const planetById = (game, id) => game.planets[id]
 export const fighterOf = (game, owner) => game.ships.find((s) => s.kind === 'fighter' && s.owner === owner) ?? null
 
 // Where a planet's buildings and port are.

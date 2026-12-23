@@ -1,44 +1,21 @@
 // src/pages/games/gem-clash/GemOnline.jsx
-// Online Gem Clash for 2-4 players, each playing their own well on their
-// own phone at the same time. The host shares a code or invite link
-// (/games/gem-clash?code=ABCD), picks Normal or Easy gems and starts;
-// after a countdown everyone gets the same pairs in the same order (a
-// shared seed). Smashing gems throws junk at whoever is doing best (the
-// lowest stack); the last well standing wins.
+// Online Gem Clash for 2-4 players, each playing their own well on their own
+// phone at the same time. After a countdown everyone gets the same pairs in
+// the same order (a shared seed). Smashing gems throws junk at whoever is
+// doing best (the lowest stack); the last well standing wins.
 //
-// A few times a second each phone broadcasts a snapshot of its well
-// (engine.snapshot), which the others draw small down the side; junk goes
-// over the same Realtime broadcast channel. Knock-outs and the result go
-// in the database (gcData.js). The match is remembered on the phone so a
-// reload puts you back in it, though a well can't survive a reload, so you
-// start that well afresh.
+// The wells never touch the database. A few times a second each phone sends
+// the others a small picture of its well (engine.snapshot), and junk goes the
+// same way. Only knock-outs and the result are saved. A well can't survive a
+// reload, so coming back starts yours afresh. The lobby is shared: online/.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useAuth } from '../../../context/AuthContext.jsx'
-import { displayName } from '../../accountData'
-import { createGame, fromSnapshot, receive, snapshot, stackHeight, takeEvents, update } from './engine'
-import {
-  MAX_PLAYERS,
-  broadcast,
-  createSession,
-  fetchSessionSnapshot,
-  finishSession,
-  getOpenSessionByCode,
-  getPlayers,
-  getSession,
-  inviteUrl,
-  joinSession,
-  knockOut,
-  linkRematch,
-  startSession,
-  subscribeToMatch,
-  unsubscribeFromMatch,
-  updateSettings,
-} from './gcData'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import Button from '../../../components/ds/Button.jsx'
+import OnlineGame from '../online/OnlineGame'
+import { useOnlineGame } from '../online/useOnlineGame'
+import { createGame, fromSnapshot, receive, snapshot, takeEvents, update } from './engine'
 import GemStage from './GemStage'
 
-const RULES_VERSION = 1
-const STORAGE_KEY = 'gc-online-session'
 const SNAPSHOT_EVERY_MS = 250
 const COUNTDOWN = 3
 const ONLINE_MODES = {
@@ -46,78 +23,23 @@ const ONLINE_MODES = {
   easy: { label: 'Easy', blurb: 'Three colours and more breakers: good for little ones.' },
 }
 
-function rememberMatch(id) {
-  try {
-    if (id) localStorage.setItem(STORAGE_KEY, id)
-    else localStorage.removeItem(STORAGE_KEY)
-  } catch {
-    /* storage unavailable, resume just won't work on this device */
-  }
-}
-
-export function storedMatchId() {
-  try {
-    return localStorage.getItem(STORAGE_KEY)
-  } catch {
-    return null
-  }
-}
-
-export default function GemOnline({ initialCode = '', onCodeUsed, onExit }) {
-  const { user, profile } = useAuth()
-  const userId = user?.id ?? null
-  const myName = displayName(profile, user?.email)
-
-  const [view, setView] = useState('menu') // 'menu' | 'match'
-  const [codeInput, setCodeInput] = useState(initialCode.toUpperCase())
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [linkCopied, setLinkCopied] = useState(false)
-
-  const [session, setSession] = useState(null)
-  const [players, setPlayers] = useState([])
+export default function GemOnline({ onExit, ...link }) {
   const [countdown, setCountdown] = useState(null) // 3, 2, 1, then null once playing
   const [playing, setPlaying] = useState(false)
   const [mine, setMine] = useState({ score: 0, chain: 0, out: false })
   const [liveScores, setLiveScores] = useState({}) // seat -> score, from snapshots
 
-  const sessionIdRef = useRef(null)
-  const channelRef = useRef(null)
   const startedRef = useRef(null) // session id whose countdown has run
   const worldRef = useRef({ game: createGame('versus'), rivals: [] })
   const rivalGames = useRef(new Map()) // seat -> drawable well from their last snapshot
   const rivalHeights = useRef(new Map()) // seat -> stack height
   const lastSentRef = useRef(0)
   const knockedRef = useRef(false)
-  const playersRef = useRef(players)
-  playersRef.current = players
+  const mySeatRef = useRef(null)
 
-  const mySeat = players.find((p) => p.user_id === userId)?.seat ?? null
-  const mySeatRef = useRef(mySeat)
-  mySeatRef.current = mySeat
-
-  // ---------- data + realtime ----------
-
-  const fetchAll = useCallback(async (sessionId) => {
-    const snap = await fetchSessionSnapshot(sessionId)
-    if (sessionIdRef.current !== sessionId) return
-    if (snap.session) setSession(snap.session)
-    setPlayers(snap.players)
-  }, [])
-
-  useEffect(
-    () => () => {
-      if (channelRef.current) unsubscribeFromMatch(channelRef.current)
-    },
-    [],
-  )
-
-  const enterSession = useCallback(
-    async (sessionId) => {
-      sessionIdRef.current = sessionId
-      rememberMatch(sessionId)
-      setSession(null)
-      setPlayers([])
+  const online = useOnlineGame('gem-clash', {
+    ...link,
+    onEnter() {
       setCountdown(null)
       setPlaying(false)
       setMine({ score: 0, chain: 0, out: false })
@@ -125,124 +47,21 @@ export default function GemOnline({ initialCode = '', onCodeUsed, onExit }) {
       rivalGames.current = new Map()
       rivalHeights.current = new Map()
       knockedRef.current = false
-      await fetchAll(sessionId)
-      if (channelRef.current) unsubscribeFromMatch(channelRef.current)
-      channelRef.current = subscribeToMatch(sessionId, {
-        onChange: () => fetchAll(sessionId),
-        onWell: (p) => {
-          if (p.seat === mySeatRef.current) return
-          rivalGames.current.set(p.seat, fromSnapshot(p, `s${p.seat}`))
-          rivalHeights.current.set(p.seat, p.x ? Infinity : p.h)
-          setLiveScores((prev) => (prev[p.seat] === p.s ? prev : { ...prev, [p.seat]: p.s }))
-        },
-        onJunk: (p) => {
-          if (p.to === mySeatRef.current) receive(worldRef.current.game, p.n)
-        },
-      })
-      setView('match')
     },
-    [fetchAll],
-  )
-
-  const createMatch = useCallback(async () => {
-    if (!userId) return
-    setBusy(true)
-    setError('')
-    try {
-      const s = await createSession(userId, myName, RULES_VERSION)
-      await enterSession(s.id)
-    } catch (e) {
-      setError(e.message || 'Could not create the match.')
-    } finally {
-      setBusy(false)
-    }
-  }, [userId, myName, enterSession])
-
-  const joinById = useCallback(
-    async (sessionId) => {
-      await joinSession(sessionId, userId, myName)
-      await enterSession(sessionId)
+    hear: {
+      well(p) {
+        if (p.seat === mySeatRef.current) return
+        rivalGames.current.set(p.seat, fromSnapshot(p, `s${p.seat}`))
+        rivalHeights.current.set(p.seat, p.x ? Infinity : p.h)
+        setLiveScores((prev) => (prev[p.seat] === p.s ? prev : { ...prev, [p.seat]: p.s }))
+      },
+      junk(p) {
+        if (p.to === mySeatRef.current) receive(worldRef.current.game, p.n)
+      },
     },
-    [userId, myName, enterSession],
-  )
-
-  const joinMatch = useCallback(
-    async (rawCode) => {
-      if (!userId) return
-      const code = (rawCode ?? codeInput).trim().toUpperCase()
-      if (code.length !== 4) {
-        setError('Enter the 4-character match code.')
-        return
-      }
-      setBusy(true)
-      setError('')
-      try {
-        const s = await getOpenSessionByCode(code)
-        if (!s) throw new Error('No open match with that code. It may have already started.')
-        await joinById(s.id)
-      } catch (e) {
-        setError(e.message || 'Could not join the match.')
-      } finally {
-        setBusy(false)
-      }
-    },
-    [userId, codeInput, joinById],
-  )
-
-  // Invite link: join straight away. Otherwise pick up a match this phone
-  // was already in.
-  const bootedRef = useRef(false)
-  useEffect(() => {
-    if (!userId || bootedRef.current) return
-    bootedRef.current = true
-    if (initialCode) {
-      onCodeUsed?.()
-      joinMatch(initialCode)
-      return
-    }
-    const stored = storedMatchId()
-    if (!stored) return
-    ;(async () => {
-      const s = await getSession(stored)
-      const inIt = s && s.status !== 'finished' && (await getPlayers(s.id)).some((p) => p.user_id === userId)
-      if (inIt) await enterSession(s.id)
-      else rememberMatch(null)
-    })()
-  }, [userId, initialCode, onCodeUsed, joinMatch, enterSession])
-
-  const leave = useCallback(() => {
-    if (channelRef.current) unsubscribeFromMatch(channelRef.current)
-    channelRef.current = null
-    sessionIdRef.current = null
-    startedRef.current = null
-    rememberMatch(null)
-    setSession(null)
-    setPlayers([])
-    setCountdown(null)
-    setPlaying(false)
-    setCodeInput('')
-    setError('')
-    setView('menu')
-  }, [])
-
-  async function shareInvite() {
-    const url = inviteUrl(session.code)
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'Gem Clash', text: `Take me on at Gem Clash, code ${session.code}`, url })
-        return
-      } catch (err) {
-        if (err?.name === 'AbortError') return
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url)
-      setLinkCopied(true)
-      setTimeout(() => setLinkCopied(false), 2000)
-    } catch {
-      /* clipboard unavailable, the code is still on screen */
-    }
-  }
+  })
+  const { session, players, mySeat, isHost, busy, error, nameOf, leave, finish, shout, updateMe } = online
+  mySeatRef.current = mySeat
 
   // ---------- match flow ----------
 
@@ -271,7 +90,7 @@ export default function GemOnline({ initialCode = '', onCodeUsed, onExit }) {
       setPlaying(true)
     }, 1000)
     return () => clearInterval(timer)
-  }, [status, session, mySeat])
+  }, [status, session?.id, mySeat]) // not the whole session: a refresh mustn't stop the count
 
   useEffect(() => {
     if (finished) setPlaying(false)
@@ -281,14 +100,14 @@ export default function GemOnline({ initialCode = '', onCodeUsed, onExit }) {
   useEffect(() => {
     if (status !== 'active' || mySeat == null || mine.out || !playing) return
     const others = racers.filter((p) => p.seat !== mySeat)
-    if (others.length && others.every((p) => p.out)) finishSession(session.id, mySeat)
+    if (others.length && others.every((p) => p.out)) finish(mySeat)
   }, [status, racers, mySeat, mine.out, playing, session])
 
   // Everyone's out (the last two can go together): the best score wins.
   useEffect(() => {
     if (status !== 'active' || racers.length < 2 || !racers.every((p) => p.out)) return
     const top = [...racers].sort((a, b) => b.score - a.score || a.seat - b.seat)[0]
-    finishSession(session.id, top.seat)
+    finish(top.seat)
   }, [status, racers, session])
 
   // Junk goes to whoever's doing best: the opponent still in with the
@@ -310,12 +129,12 @@ export default function GemOnline({ initialCode = '', onCodeUsed, onExit }) {
     }
     if (game.outbox > 0) {
       const to = pickTarget()
-      if (to != null) broadcast(channelRef.current, 'junk', { from: mySeatRef.current, to, n: game.outbox })
+      if (to != null) shout('junk', { from: mySeatRef.current, to, n: game.outbox })
       game.outbox = 0
     }
     if (now - lastSentRef.current >= SNAPSHOT_EVERY_MS || (game.phase === 'over' && !knockedRef.current)) {
       lastSentRef.current = now
-      broadcast(channelRef.current, 'well', { seat: mySeatRef.current, ...snapshot(game) })
+      shout('well', { seat: mySeatRef.current, ...snapshot(game) })
       setMine((prev) =>
         prev.score === game.score && prev.chain === game.biggestChain && prev.out === (game.phase === 'over')
           ? prev
@@ -325,7 +144,7 @@ export default function GemOnline({ initialCode = '', onCodeUsed, onExit }) {
     if (game.phase === 'over' && !knockedRef.current) {
       knockedRef.current = true
       if (navigator.vibrate) navigator.vibrate([60, 40, 60])
-      knockOut(sessionIdRef.current, userId, game.score)
+      updateMe({ out: true, score: game.score }).catch(() => {})
     }
   }
 
@@ -346,148 +165,43 @@ export default function GemOnline({ initialCode = '', onCodeUsed, onExit }) {
 
   async function quitMatch() {
     if (!finished && !window.confirm('Leave the match? You’ll be counted as out.')) return
-    if (!finished && mySeat != null && !knockedRef.current) await knockOut(session.id, userId, worldRef.current.game.score)
+    if (!finished && mySeat != null && !knockedRef.current) await updateMe({ out: true, score: worldRef.current.game.score }).catch(() => {})
     leave()
     onExit()
   }
 
-  async function rematch() {
-    const oldId = sessionIdRef.current
-    setBusy(true)
-    try {
-      if (session?.rematch_id) {
-        await joinById(session.rematch_id)
-        return
-      }
-      const s = await createSession(userId, myName, RULES_VERSION)
-      if (await linkRematch(oldId, s.id)) {
-        await enterSession(s.id)
-        return
-      }
-      await finishSession(s.id, null)
-      const old = await getSession(oldId)
-      if (old?.rematch_id) await joinById(old.rematch_id)
-    } catch (e) {
-      setError(e.message || 'Could not start a rematch.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
   // ---------- render ----------
 
-  if (view === 'menu' || !session) {
+  if (!session || status === 'waiting' || online.outdated) {
     return (
       <div className="gc gc-online-menu">
-        <div className="gc-card">
-          <p className="gc-overlay-title">Play online</p>
-          {view === 'match' ? (
-            <p className="gc-overlay-sub">Loading the match…</p>
-          ) : (
+        <OnlineGame
+          online={online}
+          intro="2 to 4 players, each on their own phone. Smash gems to bury the others in junk. Last well standing wins."
+          options={
             <>
-              <p className="gc-overlay-sub">
-                2-4 players, each on their own phone. Smash gems to bury the others in junk. Last well standing wins.
-              </p>
-              <p className="gc-overlay-note">
-                Playing as <strong>{myName}</strong>
-              </p>
-              <button className="gc-btn primary" disabled={busy} onClick={createMatch}>
-                Start a new match
-              </button>
-              <div className="gc-divider">or join with a code</div>
-              <div className="gc-join-row">
-                <input
-                  className="gc-code-input"
-                  value={codeInput}
-                  maxLength={4}
-                  placeholder="CODE"
-                  aria-label="Match code"
-                  onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-                  onKeyDown={(e) => e.key === 'Enter' && joinMatch()}
-                />
-                <button className="gc-btn" disabled={busy} onClick={() => joinMatch()}>
-                  Join
-                </button>
+              <div className="gm-chips" role="group" aria-label="Gems">
+                {Object.entries(ONLINE_MODES).map(([key, m]) => (
+                  <button
+                    key={key}
+                    className="fh-chip"
+                    aria-pressed={session?.mode === key}
+                    disabled={!isHost}
+                    onClick={() => online.setSettings({ mode: key })}
+                  >
+                    {m.label}
+                  </button>
+                ))}
               </div>
-              {busy && <p className="gc-overlay-note">Connecting…</p>}
-              {error && <p className="gc-error">{error}</p>}
-              <button className="gc-link" onClick={onExit}>
-                Back to solo
-              </button>
+              <p className="gm-note">{ONLINE_MODES[session?.mode]?.blurb}</p>
             </>
-          )}
-        </div>
-      </div>
-    )
-  }
-
-  if (session.rules_version != null && session.rules_version !== RULES_VERSION) {
-    return (
-      <div className="gc gc-online-menu">
-        <div className="gc-card">
-          <p className="gc-overlay-sub">This match was made on a newer version of Gem Clash. Refresh the page, then rejoin.</p>
-          <button className="gc-btn" onClick={leave}>
-            Back
-          </button>
-        </div>
-      </div>
-    )
-  }
-
-  const isHost = session.host_id === userId
-  const nameOf = (seat) => (seat === mySeat ? 'You' : players.find((p) => p.seat === seat)?.display_name || 'Player')
-
-  if (status === 'waiting') {
-    return (
-      <div className="gc gc-online-menu">
-        <div className="gc-card">
-          <span className="gc-code-label">Share this code</span>
-          <span className="gc-code-value">{session.code}</span>
-          <button className="gc-btn primary" onClick={shareInvite}>
-            {linkCopied ? 'Link copied!' : '🔗 Share invite link'}
-          </button>
-          <div className="gc-chips">
-            {players.map((p) => (
-              <span key={p.user_id} className="gc-chip">
-                {p.display_name}
-                {p.user_id === userId ? ' (you)' : ''}
-                {p.user_id === session.host_id ? ' · host' : ''}
-              </span>
-            ))}
-          </div>
-          <p className="gc-overlay-note">
-            {players.length}/{MAX_PLAYERS} players
-          </p>
-          <div className="gc-chips" role="group" aria-label="Gems">
-            {Object.entries(ONLINE_MODES).map(([key, m]) => (
-              <button
-                key={key}
-                className={`gc-chip ${session.mode === key ? 'active' : ''}`}
-                disabled={!isHost}
-                onClick={() => updateSettings(session.id, { mode: key })}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-          <p className="gc-overlay-note">{ONLINE_MODES[session.mode]?.blurb}</p>
-          {isHost ? (
-            <button className="gc-btn primary" onClick={() => startSession(session.id, players.length)} disabled={players.length < 2}>
-              {players.length < 2 ? 'Waiting for at least 2 players…' : `Start with ${players.length} players`}
-            </button>
-          ) : (
-            <p className="gc-overlay-note">Waiting for the host to start…</p>
-          )}
-          <button
-            className="gc-link"
-            onClick={async () => {
-              if (isHost) await finishSession(session.id, null)
-              leave()
-            }}
-          >
-            {isHost ? 'Cancel match' : 'Leave'}
-          </button>
-        </div>
+          }
+        />
+        {!session && (
+          <Button variant="ghost" onClick={onExit}>
+            Back to solo
+          </Button>
+        )}
       </div>
     )
   }
@@ -528,8 +242,8 @@ export default function GemOnline({ initialCode = '', onCodeUsed, onExit }) {
             ))}
           </ol>
           <div className="gc-overlay-actions">
-            <button className="gc-btn primary" disabled={busy} onClick={rematch}>
-              {session.rematch_id ? 'Join the rematch' : 'Rematch'}
+            <button className="gc-btn primary" disabled={busy} onClick={() => online.rematch({ mode: session.mode })}>
+              {online.rematchId ? 'Join the rematch' : 'Rematch'}
             </button>
             <button
               className="gc-btn"

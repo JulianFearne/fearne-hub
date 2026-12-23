@@ -10,6 +10,7 @@
 //   onAnimating (bool) => void, so controllers can wait for a move to finish
 
 import { useEffect, useRef, useState } from 'react'
+import { play } from '../../../lib/sound'
 import SnlBoard, { PLAYER_KEYS } from './SnlBoard'
 
 const STEP_MS = 170
@@ -66,6 +67,7 @@ function useAnimatedPositions(state) {
       const positions = state.positions.slice()
       positions[ev.player] = frames[i].square
       setAnim({ positions, sliding: frames[i].sliding })
+      play(frames[i].sliding ? (ev.type === 'ladder' ? 'good' : 'wrong') : 'tap')
       timer = setTimeout(frame, frames[i].sliding ? SLIDE_MS + 150 : STEP_MS)
       i += 1
     }
@@ -105,12 +107,17 @@ export default function SnlTable({ state, names, canRoll, onRoll, onAnimating, a
 
   useEffect(() => onAnimating?.(animating), [animating, onAnimating])
 
+  useEffect(() => {
+    if (state.winner != null && !animating) play('win')
+  }, [state.winner, animating])
+
   const ready = canRoll && state.winner == null && !animating && !rolling
   const shownPlayer = animating && state.lastEvent ? state.lastEvent.player : state.turn
 
   function roll() {
     if (!ready) return
     setRolling(true)
+    play('dice')
     let n = 0
     const flick = setInterval(() => {
       setFace(1 + Math.floor(Math.random() * 6))

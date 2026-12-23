@@ -6,6 +6,8 @@
 // "Tombola" and "Bingo" are the same call-and-mark game to most families,
 // so this one screen covers both.
 
+import { mulberry32 } from '../lib/deck'
+
 export const LETTERS = ['B', 'I', 'N', 'G', 'O']
 export const COLUMN_RANGES = [
   [1, 15],
@@ -129,3 +131,38 @@ export function clearMarks(state) {
   return { ...state, ...scored }
 }
 
+
+// ---------- online ----------
+// The host calls, everyone has a card, and the table is worked out from the
+// log. Cards and the order of the balls come from the seed. A row is
+// { seat, data }: { call: true } from the host, or { claim: 'line' | 'house' }.
+// A claim only counts if every number in it really has been called.
+
+export function onlineCard(seed, seat) {
+  return createCard(mulberry32(seed + 1000 * (seat + 1)))
+}
+
+export function replayOnline(players, seed, log) {
+  const queue = shuffledRange(1, POOL_SIZE, mulberry32(seed))
+  const state = { drawn: [], line: null, house: null, last: null }
+  const covered = (seat) => {
+    const called = new Set(state.drawn)
+    return onlineCard(seed, seat).map((row) => row.map((cell) => ({ ...cell, marked: cell.marked || called.has(cell.value) })))
+  }
+  for (const { seat, data } of log) {
+    if (!data || state.house != null || seat >= players) continue
+    if (data.call && seat === 0 && state.drawn.length < POOL_SIZE) {
+      state.drawn = [...state.drawn, queue[state.drawn.length]]
+      state.last = null
+    } else if (data.claim === 'line' && state.line == null) {
+      const good = hasLine(covered(seat))
+      if (good) state.line = seat
+      state.last = { seat, claim: 'line', good }
+    } else if (data.claim === 'house') {
+      const good = hasFullHouse(covered(seat))
+      if (good) state.house = seat
+      state.last = { seat, claim: 'house', good }
+    }
+  }
+  return state
+}

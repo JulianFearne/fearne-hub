@@ -87,7 +87,7 @@ export default function Admin() {
           <p className="fh-recipedetail__h">Everyone ({everyone.length})</p>
           <div className="fh-rows">
             {everyone.map((p) => (
-              <div key={p.id} className="fh-row fh-row--static">
+              <div key={p.id} className="fh-row fh-row--static fh-admin__row">
                 <Avatar name={displayName(p)} src={p.avatar_url} size="md" />
                 <span className="fh-row__body">
                   <span className="fh-row__label">

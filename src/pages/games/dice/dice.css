@@ -1,0 +1,44 @@
+/* Family Dice: the dice and the score sheet. The rest is lib/game.css. */
+
+.dc-table { display: grid; gap: var(--sp-6); justify-items: center; width: 100%; }
+.dc-dice { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-4); width: 100%; max-width: 340px; }
+.dc-die {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 16%;
+  background: #fffdf8;
+  border: 2px solid #cfc3b6;
+  border-radius: 22%;
+  box-shadow: 0 3px 0 #cfc3b6;
+  cursor: pointer;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.dc-die:disabled { cursor: default; }
+.dc-die:not(.is-kept) { animation: dc-tumble 0.35s var(--ease-out); }
+@keyframes dc-tumble { from { transform: rotate(-90deg) scale(0.7); } }
+.dc-die.is-kept { transform: translateY(6px); background: #fbebd1; border-color: #b07b1e; box-shadow: none; }
+.dc-pip { width: 78%; aspect-ratio: 1; border-radius: 50%; background: #3b1526; }
+
+.dc-scroll { width: 100%; overflow-x: auto; }
+.dc-sheet { width: 100%; border-collapse: collapse; font: var(--type-meta); font-variant-numeric: tabular-nums; }
+.dc-sheet th, .dc-sheet td { height: 38px; padding: 2px var(--sp-4); border-bottom: 1px solid var(--border); text-align: center; }
+.dc-sheet th[scope='row'] { text-align: left; font-weight: var(--fw-medium); color: var(--ink-1); white-space: nowrap; }
+.dc-sheet small { color: var(--ink-3); font-weight: 400; }
+.dc-sheet thead th { color: var(--ink-2); max-width: 5.5rem; overflow: hidden; text-overflow: ellipsis; }
+.dc-sheet .is-turn { color: var(--primary); box-shadow: inset 0 -3px 0 var(--primary); }
+.dc-sheet tfoot th, .dc-sheet tfoot td, .dc-sheet tfoot th[scope='row'] { font-weight: var(--fw-bold); color: var(--ink-1); border: 0; }
+.dc-bonus { background: var(--surface-sunken); }
+.dc-option {
+  min-width: 44px;
+  min-height: 34px;
+  font: inherit;
+  font-weight: var(--fw-bold);
+  color: var(--primary-soft-ink);
+  background: var(--primary-soft);
+  border: 0;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) { .dc-die:not(.is-kept) { animation: none; } }

@@ -11,6 +11,7 @@
 // that difficulty (fewest is best, lib/scores.js).
 
 import { useEffect, useState } from 'react'
+import { play } from '../../../lib/sound'
 import { chooseShot } from './ai'
 import { createShotsGrid, describeShot, fireAt, placeFleet } from './engine'
 import BattleView from './BattleView'
@@ -63,6 +64,16 @@ export default function BattleshipLocal({ mode }) {
     family.submit(shotsTaken).then(setRecord)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.phase])
+
+  // A splash or a bang for every shot, then the result.
+  const shotCount = [state.shots.a, state.shots.b].flat(2).filter((cell) => cell != null).length
+  useEffect(() => {
+    if (!shotCount) return
+    const latest = state.last[state.phase === 'turn' && vsComputer ? 'b' : state.turn]
+    if (state.phase === 'over') play(vsComputer && state.winner === 'b' ? 'lose' : 'win')
+    else play(latest?.result.hit ? 'boom' : 'place')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shotCount])
 
   // Viewing side: who is holding the phone right now.
   const me = vsComputer ? 'a' : state.phase.startsWith('deploy') ? state.deploySide : state.turn

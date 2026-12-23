@@ -6,13 +6,3 @@ export default function Badge({ tone, className = '', children, ...rest }) {
     </span>
   )
 }
-
-const ROLE_LABEL = { admin: 'Admin', adult: 'Adult', kid: 'Kid' }
-
-export function RoleBadge({ role, className, ...rest }) {
-  return (
-    <Badge tone={role} className={className} {...rest}>
-      {ROLE_LABEL[role] ?? role}
-    </Badge>
-  )
-}

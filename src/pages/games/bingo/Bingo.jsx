@@ -1,5 +1,5 @@
 // src/pages/games/bingo/Bingo.jsx
-// Offline. Each phone picks a job:
+// Each phone picks a job:
 //
 //   Caller  draws the numbers for everyone. Can hold cards too, which are
 //           marked automatically as numbers are drawn.
@@ -7,37 +7,46 @@
 //           phone, so you tap them yourself; any number can be marked, and
 //           tapping again undoes a mis-tap.
 //
-// 75-ball US-style cards (B-I-N-G-O, free centre) since they're simple to
+//   Online  the host calls and everyone has a card on their own phone
+//           (BingoOnline.jsx).
+//
+// Numbers are read aloud on the caller's phone. 75-ball US-style cards (B-I-N-G-O, free centre) since they're simple to
 // generate correctly; "Tombola" and "Bingo" are the same game to most
 // families, so this one screen covers both names. The game is saved on the
 // device so a reload mid-game doesn't lose your card.
 
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { LETTERS, clearMarks, createGame, drawNumber, toggleMark } from './engine'
+import Button from '../../../components/ds/Button.jsx'
+import { play } from '../../../lib/sound'
+import GameModes, { ONLINE } from '../lib/GameModes'
+import { BingoBall, BingoCard, CalledBoard } from './parts'
+import BingoOnline from './BingoOnline'
+import { sayNumber } from './speak'
+import { clearMarks, createGame, drawNumber, toggleMark } from './engine'
+import { readSaved, useSaved } from '../lib/saved'
 import './bingo.css'
 
 const STORAGE_KEY = 'bgo-state-v1'
 const CALLER_CARD_COUNTS = [0, 1, 2, 3, 4, 5, 6]
 const PLAYER_CARD_COUNTS = [1, 2, 3, 4, 5, 6]
 
-function columnLetter(number) {
-  return LETTERS[Math.floor((number - 1) / 15)]
-}
+const MODES = [
+  { key: 'caller', emoji: '📣', title: 'Caller', sub: 'Draws the numbers and reads them out. Works offline' },
+  { key: 'player', emoji: '🎟️', title: 'Player', sub: 'Your card, to mark as numbers are called. Works offline' },
+  { ...ONLINE, sub: '2 to 8 players, a card each on your own phone' },
+]
+const RULES = [
+  'Around one table: one phone is the caller and everybody else opens Player.',
+  'Mark each number on your card as it is called. The star in the middle is free.',
+  'Shout out for a full line in any direction, and again when the whole card is covered.',
+]
 
 function freshState(role, numCards) {
   return { role, numCards, game: createGame(numCards), lastNumber: null }
 }
 
-function loadState() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
-    if (saved?.game?.cards && (saved.role === 'caller' || saved.role === 'player')) return saved
-  } catch {
-    /* nothing saved or storage unavailable */
-  }
-  return freshState('caller', 2)
-}
+const validGame = (role) => (s) => s?.role === role && Array.isArray(s.game?.cards)
+const startCards = (role) => (role === 'player' ? 1 : 2)
 
 function winnersText(indices, total) {
   if (total === 1) return ''
@@ -45,34 +54,31 @@ function winnersText(indices, total) {
 }
 
 export default function Bingo() {
-  const [saved, setSaved] = useState(loadState)
+  return (
+    <GameModes className="bgo" online="bingo" modes={MODES} rules={RULES}>
+      {(mode, link) => (mode === 'online' ? <BingoOnline {...link} /> : <Table key={mode} role={mode} />)}
+    </GameModes>
+  )
+}
+
+function Table({ role }) {
+  const [saved, setSaved] = useState(() => readSaved(STORAGE_KEY, validGame(role)) ?? freshState(role, startCards(role)))
   const [announcement, setAnnouncement] = useState('')
-  const { role, numCards, game, lastNumber } = saved
+  const { numCards, game, lastNumber } = saved
   const isCaller = role === 'caller'
   const handMarking = !isCaller // the caller's cards mark themselves
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
-    } catch {
-      /* storage unavailable, the game still works this session */
-    }
-  }, [saved])
+  useSaved(STORAGE_KEY, saved)
 
   // Anything that deals new cards checks first if there's a game to lose.
   const inProgress =
     !game.over &&
     (isCaller ? game.drawn.length > 0 : game.cards.some((card) => card.some((row) => row.some((x) => x.marked && x.value !== 'FREE'))))
 
-  function restart(next, { force = false } = {}) {
-    if (!force && inProgress && !window.confirm('Start again? This game and its cards will be lost.')) return
-    setSaved(freshState(next.role ?? role, next.numCards ?? numCards))
+  function restart(count = numCards) {
+    if (inProgress && !window.confirm('Start again? This game and its cards will be lost.')) return
+    setSaved(freshState(role, count))
     setAnnouncement('')
-  }
-
-  function chooseRole(nextRole) {
-    if (nextRole === role) return
-    restart({ role: nextRole, numCards: nextRole === 'player' ? 1 : 2 })
   }
 
   function announce(newly) {
@@ -82,6 +88,7 @@ export default function Bingo() {
     if (bits.length && !isCaller) bits.push('Shout it out!')
     if (bits.length) {
       setAnnouncement(bits.join(' '))
+      play('win')
       if (navigator.vibrate) navigator.vibrate([30, 60, 30])
     }
     return bits.length > 0
@@ -92,6 +99,7 @@ export default function Bingo() {
     if (number == null) return
     setSaved((s) => ({ ...s, game: state, lastNumber: number }))
     if (navigator.vibrate) navigator.vibrate(15)
+    sayNumber(number)
     if (!announce(newly)) setAnnouncement('')
   }
 
@@ -102,6 +110,7 @@ export default function Bingo() {
     const { state, newly } = toggleMark(game, ci, r, c)
     setSaved((s) => ({ ...s, game: state }))
     if (navigator.vibrate) navigator.vibrate(10)
+    play('tap')
     if (!announce(newly)) setAnnouncement('')
   }
 
@@ -112,7 +121,6 @@ export default function Bingo() {
 
   const poolEmpty = game.queue.length === 0
   const canDraw = !game.over && !poolEmpty
-  const drawnSet = new Set(game.drawn)
 
   let status
   if (game.over) status = announcement || 'Full house! Game over.'
@@ -122,149 +130,55 @@ export default function Bingo() {
   else status = 'Call it out!'
 
   return (
-    <div className="bgo">
-      <header className="bgo-header">
-        <Link to="/games" className="bgo-back">
-          ← Games
-        </Link>
-        <h1 className="bgo-title">Bingo</h1>
-      </header>
-
-      <div className="bgo-panel">
-        <div className="bgo-roles" role="group" aria-label="This phone is">
-          <button className={`bgo-role ${isCaller ? 'active' : ''}`} onClick={() => chooseRole('caller')}>
-            <span className="bgo-role-emoji">📣</span>
-            <span className="bgo-role-title">Caller</span>
-            <span className="bgo-role-sub">Draws the numbers</span>
+    <div className="gm-panel">
+      <div className="gm-chips" role="group" aria-label="Cards on this phone">
+        {(isCaller ? CALLER_CARD_COUNTS : PLAYER_CARD_COUNTS).map((count) => (
+          <button key={count} className="fh-chip" aria-pressed={numCards === count} onClick={() => numCards !== count && restart(count)}>
+            {count === 0 ? 'No cards' : `${count} ${count === 1 ? 'card' : 'cards'}`}
           </button>
-          <button className={`bgo-role ${!isCaller ? 'active' : ''}`} onClick={() => chooseRole('player')}>
-            <span className="bgo-role-emoji">🎟️</span>
-            <span className="bgo-role-title">Player</span>
-            <span className="bgo-role-sub">Mark your own card</span>
-          </button>
-        </div>
+        ))}
+      </div>
 
-        <div className="bgo-themes">
-          {(isCaller ? CALLER_CARD_COUNTS : PLAYER_CARD_COUNTS).map((count) => (
-            <button
-              key={count}
-              className={`bgo-chip ${numCards === count ? 'active' : ''}`}
-              onClick={() => restart({ numCards: count })}
-            >
-              {count === 0 ? 'No cards' : `${count} ${count === 1 ? 'card' : 'cards'}`}
-            </button>
+      {isCaller ? (
+        <>
+          <BingoBall number={lastNumber} status={status} called={game.drawn.length} />
+          <Button size="lg" onClick={draw} disabled={!canDraw}>
+            Draw a number
+          </Button>
+          {game.drawn.length > 0 && <CalledBoard drawn={game.drawn} />}
+        </>
+      ) : (
+        <p className="gm-status" aria-live="polite">
+          {announcement || 'Tap a number when it’s called out. Tap again to undo.'}
+        </p>
+      )}
+
+      {numCards > 0 && (
+        <div className="bgo-cards">
+          {game.cards.map((card, ci) => (
+            <BingoCard
+              key={ci}
+              title={`Card ${ci + 1}`}
+              card={card}
+              line={game.lineWinners.includes(ci)}
+              house={game.fullHouseWinners.includes(ci)}
+              onTap={handMarking ? (r, c) => tapCell(ci, r, c) : null}
+            />
           ))}
         </div>
+      )}
 
-
-        {isCaller ? (
-          <>
-            <div className="bgo-caller">
-              <div className={`bgo-ball ${lastNumber ? 'has-number' : ''}`}>
-                {lastNumber ? (
-                  <>
-                    <span className="bgo-ball-letter">{columnLetter(lastNumber)}</span>
-                    <span className="bgo-ball-number">{lastNumber}</span>
-                  </>
-                ) : (
-                  <span className="bgo-ball-hint">?</span>
-                )}
-              </div>
-              <div className="bgo-caller-info">
-                <p className="bgo-status">{status}</p>
-                <p className="bgo-drawn-count">{game.drawn.length}/75 called</p>
-              </div>
-            </div>
-
-            <button className="bgo-btn primary" onClick={draw} disabled={!canDraw}>
-              Draw number
-            </button>
-
-            {game.drawn.length > 0 && (
-              <div className="bgo-board" aria-label="Called numbers">
-                {LETTERS.map((letter, li) => (
-                  <div key={letter} className="bgo-board-row">
-                    <span className="bgo-board-letter">{letter}</span>
-                    {Array.from({ length: 15 }, (_, i) => {
-                      const n = li * 15 + i + 1
-                      return (
-                        <span
-                          key={n}
-                          className={`bgo-board-num ${drawnSet.has(n) ? 'called' : ''} ${n === lastNumber ? 'latest' : ''}`}
-                        >
-                          {n}
-                        </span>
-                      )
-                    })}
-                  </div>
-                ))}
-              </div>
-            )}
-          </>
-        ) : (
-          <p className={`bgo-status bgo-player-status ${announcement ? 'is-win' : ''}`}>
-            {announcement || 'Tap a number when it’s called out. Tap again to undo.'}
-          </p>
+      <div className="gm-actions">
+        {handMarking && (
+          <Button variant="quiet" onClick={wipeMarks}>
+            Clear marks
+          </Button>
         )}
-
-        {numCards > 0 && (
-          <div className="bgo-cards">
-            {game.cards.map((card, ci) => {
-              const isFullHouse = game.fullHouseWinners.includes(ci)
-              const isLine = game.lineWinners.includes(ci)
-              return (
-                <div key={ci} className={`bgo-card ${isFullHouse ? 'won' : ''}`}>
-                  <div className="bgo-card-header">
-                    <span>Card {ci + 1}</span>
-                    {isFullHouse && <span className="bgo-badge full">Full house!</span>}
-                    {!isFullHouse && isLine && <span className="bgo-badge line">Line!</span>}
-                  </div>
-                  <div className="bgo-card-letters">
-                    {LETTERS.map((l) => (
-                      <span key={l}>{l}</span>
-                    ))}
-                  </div>
-                  <div className={`bgo-card-grid ${handMarking ? 'is-tappable' : ''}`}>
-                    {card.map((row, r) =>
-                      row.map((cell, c) => {
-                        const cls = `bgo-cell ${cell.marked ? 'marked' : ''} ${cell.value === 'FREE' ? 'free' : ''}`
-                        const label = cell.value === 'FREE' ? '★' : cell.value
-                        return handMarking && cell.value !== 'FREE' ? (
-                          <button
-                            key={`${r}-${c}`}
-                            type="button"
-                            className={cls}
-                            aria-pressed={cell.marked}
-                            onClick={() => tapCell(ci, r, c)}
-                          >
-                            {label}
-                          </button>
-                        ) : (
-                          <span key={`${r}-${c}`} className={cls}>
-                            {label}
-                          </span>
-                        )
-                      }),
-                    )}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
+        {(!isCaller || game.drawn.length > 0) && (
+          <Button variant={isCaller && !canDraw ? 'primary' : 'ghost'} onClick={() => restart()}>
+            {isCaller ? (canDraw ? 'Start again' : 'Play again') : 'New cards'}
+          </Button>
         )}
-
-        <div className="bgo-actions">
-          {handMarking && numCards > 0 && (
-            <button className="bgo-btn" onClick={wipeMarks}>
-              Clear marks
-            </button>
-          )}
-          {(!isCaller || game.over || poolEmpty || game.drawn.length > 0) && (
-            <button className={`bgo-btn ${isCaller && (game.over || poolEmpty) ? 'primary' : ''}`} onClick={() => restart({})}>
-              {isCaller ? (game.over || poolEmpty ? 'Play again' : 'Restart') : 'New cards'}
-            </button>
-          )}
-        </div>
       </div>
     </div>
   )

@@ -11,6 +11,7 @@
 //   onAnimating (bool) => void, so controllers can wait for a move to finish
 
 import { useEffect, useRef, useState } from 'react'
+import { play } from '../../../lib/sound'
 import { getMovableTokens } from './engine'
 import { stepsBetween } from './board'
 import LudoBoard, { COLOR_KEYS } from './LudoBoard'
@@ -71,6 +72,8 @@ function useAnimatedPositions(state) {
       positions[ev.player][ev.tokenIndex] = steps[i]
       setAnim(positions)
       i += 1
+      if (i === steps.length) play(ev.captured.length ? 'hit' : ev.justFinished ? 'good' : 'place')
+      else play('tap')
       timer = setTimeout(frame, STEP_MS)
     }
     frame()
@@ -111,6 +114,10 @@ export default function LudoTable({ state, names, canAct, onRoll, onPick, onAnim
 
   useEffect(() => onAnimating?.(animating), [animating, onAnimating])
 
+  useEffect(() => {
+    if (state.winner != null && !animating) play('win')
+  }, [state.winner, animating])
+
   const color = COLOR_KEYS[state.colors[state.turn]]
   const movable = state.roll != null && canAct && !animating ? getMovableTokens(state, state.roll) : []
   const canRoll = canAct && state.roll == null && state.winner == null && !animating && !rolling
@@ -118,6 +125,7 @@ export default function LudoTable({ state, names, canAct, onRoll, onPick, onAnim
   function roll() {
     if (!canRoll) return
     setRolling(true)
+    play('dice')
     let n = 0
     const flick = setInterval(() => {
       setFace(1 + Math.floor(Math.random() * 6))

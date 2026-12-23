@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CATEGORIES, parseIngredients, parseSteps, parseTags } from '../pages/recipesData'
+import { CATEGORIES, parseIngredients, parseSteps, parseTags, ingredientsToText } from '../pages/recipesData'
 import Sheet from './ds/Sheet.jsx'
 import Button from './ds/Button.jsx'
 import Icon from './ds/Icon.jsx'
@@ -7,16 +7,17 @@ import { Field, Input, Select } from './ds/Field.jsx'
 
 const DIFFICULTIES = ['Easy', 'Medium', 'Hard']
 
-export default function RecipeForm({ onClose, onSubmit }) {
-  const [title, setTitle] = useState('')
-  const [category, setCategory] = useState('main')
-  const [serves, setServes] = useState('')
-  const [time, setTime] = useState('')
-  const [difficulty, setDifficulty] = useState('Easy')
-  const [tags, setTags] = useState('')
-  const [ingredients, setIngredients] = useState('')
-  const [steps, setSteps] = useState('')
-  const [notes, setNotes] = useState('')
+// Adds a recipe, or edits the one passed as `recipe` (the full row).
+export default function RecipeForm({ recipe, onClose, onSubmit }) {
+  const [title, setTitle] = useState(recipe?.title ?? '')
+  const [category, setCategory] = useState(recipe?.category ?? 'main')
+  const [serves, setServes] = useState(recipe?.serves ?? '')
+  const [time, setTime] = useState(recipe?.time ?? '')
+  const [difficulty, setDifficulty] = useState(recipe ? recipe.difficulty ?? '' : 'Easy')
+  const [tags, setTags] = useState((recipe?.tags ?? []).join(', '))
+  const [ingredients, setIngredients] = useState(() => ingredientsToText(recipe?.ingredients))
+  const [steps, setSteps] = useState((recipe?.steps ?? []).join('\n'))
+  const [notes, setNotes] = useState(recipe?.notes ?? '')
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -36,7 +37,7 @@ export default function RecipeForm({ onClose, onSubmit }) {
         category,
         serves: serves ? Number(serves) : null,
         time: time.trim() || null,
-        difficulty,
+        difficulty: difficulty || null,
         tags: parseTags(tags),
         ingredients: parseIngredients(ingredients),
         steps: parseSteps(steps),
@@ -52,7 +53,7 @@ export default function RecipeForm({ onClose, onSubmit }) {
 
   return (
     <Sheet
-      title="Add a recipe"
+      title={recipe ? 'Edit recipe' : 'Add a recipe'}
       onClose={onClose}
       wide
       footer={
@@ -90,6 +91,7 @@ export default function RecipeForm({ onClose, onSubmit }) {
 
         <Field label="Difficulty" htmlFor="rb-difficulty">
           <Select id="rb-difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+            {recipe && !recipe.difficulty && <option value="">Not set</option>}
             {DIFFICULTIES.map((d) => (
               <option key={d} value={d}>
                 {d}
@@ -118,7 +120,7 @@ export default function RecipeForm({ onClose, onSubmit }) {
         <Field
           label="Ingredients"
           htmlFor="rb-ingredients"
-          hint={'One per line. Start a line with "## " for a group heading. Use "Name | amount" — the amount is optional.'}
+          hint={'One per line. Start a line with "## " for a group heading. Use "Name | amount" (the amount is optional).'}
         >
           <Input
             as="textarea"

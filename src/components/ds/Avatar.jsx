@@ -29,16 +29,3 @@ export default function Avatar({ name, src, size = 'md', here, className = '', s
     </span>
   )
 }
-
-export function MemberStack({ members = [], max = 4 }) {
-  const shown = members.slice(0, max)
-  const extra = members.length - shown.length
-  return (
-    <span className="fh-stack">
-      {shown.map((m) => (
-        <Avatar key={m.name} name={m.name} size="sm" here={m.here} />
-      ))}
-      {extra > 0 && <span className="fh-stack__more">+{extra}</span>}
-    </span>
-  )
-}

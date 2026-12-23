@@ -11,8 +11,11 @@
 //   flipped    Black at the bottom
 //   onMove     (uci) => void
 //   status     optional line that replaces the default one
+//   canReview  false hides the arrows for looking back through the game
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import IconButton from '../../../components/ds/IconButton.jsx'
+import { play } from '../../../lib/sound'
 import ChessBoard, { ART } from './ChessBoard'
 import { DRAW_TEXT, captured, kingSquare, replay, resultOf, trackPieces } from './engine'
 
@@ -27,7 +30,14 @@ function MiniPiece({ code, size = 18 }) {
   )
 }
 
-export default function ChessTable({ moves, names, canMove, flipped = false, onMove, status, actions }) {
+export default function ChessTable({ moves: allMoves, names, canMove: canPlay, flipped = false, onMove, status: liveStatus, actions, canReview = true }) {
+  // Looking back: how many moves in, or null for the game as it stands.
+  const [back, setBack] = useState(null)
+  const looking = back != null && back < allMoves.length
+  const moves = useMemo(() => (looking ? allMoves.slice(0, back) : allMoves), [allMoves, looking, back])
+  const canMove = canPlay && !looking
+  const status = looking ? (back === 0 ? 'The start of the game' : `Move ${Math.ceil(back / 2)} of ${Math.ceil(allMoves.length / 2)}`) : liveStatus
+
   const chess = useMemo(() => replay(moves), [moves])
   const pieces = useMemo(() => trackPieces(chess), [chess])
   const result = useMemo(() => resultOf(chess), [chess])
@@ -41,6 +51,20 @@ export default function ChessTable({ moves, names, canMove, flipped = false, onM
     setSelected(null)
     setPromo(null)
   }, [moves.length])
+
+  // A new move brings you back to the game, with a sound for what happened.
+  const heard = useRef(allMoves.length)
+  useEffect(() => {
+    if (allMoves.length > heard.current) {
+      const now = replay(allMoves)
+      const end = resultOf(now)
+      const [last] = now.history({ verbose: true }).slice(-1)
+      if (end.over) play(end.winner ? 'win' : 'good')
+      else play(now.inCheck() ? 'wrong' : last?.captured ? 'hit' : 'place')
+    }
+    heard.current = allMoves.length
+    setBack(null)
+  }, [allMoves])
 
   const movable = useMemo(() => new Set(legal.map((m) => m.from)), [legal])
   const targets = selected
@@ -146,6 +170,19 @@ export default function ChessTable({ moves, names, canMove, flipped = false, onM
       <p className={`cs-status ${result.over ? 'is-over' : ''} ${inCheck ? 'is-check' : ''}`} aria-live="polite">
         {line}
       </p>
+
+      {canReview && allMoves.length > 1 && (
+        <div className="cs-review" role="group" aria-label="Look back through the game">
+          <IconButton icon="rotate-ccw" label="Back to the start" disabled={back === 0} onClick={() => setBack(0)} />
+          <IconButton icon="chevron-left" label="One move back" disabled={back === 0} onClick={() => setBack((back ?? allMoves.length) - 1)} />
+          <IconButton icon="chevron-right" label="One move on" disabled={!looking} onClick={() => setBack(back + 1)} />
+          {looking && (
+            <button className="cs-link" onClick={() => setBack(null)}>
+              {result.over || !canPlay ? 'Latest move' : 'Back to the game'}
+            </button>
+          )}
+        </div>
+      )}
 
       {pairs.length > 0 && (
         <ol className="cs-moves" aria-label="Moves so far">

@@ -39,6 +39,29 @@ function todayKey() {
 }
 
 export const SCORE_GAMES = {
+  word: {
+    title: 'Fearne Five',
+    to: '/games/word',
+    boards: {
+      [todayKey()]: { label: "Today's word", order: 'low', format: (n) => plural(n, 'guess', 'guesses') },
+    },
+  },
+  dice: {
+    title: 'Family Dice',
+    to: '/games/dice',
+    boards: {
+      solo: { label: 'On your own', order: 'high', format: points },
+    },
+  },
+  pairs: {
+    title: 'Pairs',
+    to: '/games/pairs',
+    boards: {
+      little: { label: 'Little', order: 'low', format: (n) => plural(n, 'go', 'goes') },
+      middle: { label: 'Middle', order: 'low', format: (n) => plural(n, 'go', 'goes') },
+      big: { label: 'Big', order: 'low', format: (n) => plural(n, 'go', 'goes') },
+    },
+  },
   snake: {
     title: 'Snake',
     to: '/games/snake',
@@ -196,6 +219,7 @@ export function boardInfo(game, board) {
   // Older daily boards, e.g. a score sent while offline and saved later.
   if (game === 'emberdelve' && board?.startsWith('daily-')) return { label: "Today's delve", order: 'high', format: points }
   if (game === 'emberdelve' && board?.startsWith('weekly-')) return { label: "This week's challenge", order: 'high', format: points }
+  if (game === 'word') return { label: 'Word of the day', order: 'low', format: (n) => plural(n, 'guess', 'guesses') }
   return SCORE_GAMES[game]?.boards[board] ?? { label: board, order: 'high', format: String }
 }
 

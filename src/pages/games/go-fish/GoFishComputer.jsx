@@ -4,6 +4,7 @@
 // hands, the pond, turns and books all derived by engine.deriveState. The
 // computer players pick their asks with ai.js.
 
+import Button from '../../../components/ds/Button.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { chooseAsk } from './ai'
 import { deriveState } from './engine'
@@ -97,9 +98,11 @@ export default function GoFishComputer() {
           onSelectRank={setSelectedRank}
           onAsk={ask}
           waitingText={`${turnName} is thinking…`}
-          onPlayAgain={() => restart()}
-          onLeave={() => restart()}
-          leaveLabel="New game"
+          actions={
+            <Button variant={derived.isOver ? 'primary' : 'ghost'} onClick={() => restart()}>
+              {derived.isOver ? 'Play again' : 'New game'}
+            </Button>
+          }
         />
       </div>
     </div>

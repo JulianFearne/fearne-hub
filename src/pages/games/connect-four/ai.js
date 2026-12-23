@@ -1,163 +1,182 @@
 // src/pages/games/connect-four/ai.js
-// Hand-rolled minimax with alpha-beta pruning. No npm dependency. The 7x6 board
-// is small enough that depth 6 evaluates in a few milliseconds.
+// The computer player. It looks ahead with alpha-beta search, one move deeper
+// at a time until its thinking time runs out, remembering positions it has
+// already scored. Easy looks two moves ahead and sometimes plays anywhere;
+// Medium looks five ahead; Hard thinks for as long as it's allowed, which on
+// a phone is around a dozen moves, and to the very end once the board fills.
 
-import {
-  COLS,
-  ROWS,
-  SEAT_1,
-  SEAT_2,
-  applyMove,
-  getValidColumns,
-  winningLineThrough,
-} from './engine';
+import { COLS, ROWS, getValidColumns, SEAT_1 } from './engine'
 
-const CENTER = Math.floor(COLS / 2);
-
-const DIFFICULTY_DEPTH = { easy: 2, medium: 4, hard: 6 };
-
-function otherPlayer(p) {
-  return p === SEAT_1 ? SEAT_2 : SEAT_1;
+const WIN = 1000000
+const ORDER = [3, 2, 4, 1, 5, 0, 6] // the middle first: it's usually best
+const LEVELS = {
+  easy: { depth: 2, random: 0.35 },
+  medium: { depth: 5, random: 0 },
+  hard: { depth: 42, random: 0, ms: 700 },
 }
 
-// Score one 4-cell window from the AI's point of view.
-function scoreWindow(cells, ai) {
-  const human = otherPlayer(ai);
-  let aiCount = 0;
-  let humanCount = 0;
-  let empty = 0;
-  for (const cell of cells) {
-    if (cell === ai) aiCount++;
-    else if (cell === human) humanCount++;
-    else empty++;
-  }
-  if (aiCount === 4) return 100;
-  if (aiCount === 3 && empty === 1) return 5;
-  if (aiCount === 2 && empty === 2) return 2;
-  if (humanCount === 3 && empty === 1) return -4; // discourage leaving a threat open
-  return 0;
-}
-
-// Heuristic evaluation of a non-terminal board.
-function scorePosition(board, ai) {
-  let score = 0;
-
-  // Centre control: more winning lines pass through the middle column.
-  let centreCount = 0;
-  for (let r = 0; r < ROWS; r++) if (board[r][CENTER] === ai) centreCount++;
-  score += centreCount * 3;
-
-  // Horizontal windows
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c <= COLS - 4; c++) {
-      score += scoreWindow(
-        [board[r][c], board[r][c + 1], board[r][c + 2], board[r][c + 3]],
-        ai,
-      );
-    }
-  }
-  // Vertical windows
+// Every line of four, as cell numbers (row * 7 + column, from the top), and
+// for each cell the lines that pass through it.
+const LINES = []
+for (let r = 0; r < ROWS; r++) {
   for (let c = 0; c < COLS; c++) {
-    for (let r = 0; r <= ROWS - 4; r++) {
-      score += scoreWindow(
-        [board[r][c], board[r + 1][c], board[r + 2][c], board[r + 3][c]],
-        ai,
-      );
+    for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+      const er = r + dr * 3
+      const ec = c + dc * 3
+      if (er < ROWS && ec >= 0 && ec < COLS) LINES.push([0, 1, 2, 3].map((i) => (r + dr * i) * COLS + c + dc * i))
     }
   }
-  // Diagonal down-right
-  for (let r = 0; r <= ROWS - 4; r++) {
-    for (let c = 0; c <= COLS - 4; c++) {
-      score += scoreWindow(
-        [
-          board[r][c],
-          board[r + 1][c + 1],
-          board[r + 2][c + 2],
-          board[r + 3][c + 3],
-        ],
-        ai,
-      );
-    }
+}
+const LINES_AT = Array.from({ length: ROWS * COLS }, (_, cell) => LINES.filter((l) => l.includes(cell)))
+
+// Two random numbers per cell and side, to give every position its own key.
+const KEYS = (() => {
+  let s = 12345
+  const next = () => (s = (Math.imul(s, 1103515245) + 12345) >>> 0)
+  return Array.from({ length: 3 }, () => Array.from({ length: ROWS * COLS }, () => [next() & 0x1fffff, next()]))
+})()
+
+class OutOfTime extends Error {}
+
+function makeSearch(board, deadline) {
+  const cells = Int8Array.from(board.flat())
+  const free = Array.from({ length: COLS }, (_, c) => {
+    let r = ROWS - 1
+    while (r >= 0 && cells[r * COLS + c]) r--
+    return r
+  })
+  let empties = cells.filter((v) => !v).length
+  let hi = 0
+  let lo = 0
+  let nodes = 0
+  let seen = new Map()
+
+  const toggle = (cell, side) => {
+    hi ^= KEYS[side][cell][0]
+    lo = (lo ^ KEYS[side][cell][1]) >>> 0
   }
-  // Diagonal down-left
-  for (let r = 0; r <= ROWS - 4; r++) {
-    for (let c = 3; c < COLS; c++) {
-      score += scoreWindow(
-        [
-          board[r][c],
-          board[r + 1][c - 1],
-          board[r + 2][c - 2],
-          board[r + 3][c - 3],
-        ],
-        ai,
-      );
+  cells.forEach((side, cell) => side && toggle(cell, side))
+
+  function wins(cell, side) {
+    for (const [a, b, c, d] of LINES_AT[cell]) {
+      if ((cells[a] === side || a === cell) && (cells[b] === side || b === cell) && (cells[c] === side || c === cell) && (cells[d] === side || d === cell)) return true
     }
+    return false
   }
 
-  return score;
+  function put(col, side) {
+    const cell = free[col] * COLS + col
+    cells[cell] = side
+    free[col] -= 1
+    empties -= 1
+    toggle(cell, side)
+  }
+
+  function takeBack(col, side) {
+    free[col] += 1
+    const cell = free[col] * COLS + col
+    cells[cell] = 0
+    empties += 1
+    toggle(cell, side)
+  }
+
+  // How good the position looks to `side`: lines still open to one side only.
+  function judge(side) {
+    let score = 0
+    for (const [a, b, c, d] of LINES) {
+      let mine = 0
+      let theirs = 0
+      for (const v of [cells[a], cells[b], cells[c], cells[d]]) {
+        if (v === side) mine++
+        else if (v) theirs++
+      }
+      if (mine && theirs) continue
+      if (mine) score += mine === 3 ? 12 : mine === 2 ? 3 : 1
+      else if (theirs) score -= theirs === 3 ? 12 : theirs === 2 ? 3 : 1
+    }
+    return score
+  }
+
+  function search(side, depth, alpha, beta) {
+    if (deadline && (++nodes & 1023) === 0 && performance.now() > deadline) throw new OutOfTime()
+    if (!empties) return 0
+    for (const c of ORDER) if (free[c] >= 0 && wins(free[c] * COLS + c, side)) return WIN + empties // sooner is better
+    if (!depth) return judge(side)
+
+    const key = hi * 4294967296 + lo
+    const known = seen.get(key)
+    if (known && known.depth >= depth) {
+      if (known.bound === 0) return known.score
+      if (known.bound > 0 && known.score >= beta) return known.score
+      if (known.bound < 0 && known.score <= alpha) return known.score
+    }
+    const from = alpha
+    let best = -Infinity
+    for (const c of ORDER) {
+      if (free[c] < 0) continue
+      put(c, side)
+      let score
+      try {
+        score = -search(3 - side, depth - 1, -beta, -alpha)
+      } finally {
+        takeBack(c, side)
+      }
+      if (score > best) best = score
+      if (best > alpha) alpha = best
+      if (alpha >= beta) break
+    }
+    seen.set(key, { depth, score: best, bound: best >= beta ? 1 : best <= from ? -1 : 0 })
+    return best
+  }
+
+  // The best column at one depth, trying last time's best first.
+  function bestAt(side, depth, first) {
+    const cols = [first, ...ORDER].filter((c, i, all) => c != null && free[c] >= 0 && all.indexOf(c) === i)
+    let best = { col: cols[0], score: -Infinity }
+    for (const c of cols) {
+      if (wins(free[c] * COLS + c, side)) return { col: c, score: WIN + empties }
+      put(c, side)
+      let score
+      try {
+        score = -search(3 - side, depth - 1, -Infinity, -best.score)
+      } finally {
+        takeBack(c, side)
+      }
+      if (score > best.score) best = { col: c, score }
+    }
+    return best
+  }
+
+  return {
+    bestAt,
+    empties,
+    forget: () => {
+      seen = new Map()
+    },
+  }
 }
 
-// Returns { col, score }. Wins are detected at the exact cell just dropped, so
-// there is no full-board scan inside the search loop.
-function minimax(board, depth, alpha, beta, maximizing, ai) {
-  const human = otherPlayer(ai);
-  const valid = getValidColumns(board);
+// The column the computer plays, or null on a full board.
+export function chooseMove(board, side = SEAT_1, difficulty = 'medium', { ms, random = Math.random } = {}) {
+  const valid = getValidColumns(board)
+  if (!valid.length) return null
+  const level = LEVELS[difficulty] ?? LEVELS.medium
+  const budget = ms ?? level.ms
 
-  if (valid.length === 0) return { col: null, score: 0 }; // board full = draw
-  if (depth === 0) return { col: null, score: scorePosition(board, ai) };
-
-  // Search the centre first for better alpha-beta cut-offs.
-  valid.sort((a, b) => Math.abs(a - CENTER) - Math.abs(b - CENTER));
-
-  if (maximizing) {
-    let best = { col: valid[0], score: -Infinity };
-    for (const col of valid) {
-      const { board: next, row } = applyMove(board, col, ai);
-      const score = winningLineThrough(next, row, col)
-        ? 1000000 + depth // prefer winning sooner
-        : minimax(next, depth - 1, alpha, beta, false, ai).score;
-      if (score > best.score) best = { col, score };
-      alpha = Math.max(alpha, score);
-      if (alpha >= beta) break;
+  const search = makeSearch(board, budget && performance.now() + budget)
+  let best = search.bestAt(side, 1)
+  if (best.score >= WIN) return best.col // a win on the spot
+  const deepest = Math.min(level.depth, search.empties)
+  try {
+    for (let depth = 2; depth <= deepest; depth++) {
+      if (!budget) search.forget()
+      best = search.bestAt(side, depth, best.col)
+      if (Math.abs(best.score) >= WIN) break // settled either way
     }
-    return best;
+  } catch (e) {
+    if (!(e instanceof OutOfTime)) throw e
   }
-
-  let best = { col: valid[0], score: Infinity };
-  for (const col of valid) {
-    const { board: next, row } = applyMove(board, col, human);
-    const score = winningLineThrough(next, row, col)
-      ? -1000000 - depth
-      : minimax(next, depth - 1, alpha, beta, true, ai).score;
-    if (score < best.score) best = { col, score };
-    beta = Math.min(beta, score);
-    if (alpha >= beta) break;
-  }
-  return best;
-}
-
-// Public: pick the AI's column.
-export function chooseMove(board, ai, difficulty = 'medium') {
-  const valid = getValidColumns(board);
-  if (valid.length === 0) return null;
-
-  // 1) Take an immediate win.
-  for (const col of valid) {
-    const { board: next, row } = applyMove(board, col, ai);
-    if (winningLineThrough(next, row, col)) return col;
-  }
-  // 2) Block the opponent's immediate win.
-  const human = otherPlayer(ai);
-  for (const col of valid) {
-    const { board: next, row } = applyMove(board, col, human);
-    if (winningLineThrough(next, row, col)) return col;
-  }
-  // 3) On easy, sometimes play at random so the kids can actually win.
-  if (difficulty === 'easy' && Math.random() < 0.35) {
-    return valid[Math.floor(Math.random() * valid.length)];
-  }
-  // 4) Otherwise search.
-  const depth = DIFFICULTY_DEPTH[difficulty] ?? 4;
-  const { col } = minimax(board, depth, -Infinity, Infinity, true, ai);
-  return col ?? valid[Math.floor(Math.random() * valid.length)];
+  // Easy slips up now and then, but still blocks a line of three.
+  if (level.random && best.score > -WIN && random() < level.random) return valid[Math.floor(random() * valid.length)]
+  return best.col
 }

@@ -6,6 +6,7 @@ import {
   fetchRecipes,
   fetchRecipe,
   addRecipe,
+  updateRecipe,
   deleteRecipe,
   addFavourite,
   removeFavourite,
@@ -45,7 +46,7 @@ function recipeMeta(r) {
 }
 
 export default function Recipes() {
-  const { user } = useAuth()
+  const { user, isAdmin } = useAuth()
   const [recipes, setRecipes] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
@@ -55,6 +56,7 @@ export default function Recipes() {
   const [favError, setFavError] = useState(null)
   const [selected, setSelected] = useState(null)
   const [showForm, setShowForm] = useState(false)
+  const [editing, setEditing] = useState(null)
   const [cooking, setCooking] = useState(null)
   const [selectedError, setSelectedError] = useState(null)
   const [shown, setShown] = useState(RENDER_STEP)
@@ -151,6 +153,12 @@ export default function Recipes() {
   async function handleAddRecipe(recipe) {
     const saved = await addRecipe(recipe)
     setRecipes((prev) => [saved, ...prev])
+  }
+
+  async function handleEditRecipe(recipe) {
+    const saved = await updateRecipe(editing.id, recipe)
+    setRecipes((prev) => prev.map((r) => (r.id === saved.id ? saved : r)))
+    setSelected(saved)
   }
 
   async function handleDelete(id) {
@@ -311,12 +319,16 @@ export default function Recipes() {
         <RecipeModal
           key={selected.id}
           recipe={selected}
-          canDelete={selected.created_by === user?.id}
+          canEdit={isAdmin || selected.created_by === user?.id}
           loadError={selectedError}
           favourite={favouritesReady ? !!favourites?.has(selected.id) : null}
           onToggleFavourite={() => toggleFavourite(selected.id)}
           onClose={() => setSelected(null)}
-          onDelete={() => handleDelete(selected.id)}
+          onEdit={() => {
+            setEditing(selected)
+            setSelected(null)
+          }}
+          onDelete={() => handleDelete(selected.id).catch((err) => setSelectedError(err.message))}
           onCook={(serves) => {
             setCooking({ recipe: selected, serves })
             setSelected(null)
@@ -325,6 +337,7 @@ export default function Recipes() {
       )}
 
       {showForm && <RecipeForm onClose={() => setShowForm(false)} onSubmit={handleAddRecipe} />}
+      {editing && <RecipeForm recipe={editing} onClose={() => setEditing(null)} onSubmit={handleEditRecipe} />}
 
       {cooking && <CookMode recipe={cooking.recipe} serves={cooking.serves} onExit={() => setCooking(null)} />}
     </div>

@@ -24,7 +24,6 @@
 export const COLS = 6
 export const ROWS = 13
 export const SPAWN_COL = 2
-export const COLOURS = ['red', 'green', 'blue', 'yellow']
 const CLEAR_MS = 420
 const SETTLE_MS = 200 // lets the gems fall into place before a chain is checked
 const JUNK_PER_DROP = 18

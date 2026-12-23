@@ -7,6 +7,8 @@
 //             you took (fewest is best).
 //   pass      two people sharing the phone, Red at the bottom.
 //
+// Undo takes back your last move (and the computer's reply).
+//
 // "Must jump" can be switched off for little ones still learning; it's on
 // by default, as in the real rules. The game in progress is kept on the
 // device, so leaving the page doesn't lose it.
@@ -24,6 +26,7 @@ const LEVELS = [
   { key: 'hard', label: 'Hard' },
 ]
 const COMPUTER_DELAY_MS = 450
+const KEEP = 40 // moves you can undo
 
 function storageKey(mode) {
   return `ck-local-${mode}`
@@ -45,6 +48,7 @@ export default function CheckersLocal({ mode }) {
   const [mySide, setMySide] = useState(saved?.mySide ?? RED)
   const [mustJump, setMustJump] = useState(saved?.state?.mustJump ?? true)
   const [state, setState] = useState(() => saved?.state ?? createGame({ mustJump: true }))
+  const [past, setPast] = useState(saved?.past ?? []) // earlier states, newest last
   const [animating, setAnimating] = useState(false)
   const [record, setRecord] = useState(null)
   const family = useHighScores('checkers', level)
@@ -61,11 +65,11 @@ export default function CheckersLocal({ mode }) {
   useEffect(() => {
     try {
       if (over) localStorage.removeItem(storageKey(mode))
-      else localStorage.setItem(storageKey(mode), JSON.stringify({ state, level, mySide }))
+      else localStorage.setItem(storageKey(mode), JSON.stringify({ state, past, level, mySide }))
     } catch {
       // Not kept; the game just won't survive leaving the page.
     }
-  }, [state, level, mySide, mode, over])
+  }, [state, past, level, mySide, mode, over])
 
   // The computer's move, once the last one has finished sliding.
   useEffect(() => {
@@ -94,12 +98,20 @@ export default function CheckersLocal({ mode }) {
     if (next.mySide != null) setMySide(next.mySide)
     if (next.level) setLevel(next.level)
     setRecord(null)
+    setPast([])
     setState(createGame({ mustJump: jump }))
     return true
   }
 
+  // Only your own moves are kept, so one undo is always back to your go.
   function play(move) {
+    setPast((p) => [...p.slice(-(KEEP - 1)), state])
     setState((s) => applyMove(s, move))
+  }
+
+  function undo() {
+    setState(past.at(-1))
+    setPast((p) => p.slice(0, -1))
   }
 
   const iWon = vsComputer && state.winner === mySide
@@ -162,9 +174,14 @@ export default function CheckersLocal({ mode }) {
               </button>
             </div>
           ) : (
-            <button className="ck-link" onClick={() => restart()}>
-              Start a new game
-            </button>
+            <div className="ck-actions">
+              <button className="ck-btn ghost" onClick={undo} disabled={!past.length || animating || !myTurn}>
+                ↶ Undo
+              </button>
+              <button className="ck-link" onClick={() => restart()}>
+                Start a new game
+              </button>
+            </div>
           )
         }
       />

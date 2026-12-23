@@ -132,5 +132,6 @@ export function deriveState(moves) {
   const nextSeat =
     winner || isDraw ? EMPTY : moveCount % 2 === 0 ? SEAT_1 : SEAT_2;
 
-  return { board, winner, winningLine, isDraw, moveCount, nextSeat };
+  const last = lastRow === -1 ? null : { row: lastRow, col: lastCol };
+  return { board, winner, winningLine, isDraw, moveCount, nextSeat, last };
 }

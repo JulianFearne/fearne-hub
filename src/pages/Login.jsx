@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Wordmark from '../components/ds/Wordmark.jsx'
 import Card from '../components/ds/Card.jsx'
@@ -8,7 +8,7 @@ import Button from '../components/ds/Button.jsx'
 import Icon from '../components/ds/Icon.jsx'
 
 export default function Login() {
-  const { signIn, signUp } = useAuth()
+  const { signIn, signUp, isApproved } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -41,6 +41,9 @@ export default function Login() {
       navigate(location.state?.from ?? '/', { replace: true })
     }
   }
+
+  // Already signed in (or just this moment): on to where they were going.
+  if (isApproved) return <Navigate to={location.state?.from ?? '/'} replace />
 
   return (
     <div className="fh-authscreen">

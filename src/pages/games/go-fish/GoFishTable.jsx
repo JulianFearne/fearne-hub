@@ -4,6 +4,8 @@
 // game is over. Takes the derived state from engine.deriveState and leaves
 // all the who-did-what plumbing (Supabase or the computer) to the caller.
 
+import { useEffect, useRef } from 'react'
+import { play } from '../../../lib/sound'
 import { cardLabel, isRed, rankLabel } from '../lib/deck'
 import { ranksInHand } from './engine'
 
@@ -28,13 +30,22 @@ export default function GoFishTable({
   onSelectRank,
   onAsk,
   waitingText,
-  onPlayAgain,
-  onLeave,
-  leaveLabel = 'Leave',
+  actions,
 }) {
   const nameOf = (uid) => (uid === meId ? 'You' : players.find((p) => p.user_id === uid)?.display_name || 'Player')
   const myHand = derived.hands[meId] || []
   const myTurn = derived.currentTurnUserId === meId
+
+  const asks = derived.log.length
+  const heard = useRef(asks)
+  useEffect(() => {
+    if (asks > heard.current) {
+      const latest = derived.log.at(-1)
+      if (derived.isOver) play('win')
+      else play(latest.newBooks.length ? 'good' : latest.outcome.type === 'hit' ? 'coin' : 'place')
+    }
+    heard.current = asks
+  }, [asks, derived])
 
   if (derived.isOver) {
     const best = Math.max(...players.map((p) => derived.scores[p.user_id]))
@@ -61,14 +72,7 @@ export default function GoFishTable({
               </div>
             ))}
         </div>
-        <div className="gf2-actions">
-          <button className="gf2-btn primary" onClick={onPlayAgain}>
-            Play again
-          </button>
-          <button className="gf2-btn ghost" onClick={onLeave}>
-            {leaveLabel}
-          </button>
-        </div>
+        {actions}
       </div>
     )
   }
@@ -132,9 +136,7 @@ export default function GoFishTable({
         </p>
       )}
 
-      <button className="gf2-btn ghost" onClick={onLeave}>
-        {leaveLabel}
-      </button>
+      {actions}
     </>
   )
 }

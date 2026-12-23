@@ -15,9 +15,10 @@ function catIcon(id) {
 
 export default function RecipeModal({
   recipe,
-  canDelete,
+  canEdit,
   onClose,
   onDelete,
+  onEdit,
   onCook,
   loadError,
   favourite, // true / false, or null when favourites aren't available
@@ -149,10 +150,20 @@ export default function RecipeModal({
         </div>
       )}
 
-      {canDelete && (
-        <Button variant="ghost" icon="trash-2" style={{ marginTop: 'var(--sp-7)', color: 'var(--danger)' }} onClick={onDelete}>
-          Delete this recipe
-        </Button>
+      {canEdit && isFull && (
+        <div className="fh-recipedetail__own">
+          <Button variant="quiet" icon="pencil" onClick={onEdit}>
+            Edit
+          </Button>
+          <Button
+            variant="ghost"
+            icon="trash-2"
+            style={{ color: 'var(--danger)' }}
+            onClick={() => window.confirm(`Delete "${recipe.title}"? This can't be undone.`) && onDelete()}
+          >
+            Delete
+          </Button>
+        </div>
       )}
     </Sheet>
   )

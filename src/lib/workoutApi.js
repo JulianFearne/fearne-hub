@@ -168,16 +168,6 @@ export async function enrollInProgram(programId, startPositions = {}, startLoads
   return program;
 }
 
-export async function leaveProgram(programId) {
-  const user = await getCurrentUser();
-  if (!user) return;
-  await supabase
-    .from("workout_enrollments")
-    .update({ is_active: false })
-    .eq("user_id", user.id)
-    .eq("program_id", programId);
-}
-
 // ---------------------------------------------------------------------------
 // Progress
 // ---------------------------------------------------------------------------
@@ -656,22 +646,6 @@ export async function listSetsForSession(sessionId) {
   return data ?? [];
 }
 
-/** The most recent history for one chain, returned oldest first, for the progression graph. */
-export async function listSetsForChain(programId, chainId, limit = 100) {
-  const user = await getCurrentUser();
-  if (!user) return [];
-
-  const { data, error } = await supabase
-    .from("workout_sets")
-    .select("*")
-    .eq("user_id", user.id)
-    .eq("program_id", programId)
-    .eq("chain_id", chainId)
-    .order("performed_at", { ascending: false })
-    .limit(limit);
-  if (error) throw error;
-  return (data ?? []).reverse();
-}
 
 /** Every chain's recent history for a programme, oldest first, for the dashboard. */
 export async function listSetsForProgram(programId, limit = 3000) {

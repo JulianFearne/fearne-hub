@@ -1,0 +1,51 @@
+/* What every game shares: the way-to-play cards, the online lobby, panels,
+   actions and results. Prefix .gm-. A game's own look (its board, its pieces)
+   stays in its own stylesheet. */
+
+.gm{max-width:560px;margin:0 auto}
+.gm-panel{display:grid;gap:var(--sp-6);justify-items:center;padding:var(--sp-7) var(--sp-6);background:var(--surface-card);border:var(--bw-hair) solid var(--border);border-radius:var(--r-panel);box-shadow:var(--shadow-1)}
+.gm-title{font:var(--type-title);text-align:center}
+.gm-note{font:var(--type-meta);color:var(--ink-3);text-align:center}
+.gm-note strong{color:var(--ink-1)}
+.gm-error{font:var(--type-meta);color:var(--danger);text-align:center}
+.gm-status{min-height:1.4em;font:var(--type-title-sm);text-align:center}
+.gm-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-4)}
+.gm-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-4)}
+.gm-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);margin-bottom:var(--sp-5)}
+.gm-bar__name{font:var(--type-label);color:var(--ink-2)}
+
+/* ---- ways to play ---- */
+.gm-modes{display:grid;gap:var(--sp-5)}
+.gm-mode{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 var(--sp-6);width:100%;padding:var(--sp-6);text-align:left;color:var(--ink-1);background:var(--surface-card);border:var(--bw-hair) solid var(--border);border-radius:var(--r-panel);box-shadow:var(--shadow-1);cursor:pointer;transition:transform var(--dur-1) var(--ease-out),border-color var(--dur-2) var(--ease-out)}
+.gm-mode:hover{border-color:var(--border-strong)}
+.gm-mode:active{transform:scale(var(--press-scale))}
+.gm-mode__emoji{font-size:1.7rem;line-height:1}
+.gm-mode__title{display:block;font:var(--type-title-sm)}
+.gm-mode__sub{display:block;margin-top:2px;font:var(--type-meta);color:var(--ink-3)}
+.gm-mode__go{color:var(--ink-3)}
+
+.gm-rules{margin-top:var(--sp-6);padding:var(--sp-5) var(--sp-6);font:var(--type-meta);color:var(--ink-2);background:var(--surface-sunken);border-radius:var(--r-panel)}
+.gm-rules summary{font:var(--type-label);color:var(--ink-1);cursor:pointer}
+.gm-rules ul{display:grid;gap:var(--sp-3);margin-top:var(--sp-5);padding-left:1.2em;list-style:disc}
+
+/* ---- online lobby ---- */
+.gm-lobby{justify-items:stretch;max-width:420px;margin:0 auto}
+.gm-lobby>.fh-btn--ghost{justify-self:center}
+.gm-or{display:flex;align-items:center;gap:var(--sp-5);font:var(--type-meta);color:var(--ink-3)}
+.gm-or::before,.gm-or::after{content:'';flex:1;height:1px;background:var(--border)}
+.gm-join{display:flex;gap:var(--sp-4)}
+.gm-code{flex:1;min-width:0;min-height:var(--tap-min);padding:0 var(--sp-5);text-align:center;font:var(--type-title-sm);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-1);background:var(--surface-card);border:var(--bw-hair) solid var(--border-strong);border-radius:var(--r-field)}
+.gm-code:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.gm-bigcode{text-align:center;font:var(--fw-black) 2.6rem/1 var(--font-display);letter-spacing:.18em;text-indent:.18em}
+.gm-ask{display:grid;gap:var(--sp-4)}
+.gm-players{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-3)}
+
+/* ---- results ---- */
+.gm-result{display:grid;gap:var(--sp-5);justify-items:center;width:100%;text-align:center}
+.gm-result__mark{font-size:2.6rem;line-height:1}
+.gm-result__title{font:var(--type-title)}
+.gm-standings{display:grid;gap:var(--sp-2);width:100%;max-width:20rem;padding:0;list-style:none}
+.gm-standings li{display:grid;grid-template-columns:1.6rem 1fr auto;gap:var(--sp-4);padding:var(--sp-4) var(--sp-5);font:var(--type-body);text-align:left;border-radius:var(--r-sm)}
+.gm-standings li:nth-child(odd){background:var(--surface-sunken)}
+.gm-standings li.is-me{background:var(--primary);color:var(--ink-on-primary)}
+.gm-standings li span:last-child{font-weight:var(--fw-bold);font-variant-numeric:tabular-nums}

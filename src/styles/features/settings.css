@@ -2,3 +2,8 @@
 .fh-settings__avatarcard{display:flex;align-items:center;gap:var(--sp-6);margin-bottom:var(--sp-7)}
 .fh-settings__namerow{display:flex;gap:var(--sp-4);align-items:flex-end;margin-bottom:var(--sp-8);flex-wrap:wrap}
 .fh-settings__namerow .fh-field{flex:1;min-width:200px}
+.fh-settings__h{font:var(--type-title-sm);margin:var(--sp-9) 0 var(--sp-5)}
+.fh-settings__sound{margin-top:var(--sp-5)}
+/* The role picker and button drop under the name on a phone. */
+.fh-admin__row{flex-wrap:wrap}
+.fh-admin__row .fh-row__body{min-width:180px}

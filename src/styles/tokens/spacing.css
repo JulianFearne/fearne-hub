@@ -11,5 +11,6 @@
   --content-max: 720px;
   --bar-h: 82px; /* bottom tab bar */
   --header-h: 60px;
+  --rail-w: 220px; /* side navigation on big screens */
 }
 @media (min-width: 900px) { :root { --gutter: var(--gutter-lg); } }

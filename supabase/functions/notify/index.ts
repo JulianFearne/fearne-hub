@@ -39,7 +39,11 @@ Deno.serve(async (req) => {
     .single()
   if (!callerProfile?.approved) return new Response('Forbidden', { status: 403 })
 
-  const { userId, title, body, url } = await req.json()
+  // { userId, title, body, url }, or the same inside { push: ... } for a push
+  // to their phone and never an email (turns in online games).
+  const payload = await req.json()
+  const pushOnly = !!payload.push
+  const { userId, title, body, url } = payload.push ?? payload
   if (!userId || !title) return new Response('Missing userId or title', { status: 400 })
 
   const { data: profile } = await supabase
@@ -69,7 +73,7 @@ Deno.serve(async (req) => {
     }
   }
 
-  if (profile?.notify_email && profile.email && RESEND_API_KEY) {
+  if (!pushOnly && profile?.notify_email && profile.email && RESEND_API_KEY) {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },

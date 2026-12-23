@@ -1,4 +1,7 @@
 import { supabase } from '../supabaseClient'
+import { addDays, localISO } from '../lib/dates'
+
+export { addDays, localISO }
 
 export const MEAL_TYPES = [
   { id: 'breakfast', label: 'Breakfast' },
@@ -8,21 +11,11 @@ export const MEAL_TYPES = [
 
 // ---------- date helpers ----------
 
-export function toISODate(date) {
-  return date.toISOString().slice(0, 10)
-}
-
 export function startOfWeek(date) {
   const d = new Date(date)
   const day = (d.getDay() + 6) % 7 // Monday = 0
   d.setDate(d.getDate() - day)
   d.setHours(0, 0, 0, 0)
-  return d
-}
-
-export function addDays(date, n) {
-  const d = new Date(date)
-  d.setDate(d.getDate() + n)
   return d
 }
 
@@ -36,8 +29,8 @@ export async function fetchMealPlanEntries(startDate, endDate) {
   const { data, error } = await supabase
     .from('meal_plan_entries')
     .select('*, recipes(id, title, emoji, category, ingredients)')
-    .gte('entry_date', toISODate(startDate))
-    .lte('entry_date', toISODate(endDate))
+    .gte('entry_date', localISO(startDate))
+    .lte('entry_date', localISO(endDate))
   if (error) throw error
   return data
 }

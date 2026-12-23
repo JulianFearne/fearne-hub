@@ -26,7 +26,8 @@ import {
 } from './listsData'
 import { fetchFamilyMembers } from './choresData'
 import { displayName } from './accountData'
-import { formatEventDate, toISODate } from './calendarData'
+import { formatEventDate } from './calendarData'
+import { localISO } from '../lib/dates'
 import { notify } from '../lib/notify'
 import Card, { CardTitle, CardMeta } from '../components/ds/Card.jsx'
 import Badge from '../components/ds/Badge.jsx'
@@ -749,7 +750,7 @@ function NoteDetail({ list, kind, access, members, onBack, onListChange }) {
 
 function ListItem({ item, editable, nameOf, onToggle, onDelete, onEdit }) {
   const assignee = item.assigned_to && nameOf(item.assigned_to)
-  const overdue = item.due_date && !item.checked && item.due_date < toISODate(new Date())
+  const overdue = item.due_date && !item.checked && item.due_date < localISO()
   return (
     <TickRow
       checked={item.checked}

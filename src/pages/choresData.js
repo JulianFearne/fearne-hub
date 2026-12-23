@@ -1,4 +1,6 @@
 import { supabase } from '../supabaseClient'
+import { localISO } from '../lib/dates'
+import { oneSaved } from '../lib/saved'
 
 export const FREQUENCIES = [
   { id: 'once', label: 'One-off' },
@@ -12,12 +14,12 @@ export const FREQUENCIES = [
 // what makes recurring chores reset themselves with no cron job: yesterday's
 // completion just doesn't match today's key any more.
 export function currentPeriodKey(frequency, now = new Date()) {
-  if (frequency === 'daily') return now.toISOString().slice(0, 10)
+  if (frequency === 'daily') return localISO(now)
   if (frequency === 'weekly') {
     const d = new Date(now)
     const day = (d.getDay() + 6) % 7 // Monday = 0
     d.setDate(d.getDate() - day)
-    return d.toISOString().slice(0, 10)
+    return localISO(d)
   }
   return 'once'
 }
@@ -40,6 +42,16 @@ export async function createChore({ title, assigned_to, frequency }) {
     .single()
   if (error) throw error
   return data
+}
+
+// Needs the update policy from _reference/editing-migration.sql.
+export async function updateChore(id, { title, assigned_to, frequency }) {
+  const { data, error } = await supabase
+    .from('chores')
+    .update({ title, assigned_to: assigned_to || null, frequency })
+    .eq('id', id)
+    .select('*, chore_completions(id, completed_by, period_key, completed_at)')
+  return oneSaved(data, error)
 }
 
 export async function deleteChore(id) {

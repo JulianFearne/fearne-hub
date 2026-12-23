@@ -15,12 +15,12 @@
 // tall and the game stretches into it: no scrolling to reach the controls.
 
 import { useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext.jsx'
 import { displayName } from '../../accountData'
 import { MEDALS, MODES, POWERS, POWER_EVERY, medalFor } from './engine'
 import WobblyStage from './WobblyStage'
-import WobblyOnline, { storedRaceId } from './WobblyOnline'
+import { useGameLink } from '../lib/GameModes'
+import WobblyOnline from './WobblyOnline'
 import { useHighScores } from '../lib/scores'
 import Leaderboard from '../lib/Leaderboard'
 import './wobbly-towers.css'
@@ -76,18 +76,13 @@ function addScore(scores, entry) {
 }
 
 export default function WobblyTowers() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const [inviteCode, setInviteCode] = useState(() => (searchParams.get('code') || '').toUpperCase())
-  const [online, setOnline] = useState(() => !!inviteCode || !!storedRaceId())
+  const invited = useGameLink('wobbly-towers')
+  const [online, setOnline] = useState(invited.online)
 
   if (online) {
     return (
       <WobblyOnline
-        initialCode={inviteCode}
-        onCodeUsed={() => {
-          setInviteCode('')
-          setSearchParams({}, { replace: true })
-        }}
+        {...invited.link}
         onExit={() => setOnline(false)}
       />
     )

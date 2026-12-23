@@ -1,0 +1,686 @@
+{
+ "animals": {
+  "label": "Animals",
+  "emoji": "🐾",
+  "questions": [
+   {
+    "q": "Which is the largest animal that has ever lived?",
+    "a": "Blue whale",
+    "wrong": [
+     "African elephant",
+     "Diplodocus",
+     "Whale shark"
+    ]
+   },
+   {
+    "q": "What do you call a baby kangaroo?",
+    "a": "Joey",
+    "wrong": [
+     "Cub",
+     "Kid",
+     "Pup"
+    ]
+   },
+   {
+    "q": "How many legs does a spider have?",
+    "a": "Eight",
+    "wrong": [
+     "Six",
+     "Ten",
+     "Twelve"
+    ]
+   },
+   {
+    "q": "What is a group of lions called?",
+    "a": "A pride",
+    "wrong": [
+     "A pack",
+     "A herd",
+     "A flock"
+    ]
+   },
+   {
+    "q": "Which bird can fly backwards?",
+    "a": "Hummingbird",
+    "wrong": [
+     "Robin",
+     "Owl",
+     "Pigeon"
+    ]
+   },
+   {
+    "q": "What do giant pandas mostly eat?",
+    "a": "Bamboo",
+    "wrong": [
+     "Fish",
+     "Honey",
+     "Grass"
+    ]
+   },
+   {
+    "q": "How many hearts does an octopus have?",
+    "a": "Three",
+    "wrong": [
+     "One",
+     "Two",
+     "Eight"
+    ]
+   },
+   {
+    "q": "What is a female fox called?",
+    "a": "A vixen",
+    "wrong": [
+     "A doe",
+     "A sow",
+     "A mare"
+    ]
+   },
+   {
+    "q": "Which is the fastest land animal?",
+    "a": "Cheetah",
+    "wrong": [
+     "Lion",
+     "Greyhound",
+     "Ostrich"
+    ]
+   },
+   {
+    "q": "What is a badger's home called?",
+    "a": "A sett",
+    "wrong": [
+     "A drey",
+     "A holt",
+     "An earth"
+    ]
+   },
+   {
+    "q": "Which mammal lays eggs?",
+    "a": "Platypus",
+    "wrong": [
+     "Bat",
+     "Otter",
+     "Sloth"
+    ]
+   },
+   {
+    "q": "What is a baby swan called?",
+    "a": "Cygnet",
+    "wrong": [
+     "Gosling",
+     "Duckling",
+     "Chick"
+    ]
+   }
+  ]
+ },
+ "world": {
+  "label": "The world",
+  "emoji": "🌍",
+  "questions": [
+   {
+    "q": "What is the capital of Scotland?",
+    "a": "Edinburgh",
+    "wrong": [
+     "Glasgow",
+     "Aberdeen",
+     "Dundee"
+    ]
+   },
+   {
+    "q": "Which is the largest ocean?",
+    "a": "Pacific",
+    "wrong": [
+     "Atlantic",
+     "Indian",
+     "Arctic"
+    ]
+   },
+   {
+    "q": "What is the longest river in the United Kingdom?",
+    "a": "Severn",
+    "wrong": [
+     "Thames",
+     "Trent",
+     "Tay"
+    ]
+   },
+   {
+    "q": "Which country is shaped like a boot?",
+    "a": "Italy",
+    "wrong": [
+     "Spain",
+     "Greece",
+     "Norway"
+    ]
+   },
+   {
+    "q": "What is the capital of Australia?",
+    "a": "Canberra",
+    "wrong": [
+     "Sydney",
+     "Melbourne",
+     "Perth"
+    ]
+   },
+   {
+    "q": "What is the highest mountain in Wales?",
+    "a": "Snowdon (Yr Wyddfa)",
+    "wrong": [
+     "Pen y Fan",
+     "Cadair Idris",
+     "Tryfan"
+    ]
+   },
+   {
+    "q": "Which desert covers much of North Africa?",
+    "a": "Sahara",
+    "wrong": [
+     "Gobi",
+     "Kalahari",
+     "Atacama"
+    ]
+   },
+   {
+    "q": "In which city would you find the Colosseum?",
+    "a": "Rome",
+    "wrong": [
+     "Athens",
+     "Paris",
+     "Istanbul"
+    ]
+   },
+   {
+    "q": "What are the people of the Netherlands called?",
+    "a": "Dutch",
+    "wrong": [
+     "Danish",
+     "Flemish",
+     "Finnish"
+    ]
+   },
+   {
+    "q": "Which is the smallest country in the world?",
+    "a": "Vatican City",
+    "wrong": [
+     "Monaco",
+     "Malta",
+     "San Marino"
+    ]
+   },
+   {
+    "q": "Which country has a maple leaf on its flag?",
+    "a": "Canada",
+    "wrong": [
+     "Japan",
+     "Lebanon",
+     "Denmark"
+    ]
+   },
+   {
+    "q": "Which river flows through Paris?",
+    "a": "Seine",
+    "wrong": [
+     "Rhine",
+     "Loire",
+     "Danube"
+    ]
+   }
+  ]
+ },
+ "science": {
+  "label": "Science and space",
+  "emoji": "🔭",
+  "questions": [
+   {
+    "q": "Which planet is known as the Red Planet?",
+    "a": "Mars",
+    "wrong": [
+     "Venus",
+     "Jupiter",
+     "Mercury"
+    ]
+   },
+   {
+    "q": "What do plants take in from the air to make food?",
+    "a": "Carbon dioxide",
+    "wrong": [
+     "Oxygen",
+     "Nitrogen",
+     "Helium"
+    ]
+   },
+   {
+    "q": "How many bones does an adult human have?",
+    "a": "206",
+    "wrong": [
+     "106",
+     "306",
+     "406"
+    ]
+   },
+   {
+    "q": "Which planet is the largest in our solar system?",
+    "a": "Jupiter",
+    "wrong": [
+     "Saturn",
+     "Earth",
+     "Neptune"
+    ]
+   },
+   {
+    "q": "What is H2O better known as?",
+    "a": "Water",
+    "wrong": [
+     "Salt",
+     "Air",
+     "Sugar"
+    ]
+   },
+   {
+    "q": "Who was the first person to walk on the Moon?",
+    "a": "Neil Armstrong",
+    "wrong": [
+     "Buzz Aldrin",
+     "Yuri Gagarin",
+     "Tim Peake"
+    ]
+   },
+   {
+    "q": "At what temperature does water freeze?",
+    "a": "0°C",
+    "wrong": [
+     "10°C",
+     "32°C",
+     "100°C"
+    ]
+   },
+   {
+    "q": "What force pulls things towards the ground?",
+    "a": "Gravity",
+    "wrong": [
+     "Friction",
+     "Magnetism",
+     "Electricity"
+    ]
+   },
+   {
+    "q": "What part of the body pumps blood?",
+    "a": "Heart",
+    "wrong": [
+     "Lungs",
+     "Liver",
+     "Brain"
+    ]
+   },
+   {
+    "q": "What is the hardest natural substance?",
+    "a": "Diamond",
+    "wrong": [
+     "Gold",
+     "Granite",
+     "Iron"
+    ]
+   },
+   {
+    "q": "What do we call molten rock once it reaches the surface?",
+    "a": "Lava",
+    "wrong": [
+     "Magma",
+     "Basalt",
+     "Ash"
+    ]
+   },
+   {
+    "q": "How long does the Earth take to go round the Sun?",
+    "a": "About a year",
+    "wrong": [
+     "About a day",
+     "About a month",
+     "About ten years"
+    ]
+   }
+  ]
+ },
+ "food": {
+  "label": "Food",
+  "emoji": "🍽️",
+  "questions": [
+   {
+    "q": "Which fruit is dried to make a raisin?",
+    "a": "Grape",
+    "wrong": [
+     "Plum",
+     "Cherry",
+     "Apricot"
+    ]
+   },
+   {
+    "q": "What is the main ingredient of hummus?",
+    "a": "Chickpeas",
+    "wrong": [
+     "Lentils",
+     "Aubergine",
+     "Butter beans"
+    ]
+   },
+   {
+    "q": "Which country does paella come from?",
+    "a": "Spain",
+    "wrong": [
+     "Italy",
+     "Portugal",
+     "Mexico"
+    ]
+   },
+   {
+    "q": "What is tofu made from?",
+    "a": "Soya beans",
+    "wrong": [
+     "Rice",
+     "Milk",
+     "Wheat"
+    ]
+   },
+   {
+    "q": "What makes bread rise?",
+    "a": "Yeast",
+    "wrong": [
+     "Salt",
+     "Sugar",
+     "Butter"
+    ]
+   },
+   {
+    "q": "Which nut is used to make marzipan?",
+    "a": "Almond",
+    "wrong": [
+     "Walnut",
+     "Hazelnut",
+     "Cashew"
+    ]
+   },
+   {
+    "q": "What is a dried plum called?",
+    "a": "Prune",
+    "wrong": [
+     "Date",
+     "Sultana",
+     "Fig"
+    ]
+   },
+   {
+    "q": "Which spice is the most expensive by weight?",
+    "a": "Saffron",
+    "wrong": [
+     "Cinnamon",
+     "Vanilla",
+     "Cardamom"
+    ]
+   },
+   {
+    "q": "What meat is traditionally in a shepherd's pie?",
+    "a": "Lamb",
+    "wrong": [
+     "Beef",
+     "Pork",
+     "Chicken"
+    ]
+   },
+   {
+    "q": "What is the Italian word for ice cream?",
+    "a": "Gelato",
+    "wrong": [
+     "Dolce",
+     "Panna",
+     "Biscotti"
+    ]
+   },
+   {
+    "q": "Which vegetable is used to make sauerkraut?",
+    "a": "Cabbage",
+    "wrong": [
+     "Carrot",
+     "Onion",
+     "Turnip"
+    ]
+   },
+   {
+    "q": "Which cheese is traditionally used in a Greek salad?",
+    "a": "Feta",
+    "wrong": [
+     "Brie",
+     "Cheddar",
+     "Mozzarella"
+    ]
+   }
+  ]
+ },
+ "stories": {
+  "label": "Books and films",
+  "emoji": "🎬",
+  "questions": [
+   {
+    "q": "Who wrote \"Matilda\"?",
+    "a": "Roald Dahl",
+    "wrong": [
+     "Enid Blyton",
+     "Jacqueline Wilson",
+     "David Walliams"
+    ]
+   },
+   {
+    "q": "What is the name of the lion in Narnia?",
+    "a": "Aslan",
+    "wrong": [
+     "Simba",
+     "Mufasa",
+     "Shere Khan"
+    ]
+   },
+   {
+    "q": "Which bear loves marmalade sandwiches?",
+    "a": "Paddington",
+    "wrong": [
+     "Winnie-the-Pooh",
+     "Baloo",
+     "Rupert"
+    ]
+   },
+   {
+    "q": "In \"Toy Story\", what is the cowboy called?",
+    "a": "Woody",
+    "wrong": [
+     "Buzz",
+     "Rex",
+     "Andy"
+    ]
+   },
+   {
+    "q": "Who wrote \"Romeo and Juliet\"?",
+    "a": "William Shakespeare",
+    "wrong": [
+     "Charles Dickens",
+     "Jane Austen",
+     "Oscar Wilde"
+    ]
+   },
+   {
+    "q": "Which school does Harry Potter go to?",
+    "a": "Hogwarts",
+    "wrong": [
+     "Beauxbatons",
+     "Durmstrang",
+     "Malory Towers"
+    ]
+   },
+   {
+    "q": "What kind of fish is Nemo?",
+    "a": "Clownfish",
+    "wrong": [
+     "Goldfish",
+     "Angelfish",
+     "Pufferfish"
+    ]
+   },
+   {
+    "q": "Who lives at 221B Baker Street?",
+    "a": "Sherlock Holmes",
+    "wrong": [
+     "Mary Poppins",
+     "Hercule Poirot",
+     "James Bond"
+    ]
+   },
+   {
+    "q": "In \"Frozen\", what is the snowman's name?",
+    "a": "Olaf",
+    "wrong": [
+     "Sven",
+     "Kristoff",
+     "Hans"
+    ]
+   },
+   {
+    "q": "Who is Wallace's dog?",
+    "a": "Gromit",
+    "wrong": [
+     "Snowy",
+     "Timmy",
+     "Toto"
+    ]
+   },
+   {
+    "q": "What did the Gruffalo have for his nose?",
+    "a": "A poisonous wart",
+    "wrong": [
+     "A golden ring",
+     "A purple prickle",
+     "A black tongue"
+    ]
+   },
+   {
+    "q": "Which of these is a Beatrix Potter rabbit?",
+    "a": "Peter",
+    "wrong": [
+     "Roger",
+     "Thumper",
+     "Bugs"
+    ]
+   }
+  ]
+ },
+ "history": {
+  "label": "History",
+  "emoji": "🏰",
+  "questions": [
+   {
+    "q": "In which year did the Second World War end?",
+    "a": "1945",
+    "wrong": [
+     "1939",
+     "1918",
+     "1955"
+    ]
+   },
+   {
+    "q": "Which ship sank on its first voyage in 1912?",
+    "a": "Titanic",
+    "wrong": [
+     "Mary Rose",
+     "Lusitania",
+     "Cutty Sark"
+    ]
+   },
+   {
+    "q": "How many wives did Henry VIII have?",
+    "a": "Six",
+    "wrong": [
+     "Four",
+     "Eight",
+     "Two"
+    ]
+   },
+   {
+    "q": "Who built Hadrian's Wall?",
+    "a": "The Romans",
+    "wrong": [
+     "The Vikings",
+     "The Normans",
+     "The Saxons"
+    ]
+   },
+   {
+    "q": "In which year was the Battle of Hastings?",
+    "a": "1066",
+    "wrong": [
+     "1166",
+     "1266",
+     "966"
+    ]
+   },
+   {
+    "q": "What did ancient Egyptians write on?",
+    "a": "Papyrus",
+    "wrong": [
+     "Silk",
+     "Slate",
+     "Vellum"
+    ]
+   },
+   {
+    "q": "Which city was destroyed when Vesuvius erupted in AD 79?",
+    "a": "Pompeii",
+    "wrong": [
+     "Carthage",
+     "Troy",
+     "Sparta"
+    ]
+   },
+   {
+    "q": "In which year did the Great Fire of London happen?",
+    "a": "1666",
+    "wrong": [
+     "1566",
+     "1766",
+     "1866"
+    ]
+   },
+   {
+    "q": "What were Viking ships called?",
+    "a": "Longships",
+    "wrong": [
+     "Galleons",
+     "Triremes",
+     "Clippers"
+    ]
+   },
+   {
+    "q": "Who was the first woman to be Prime Minister of the UK?",
+    "a": "Margaret Thatcher",
+    "wrong": [
+     "Theresa May",
+     "Liz Truss",
+     "Nancy Astor"
+    ]
+   },
+   {
+    "q": "Where did the Great Fire of London start?",
+    "a": "A bakery",
+    "wrong": [
+     "A brewery",
+     "A church",
+     "A stable"
+    ]
+   },
+   {
+    "q": "Which wonder of the ancient world is still standing?",
+    "a": "The Great Pyramid of Giza",
+    "wrong": [
+     "The Colossus of Rhodes",
+     "The Hanging Gardens",
+     "The Lighthouse of Alexandria"
+    ]
+   }
+  ]
+ }
+}

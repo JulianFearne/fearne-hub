@@ -1,345 +1,121 @@
 /* src/pages/games/connect-four/connect-four.css
-   All rules are scoped under .connect-four / .connect-four-page so nothing
-   leaks into the hub shell. Palette: forest green, cream, gold, with a warm
-   terracotta for player one. */
+   The blue frame and its discs, the same in light and dark: a real one is
+   blue whatever the lighting. Panels, buttons and the lobby are lib/game.css. */
 
-.connect-four-page {
-  --c4-green: var(--primary);
-  --c4-green-deep: var(--primary-press);
-  --c4-cream: var(--surface-card);
-  --c4-cream-ink: var(--ink-on-primary);
-  --c4-cream-soft: var(--surface-sunken);
-  --c4-gold: var(--secondary);
-  --c4-red: var(--danger);
-  --c4-ink: var(--ink-1);
-  --c4-line: var(--border);
-
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 1rem 1rem 3rem;
-  color: var(--c4-ink);
-  font-family: var(--font-text);
+.connect-four {
+  --c4-frame: #2458a6;
+  --c4-frame-deep: #1b4582;
+  --c4-hole: #14315c;
+  --c4-red: #d8392f;
+  --c4-red-deep: #a8261e;
+  --c4-gold: #f6bd2b;
+  --c4-gold-deep: #cf9410;
 }
 
-.c4-header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-
-.c4-title {
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 600;
-  margin: 0;
-  flex: 1;
-}
-
-.c4-back {
-  color: var(--c4-green);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 0.95rem;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-}
-.c4-back.as-button {
-  color: var(--c4-ink);
-  opacity: 0.65;
-}
-.c4-back:hover {
-  text-decoration: underline;
-}
-
-/* Panel: a pinned corkboard card */
-.c4-panel {
-  background: var(--c4-cream);
-  border: 1px solid var(--c4-line);
-  border-radius: 14px;
-  padding: 1rem;
-  box-shadow: 0 8px 22px rgba(39, 76, 48, 0.12);
-}
-
-/* Mode picker */
-.c4-modepick {
-  display: grid;
-  gap: 0.85rem;
-}
-.c4-modecard {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 1.1rem;
-  border-radius: 12px;
-  border: 1px solid var(--c4-line);
-  background: var(--c4-cream-soft);
-  cursor: pointer;
-  text-align: left;
-  transition: transform 0.08s ease, box-shadow 0.12s ease;
-}
-.c4-modecard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(39, 76, 48, 0.15);
-}
-.c4-modecard-emoji {
-  font-size: 1.7rem;
-}
-.c4-modecard-title {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 600;
-}
-.c4-modecard-sub {
-  font-size: 0.85rem;
-  opacity: 0.7;
-}
-
-/* Toolbar (difficulty + starter) */
-.c4-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  justify-content: space-between;
-  margin-bottom: 0.75rem;
-}
-.c4-difficulty,
-.c4-starter {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.c4-starter-label {
-  font-size: 0.8rem;
-  opacity: 0.65;
-  margin-right: 0.1rem;
-}
-.c4-chip {
-  font: inherit;
-  font-size: 0.82rem;
-  padding: 0.32rem 0.7rem;
-  border-radius: 999px;
-  border: 1px solid var(--c4-line);
-  background: transparent;
-  color: var(--c4-ink);
-  cursor: pointer;
-}
-.c4-chip.active {
-  background: var(--c4-green);
-  border-color: var(--c4-green);
-  color: var(--c4-cream-ink);
-}
-
-/* Status line */
-.c4-status {
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 600;
-  padding: 0.5rem 0 0.75rem;
-  min-height: 1.6em;
-}
-.c4-status.is-over {
-  color: var(--c4-green);
-}
-
-.c4-seat-line {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.9rem;
-  opacity: 0.85;
-  margin-bottom: 0.25rem;
-}
-
-/* Board */
 .c4-board {
+  width: 100%;
+  max-width: 460px;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  align-items: start;
-  gap: 2.2%;
-  background: var(--c4-green);
-  border-radius: 12px;
-  padding: 2.5%;
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.25);
   user-select: none;
 }
-.c4-board.is-disabled {
-  cursor: default;
-}
 .c4-column {
-  display: flex;
-  flex-direction: column;
-  gap: 12%;
-  cursor: pointer;
-}
-.c4-board.is-disabled .c4-column {
-  cursor: default;
-}
-.c4-column:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
-}
-.c4-board.is-disabled .c4-column:hover {
+  display: grid;
+  padding: 0;
+  border: 0;
   background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.c4-cell {
-  aspect-ratio: 1 / 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.c4-disc {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  display: block;
-  transition: transform 0.12s ease;
-}
-.c4-cell.empty .c4-disc {
-  background: var(--c4-cream);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-.c4-cell.p1 .c4-disc {
-  background: var(--c4-red);
-  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.25);
-}
-.c4-cell.p2 .c4-disc {
-  background: var(--c4-gold);
-  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.25);
-}
-.c4-cell.win .c4-disc {
-  transform: scale(1.06);
-  box-shadow: 0 0 0 3px var(--c4-cream), 0 0 12px 3px rgba(255, 255, 255, 0.6);
+.c4-column:disabled {
+  cursor: default;
 }
 
-/* Scoreboard */
-.c4-scoreboard {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  margin-top: 0.85rem;
-  font-size: 0.9rem;
+/* Your disc, waiting above the column you're about to drop it in. */
+.c4-hint-disc {
+  width: 70%;
+  aspect-ratio: 1;
+  margin: 0 auto 8%;
+  border-radius: 50%;
+  opacity: 0;
 }
-.c4-score {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
+.c4-column:not(:disabled):is(:hover, :focus-visible) .c4-hint-disc {
+  opacity: 0.85;
 }
-.c4-score strong {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
+
+/* Each cell is a square of the frame with a round hole; discs sit behind it. */
+.c4-cell {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--c4-hole);
 }
+.c4-cell::after {
+  content: '';
+  position: absolute;
+  inset: -0.5px;
+  background: radial-gradient(circle at 50% 50%, transparent 40%, var(--c4-frame-deep) 41%, var(--c4-frame-deep) 45%, var(--c4-frame) 46%);
+}
+.c4-column:first-child .c4-cell:nth-child(2)::after { border-top-left-radius: 14px; }
+.c4-column:last-child .c4-cell:nth-child(2)::after { border-top-right-radius: 14px; }
+.c4-column:first-child .c4-cell:last-child::after { border-bottom-left-radius: 14px; }
+.c4-column:last-child .c4-cell:last-child::after { border-bottom-right-radius: 14px; }
+.c4-column:first-child .c4-cell:nth-child(2) { border-top-left-radius: 14px; }
+.c4-column:last-child .c4-cell:nth-child(2) { border-top-right-radius: 14px; }
+.c4-column:first-child .c4-cell:last-child { border-bottom-left-radius: 14px; }
+.c4-column:last-child .c4-cell:last-child { border-bottom-right-radius: 14px; }
+
+.c4-disc {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+}
+.c4-disc::before {
+  content: '';
+  position: absolute;
+  inset: 17%;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.16);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35);
+}
+.p1 { background: radial-gradient(circle at 35% 30%, #ef6a61, var(--c4-red) 55%, var(--c4-red-deep)); }
+.p2 { background: radial-gradient(circle at 35% 30%, #ffdf80, var(--c4-gold) 55%, var(--c4-gold-deep)); }
+
+.c4-disc.is-new {
+  animation: c4-drop calc(0.12s + var(--drop) * 0.055s) cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+@keyframes c4-drop {
+  from { transform: translateY(calc(var(--drop) * -114%)); }
+  to { transform: none; }
+}
+
+.c4-board.is-won .c4-disc:not(.win) { opacity: 0.4; }
+.c4-disc.win::before {
+  border-color: #fff;
+  border-width: 3px;
+  animation: c4-glow 0.9s ease-in-out infinite alternate;
+}
+@keyframes c4-glow {
+  to { box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.75); }
+}
+
 .c4-dot {
+  display: inline-block;
   width: 0.85rem;
   height: 0.85rem;
   border-radius: 50%;
-  display: inline-block;
+  vertical-align: -0.1em;
 }
-.c4-dot.p1 {
-  background: var(--c4-red);
-}
-.c4-dot.p2 {
-  background: var(--c4-gold);
-}
-
-/* Actions */
-.c4-actions {
+.c4-tally {
   display: flex;
-  gap: 0.6rem;
-  justify-content: center;
-  margin-top: 1rem;
+  justify-content: space-around;
+  width: 100%;
+  font: var(--type-meta);
+  color: var(--ink-2);
 }
-.c4-btn {
-  font: inherit;
-  font-weight: 600;
-  padding: 0.6rem 1.2rem;
-  border-radius: 10px;
-  border: 1px solid var(--c4-line);
-  background: var(--c4-cream-soft);
-  color: var(--c4-ink);
-  cursor: pointer;
-}
-.c4-btn:hover {
-  filter: brightness(0.98);
-}
-.c4-btn.primary {
-  background: var(--c4-green);
-  border-color: var(--c4-green);
-  color: var(--c4-cream-ink);
-}
-.c4-btn.ghost {
-  background: transparent;
-}
-.c4-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
+.c4-tally strong {
+  color: var(--ink-1);
 }
 
-/* Lobby */
-.c4-lobby {
-  display: grid;
-  gap: 0.85rem;
-  text-align: center;
-}
-.c4-lobby-divider {
-  font-size: 0.8rem;
-  opacity: 0.6;
-}
-.c4-join-row {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: center;
-}
-.c4-code-input {
-  font: inherit;
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  letter-spacing: 0.3em;
-  text-align: center;
-  text-transform: uppercase;
-  width: 6.5rem;
-  padding: 0.4rem 0.5rem;
-  border-radius: 10px;
-  border: 1px solid var(--c4-line);
-  background: var(--surface-card);
-  color: var(--c4-ink);
-}
-.c4-error {
-  color: var(--c4-red);
-  font-size: 0.85rem;
-}
-.c4-hint {
-  opacity: 0.7;
-  font-size: 0.9rem;
-}
-
-/* Waiting */
-.c4-waiting {
-  display: grid;
-  gap: 1rem;
-  text-align: center;
-  padding: 1rem 0;
-}
-.c4-waiting-title {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  margin: 0;
-}
-.c4-code-display {
-  display: grid;
-  gap: 0.25rem;
-}
-.c4-code-label {
-  font-size: 0.8rem;
-  opacity: 0.6;
-}
-.c4-code-value {
-  font-family: var(--font-display);
-  font-size: 2.4rem;
-  font-weight: 600;
-  letter-spacing: 0.25em;
-  color: var(--c4-green);
+@media (prefers-reduced-motion: reduce) {
+  .c4-disc.is-new, .c4-disc.win::before { animation: none; }
 }

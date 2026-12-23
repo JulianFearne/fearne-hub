@@ -1,0 +1,23 @@
+/* The quiz: answers and the question form. The rest is lib/game.css. */
+
+.qz-label { flex-basis: 100%; }
+.qz-options { display: grid; gap: var(--sp-4); width: 100%; }
+.qz-option {
+  min-height: var(--tap-thumb);
+  padding: var(--sp-4) var(--sp-6);
+  font: var(--type-label);
+  color: var(--ink-1);
+  background: var(--surface-card);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--r-control);
+  cursor: pointer;
+}
+.qz-option:disabled { cursor: default; }
+.qz-option.is-right { color: #fff; background: #2f7d4c; border-color: #2f7d4c; }
+.qz-option.is-wrong { color: #fff; background: #b13a30; border-color: #b13a30; }
+.qz-option.is-other { opacity: 0.5; }
+.qz-form { justify-items: stretch; }
+.qz-form label { display: grid; gap: var(--sp-2); font: var(--type-meta); color: var(--ink-2); }
+.qz-list { display: grid; margin-top: var(--sp-6); padding: 0; list-style: none; }
+.qz-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-3) 0; font: var(--type-meta); border-bottom: 1px solid var(--border); }
+@media (min-width: 480px) { .qz-options { grid-template-columns: 1fr 1fr; } }

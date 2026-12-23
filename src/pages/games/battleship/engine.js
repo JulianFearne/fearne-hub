@@ -92,10 +92,6 @@ export function isHorizontal(ship) {
   return ship.cells.length < 2 || ship.cells[0][0] === ship.cells[1][0]
 }
 
-export function shipAt(ships, r, c) {
-  return ships.find((ship) => ship.cells.some(([sr, sc]) => sr === r && sc === c)) ?? null
-}
-
 // "C4" style label for a cell, used in status lines.
 export function cellLabel(r, c) {
   return `${COL_LABELS[c]}${r + 1}`

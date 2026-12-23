@@ -81,6 +81,16 @@ import {
   Shuffle,
   SlidersHorizontal,
   ArrowUpDown,
+  Volume2,
+  VolumeX,
+  Undo2,
+  Lightbulb,
+  Brain,
+  Brush,
+  CircleHelp,
+  LetterText,
+  Copy,
+  Medal,
 } from 'lucide-react'
 
 // Lucide (2px stroke, rounded caps), the design system's icon substitution.
@@ -168,6 +178,16 @@ const ICONS = {
   shuffle: Shuffle,
   'sliders-horizontal': SlidersHorizontal,
   'arrow-up-down': ArrowUpDown,
+  'volume-2': Volume2,
+  'volume-x': VolumeX,
+  'undo-2': Undo2,
+  lightbulb: Lightbulb,
+  brain: Brain,
+  brush: Brush,
+  'circle-help': CircleHelp,
+  'letter-text': LetterText,
+  copy: Copy,
+  medal: Medal,
 }
 
 export default function Icon({ name, size = 20, label, className, ...rest }) {

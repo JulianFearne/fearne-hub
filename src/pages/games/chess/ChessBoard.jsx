@@ -34,6 +34,7 @@ export default function ChessBoard({
   targets = [], // [{ square, capture }]
   last = null, // { from, to }
   check = null, // square of a king in check
+  hint = null, // a square to point out
   movable = new Set(), // squares of pieces that can move now
   onSquare,
 }) {
@@ -45,6 +46,7 @@ export default function ChessBoard({
       const dark = (r + f) % 2 === 1
       let cls = `cs-sq ${dark ? 'cs-sq--dark' : 'cs-sq--light'}`
       if (last && (square === last.from || square === last.to)) cls += ' is-last'
+      if (square === hint) cls += ' is-hint'
       if (square === selected) cls += ' is-selected'
       squares.push(<rect key={square} x={x} y={y} width="1" height="1" className={cls} onClick={() => onSquare?.(square)} />)
     }

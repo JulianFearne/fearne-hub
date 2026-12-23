@@ -12,10 +12,6 @@ import { Chess } from 'chess.js'
 export const FILES = 'abcdefgh'
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
 
-export function uciOf(move) {
-  return move.from + move.to + (move.promotion ?? '')
-}
-
 // Replays moves; an illegal one (a race online) stops the replay there.
 export function replay(moves) {
   const chess = new Chess()
@@ -53,7 +49,7 @@ export const DRAW_TEXT = {
 // so the board can slide it rather than redraw it.
 export function trackPieces(chess) {
   const history = chess.history({ verbose: true })
-  const start = new Chess()
+  const start = new Chess(history[0]?.before ?? chess.fen()) // puzzles don't start from the beginning
   const at = new Map() // square -> { id, type, color }
   let id = 0
   for (const row of start.board()) {

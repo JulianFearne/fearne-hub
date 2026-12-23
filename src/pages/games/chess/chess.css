@@ -458,3 +458,20 @@
     transition: none;
   }
 }
+
+.cs-review {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+}
+.cs-review .cs-link {
+  margin-left: 0.5rem;
+}
+.cs-puzzle-count {
+  font: var(--type-meta);
+  color: var(--ink-3);
+}
+.cs-sq.is-hint {
+  fill: #7fc49f;
+}

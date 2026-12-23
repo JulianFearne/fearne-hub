@@ -1,0 +1,18 @@
+/* Pairs: the cards. The rest is lib/game.css. */
+
+.pr-board { display: grid; grid-template-columns: repeat(var(--columns), 1fr); gap: var(--sp-3); width: 100%; max-width: 420px; }
+.pr-card {
+  aspect-ratio: 1;
+  padding: 0;
+  font-size: clamp(1.8rem, 9vw, 3rem);
+  line-height: 1;
+  background: repeating-linear-gradient(45deg, var(--primary) 0 9px, var(--primary-hover) 9px 18px);
+  border: 3px solid var(--surface-card);
+  border-radius: var(--r-control);
+  box-shadow: var(--shadow-1);
+  cursor: pointer;
+}
+.pr-card.is-up { background: var(--surface-sunken); animation: pr-flip 0.2s var(--ease-out); }
+.pr-card.is-done { opacity: 0.55; cursor: default; }
+@keyframes pr-flip { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .pr-card.is-up { animation: none; } }

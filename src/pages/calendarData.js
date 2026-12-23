@@ -1,13 +1,11 @@
 import { supabase } from '../supabaseClient'
+import { addDays, localISO } from '../lib/dates'
+import { oneSaved } from '../lib/saved'
 
 export const RECURRENCES = [
   { id: 'none', label: "Doesn't repeat" },
   { id: 'yearly', label: 'Repeats yearly (e.g. birthday)' },
 ]
-
-export function toISODate(date) {
-  return date.toISOString().slice(0, 10)
-}
 
 export async function fetchEvents() {
   const { data, error } = await supabase
@@ -27,6 +25,16 @@ export async function createEvent({ title, event_date, event_time, recurrence })
     .single()
   if (error) throw error
   return data
+}
+
+// Needs the update policy from _reference/editing-migration.sql.
+export async function updateEvent(id, { title, event_date, event_time, recurrence }) {
+  const { data, error } = await supabase
+    .from('calendar_events')
+    .update({ title, event_date, event_time: event_time || null, recurrence })
+    .eq('id', id)
+    .select()
+  return oneSaved(data, error)
 }
 
 export async function deleteEvent(id) {
@@ -50,8 +58,8 @@ export function nextOccurrence(event, from) {
 }
 
 export function formatEventDate(isoDate) {
-  const today = toISODate(new Date())
-  const tomorrow = toISODate(new Date(Date.now() + 86400000))
+  const today = localISO()
+  const tomorrow = localISO(addDays(new Date(), 1))
   if (isoDate === today) return 'Today'
   if (isoDate === tomorrow) return 'Tomorrow'
   return new Date(`${isoDate}T00:00:00`).toLocaleDateString(undefined, {

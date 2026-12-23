@@ -1,0 +1,15 @@
+/* Sketch and Guess: the paper and pens. The rest is lib/game.css. */
+
+.sk-top { display: flex; justify-content: space-between; width: 100%; font: var(--type-meta); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.sk-top .is-low { color: var(--danger); }
+.sk-canvas { display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: var(--r-control); }
+.sk-canvas.can-draw { cursor: crosshair; touch-action: none; }
+.sk-pens { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-3); }
+.sk-pen, .sk-size { width: 36px; height: 36px; padding: 0; border: 2px solid var(--border-strong); border-radius: 50%; cursor: pointer; }
+.sk-size { display: grid; place-items: center; background: var(--surface-card); }
+.sk-size span { background: var(--ink-1); border-radius: 50%; }
+.sk-pen[aria-pressed='true'], .sk-size[aria-pressed='true'] { outline: 3px solid var(--primary); outline-offset: 2px; }
+.sk-guess { display: flex; gap: var(--sp-4); width: 100%; }
+.sk-guess .fh-input { flex: 1; min-width: 0; }
+.sk-guesses { width: 100%; min-height: 5em; padding: 0; list-style: none; font: var(--type-meta); color: var(--ink-2); }
+.sk-guesses .is-right { color: var(--success); }

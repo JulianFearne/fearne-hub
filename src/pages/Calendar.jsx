@@ -4,13 +4,14 @@ import {
   RECURRENCES,
   fetchEvents,
   createEvent,
+  updateEvent,
   deleteEvent,
   nextOccurrence,
-  toISODate,
   formatEventDate,
   formatEventTime,
   downloadICS,
 } from './calendarData'
+import { localISO } from '../lib/dates'
 import Button from '../components/ds/Button.jsx'
 import IconButton from '../components/ds/IconButton.jsx'
 import Icon from '../components/ds/Icon.jsx'
@@ -23,6 +24,7 @@ export default function Calendar() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [showForm, setShowForm] = useState(false)
+  const [editing, setEditing] = useState(null)
 
   useEffect(() => {
     load()
@@ -36,7 +38,8 @@ export default function Calendar() {
       .finally(() => setLoading(false))
   }
 
-  async function handleDelete(id) {
+  async function handleDelete(id, title) {
+    if (!window.confirm(`Delete "${title}"?`)) return
     try {
       await deleteEvent(id)
       setEvents((prev) => prev.filter((e) => e.id !== id))
@@ -45,7 +48,7 @@ export default function Calendar() {
     }
   }
 
-  const todayISO = toISODate(new Date())
+  const todayISO = localISO()
 
   const groups = useMemo(() => {
     const upcoming = events
@@ -87,7 +90,7 @@ export default function Calendar() {
             <Icon name="calendar-days" size={22} />
           </span>
           <p className="fh-empty__title">Nothing on the calendar</p>
-          <p className="fh-empty__body">Add an event above — birthdays repeat every year automatically.</p>
+          <p className="fh-empty__body">Add an event above. Birthdays repeat every year automatically.</p>
         </div>
       )}
 
@@ -107,7 +110,8 @@ export default function Calendar() {
                   </span>
                   {(isAdmin || ev.created_by === user?.id) && (
                     <span className="fh-row__trail">
-                      <IconButton icon="trash-2" label={`Delete ${ev.title}`} onClick={() => handleDelete(ev.id)} />
+                      <IconButton icon="pencil" label={`Edit ${ev.title}`} onClick={() => setEditing(ev)} />
+                      <IconButton icon="trash-2" label={`Delete ${ev.title}`} onClick={() => handleDelete(ev.id, ev.title)} />
                     </span>
                   )}
                 </div>
@@ -117,20 +121,25 @@ export default function Calendar() {
         ))}
 
       {showForm && (
-        <AddEventSheet
-          onClose={() => setShowForm(false)}
-          onCreated={(created) => setEvents((prev) => [...prev, created])}
+        <EventSheet onClose={() => setShowForm(false)} onSaved={(created) => setEvents((prev) => [...prev, created])} />
+      )}
+      {editing && (
+        <EventSheet
+          event={editing}
+          onClose={() => setEditing(null)}
+          onSaved={(saved) => setEvents((prev) => prev.map((e) => (e.id === saved.id ? saved : e)))}
         />
       )}
     </div>
   )
 }
 
-function AddEventSheet({ onClose, onCreated }) {
-  const [title, setTitle] = useState('')
-  const [date, setDate] = useState(toISODate(new Date()))
-  const [time, setTime] = useState('')
-  const [recurrence, setRecurrence] = useState('none')
+// Adds an event, or edits the one passed as `event`.
+function EventSheet({ event, onClose, onSaved }) {
+  const [title, setTitle] = useState(event?.title ?? '')
+  const [date, setDate] = useState(event?.event_date ?? localISO())
+  const [time, setTime] = useState(event?.event_time?.slice(0, 5) ?? '')
+  const [recurrence, setRecurrence] = useState(event?.recurrence ?? 'none')
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -139,13 +148,8 @@ function AddEventSheet({ onClose, onCreated }) {
     if (!title.trim() || !date) return
     setSubmitting(true)
     try {
-      const created = await createEvent({
-        title: title.trim(),
-        event_date: date,
-        event_time: time || null,
-        recurrence,
-      })
-      onCreated(created)
+      const fields = { title: title.trim(), event_date: date, event_time: time || null, recurrence }
+      onSaved(event ? await updateEvent(event.id, fields) : await createEvent(fields))
       onClose()
     } catch (err) {
       setError(err.message)
@@ -156,7 +160,7 @@ function AddEventSheet({ onClose, onCreated }) {
 
   return (
     <Sheet
-      title="Add event"
+      title={event ? 'Edit event' : 'Add event'}
       onClose={onClose}
       footer={
         <>

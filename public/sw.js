@@ -24,6 +24,7 @@
    edits the number when it copies a build in. */
 
 const CACHE_VERSION = 'fearne-hub-v52';
+
 const BUILD_ID = '__BUILD_ID__';
 const PRECACHE = ['__PRECACHE__'];
 const CACHE = `${CACHE_VERSION}-${BUILD_ID}`;

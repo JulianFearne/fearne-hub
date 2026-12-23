@@ -56,7 +56,7 @@
       });
     },
 
-    // The account's save in this slot ('live' or 'preview'), or null when there is none.
+    // The account's save in this slot ('live'), or null when there is none.
     load: function (slot) {
       return run(async function () {
         var s = await session();

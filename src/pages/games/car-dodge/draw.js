@@ -15,7 +15,6 @@ const VERGE = '#8fd07a'
 const ROAD = '#4b4f58'
 const ROAD_EDGE = '#3f424a'
 const LINE = '#f4f4f0'
-const PLAYER = '#e2336b'
 const SHADOW = 'rgba(0, 0, 0, 0.22)'
 
 function shade(hex, amount) {
@@ -330,7 +329,7 @@ function drawSparkle(ctx, s) {
   ctx.globalAlpha = 1
 }
 
-function drawPlayer(ctx, game) {
+function drawPlayer(ctx, game, colour) {
   const crashing = game.status === 'crashing' || (game.status === 'over' && game.crashT > 0)
   // Blink while invincible after a crash.
   if (game.flash > 0 && Math.floor(game.flash * 9) % 2 === 0) return
@@ -338,7 +337,7 @@ function drawPlayer(ctx, game) {
   ctx.translate(game.x, PLAYER_Y + PLAYER_H / 2)
   if (crashing) ctx.rotate(Math.min(1, game.crashT / 0.6) * 0.9)
   else ctx.rotate(game.tilt * 0.12)
-  drawCarBody(ctx, -PLAYER_W / 2, -PLAYER_H / 2, PLAYER_W, PLAYER_H, PLAYER, true)
+  drawCarBody(ctx, -PLAYER_W / 2, -PLAYER_H / 2, PLAYER_W, PLAYER_H, colour, true)
   ctx.restore()
 
   if (crashing) {
@@ -370,7 +369,7 @@ function drawPlayer(ctx, game) {
   }
 }
 
-export function drawGame(canvas, game) {
+export function drawGame(canvas, game, look) {
   const ctx = canvas.getContext('2d')
   const cw = canvas.width
   const ch = canvas.height
@@ -389,7 +388,7 @@ export function drawGame(canvas, game) {
   drawScenery(ctx, game, left, right, top, bottom)
   for (const c of game.pickups) if (c.y > top - 20 && c.y < bottom + 20) drawCoin(ctx, c)
   for (const v of game.traffic) if (v.y + v.h > top - 10 && v.y < bottom + 10) drawVehicle(ctx, v)
-  drawPlayer(ctx, game)
+  drawPlayer(ctx, game, look.body)
   for (const s of game.sparkles) drawSparkle(ctx, s)
   ctx.setTransform(1, 0, 0, 1, 0, 0)
 }

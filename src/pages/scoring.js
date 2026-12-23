@@ -1,9 +1,9 @@
 // ============================================================================
-// scoring.js — AnimalPlaceThing shared scoring module
+// scoring.js, AnimalPlaceThing shared scoring module
 // ----------------------------------------------------------------------------
 // The SINGLE source of truth for scoring. Imported by BOTH the live game screen
 // (for the "will this be a duplicate?" hint) and the reveal screen (final
-// tally). Never reimplement any of this logic elsewhere — divergence between
+// tally). Never reimplement any of this logic elsewhere, divergence between
 // two copies is the #1 cause of "the number changed at reveal" bugs.
 //
 // Design guarantees:
@@ -18,11 +18,11 @@
 
 // Bumped from 1: sessions now carry a category_set (and round_seconds), so a
 // session created on the old, single-category-list bundle must not be joined
-// by this one (and vice versa) — see the rules_version mismatch check in
+// by this one (and vice versa), see the rules_version mismatch check in
 // AnimalPlaceThing.jsx.
 export const RULES_VERSION = 2;
 
-// Named, additive variants on the base game — same rules, same session/
+// Named, additive variants on the base game, same rules, same session/
 // player/submission structure, just a different list of categories per
 // round. Add a new entry here to add a new themed variant; nothing else
 // needs to change shape.
@@ -45,7 +45,7 @@ export function categoriesFor(categorySet) {
 }
 
 // Kept as the classic list for anything that doesn't (yet) care about
-// variants — every session created before this change is a classic session.
+// variants, every session created before this change is a classic session.
 export const CATEGORIES = CATEGORY_SETS[DEFAULT_CATEGORY_SET].categories;
 
 export const SCORE_UNIQUE = 10; // valid answer nobody else gave
@@ -61,13 +61,13 @@ const STRIP_ARTICLES = true;
 const ARTICLES = new Set(["a", "an", "the"]);
 
 // ── Normalization ───────────────────────────────────────────────────────────
-// Returns the canonical form of a raw answer. Everything downstream — the
-// first-letter test AND the duplicate key — reads from THIS and nothing else.
+// Returns the canonical form of a raw answer. Everything downstream, the
+// first-letter test AND the duplicate key, reads from THIS and nothing else.
 //
 // Pipeline (order matters, and must be identical on every device):
 //   1. String coercion + trim
 //   2. NFD decompose, strip combining marks  → de-accent (é → e)
-//   3. toLowerCase (NOT toLocaleLowerCase — locale independence)
+//   3. toLowerCase (NOT toLocaleLowerCase, locale independence)
 //   4. strip surrounding punctuation, collapse internal whitespace
 //   5. strip a single leading article (if STRIP_ARTICLES)
 export function normalize(raw) {

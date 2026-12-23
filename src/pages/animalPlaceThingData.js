@@ -1,6 +1,6 @@
 // src/pages/animalPlaceThingData.js
 // Fearne Hub :: every Supabase call for the AnimalPlaceThing game lives
-// here, matching the recipesData.js / mealPlanData.js pattern — pages
+// here, matching the recipesData.js / mealPlanData.js pattern, pages
 // import this module rather than the Supabase client directly.
 
 import { supabase } from '../supabaseClient'
@@ -10,7 +10,7 @@ import { supabase } from '../supabaseClient'
 // AnimalPlaceThing is playable without a Fearne Hub account: anyone with a
 // game code can join. RLS still needs *some* authenticated identity to
 // attach rows to, so a person with no hub session gets a Supabase anonymous
-// session instead — a real (if account-less) auth.users row, good enough to
+// session instead, a real (if account-less) auth.users row, good enough to
 // own a game_players row and survive a page refresh. Requires "Anonymous
 // Sign-Ins" to be enabled in the Supabase project (Authentication settings).
 export async function signInAsGuest() {
@@ -36,7 +36,7 @@ export async function loadSessionSnapshot(sessionId) {
 
 // Subscribes to realtime changes for one session across all three game
 // tables. `handlers` is { onSessionUpdate(row), onPlayersChange(), onSubmissionsChange() }.
-// Returns the channel — pass it to unsubscribeFromSession() to tear down.
+// Returns the channel, pass it to unsubscribeFromSession() to tear down.
 export function subscribeToSessionChanges(sessionId, { onSessionUpdate, onPlayersChange, onSubmissionsChange }) {
   return supabase
     .channel(`apt:${sessionId}`)

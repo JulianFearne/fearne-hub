@@ -51,3 +51,45 @@ export function isBoardFull(board) {
 export function otherMark(mark) {
   return mark === X ? O : X
 }
+
+// ---------- Ultimate ----------
+// Nine small boards make one big one. The square you pick sends the other
+// player to that small board; win a small board to claim its square on the big
+// one. If the board you're sent to is finished, you can go anywhere.
+
+export function createUltimate(first = X) {
+  return { cells: Array(81).fill(null), won: Array(9).fill(null), next: null, turn: first, winner: null, line: null, over: false, last: null }
+}
+
+const smallBoard = (cells, b) => cells.slice(b * 9, b * 9 + 9)
+const finished = (state, b) => state.won[b] != null // X, O or 'draw'
+
+export function ultimateMoves(state) {
+  if (state.over) return []
+  const boards = state.next != null ? [state.next] : [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((b) => !finished(state, b))
+  return boards.flatMap((b) => getEmptyCells(smallBoard(state.cells, b)).map((c) => b * 9 + c))
+}
+
+// Returns a NEW state; an illegal move returns the same one.
+export function playUltimate(state, index) {
+  const board = Math.floor(index / 9)
+  if (state.over || state.cells[index] || finished(state, board) || (state.next != null && state.next !== board)) return state
+  const cells = state.cells.slice()
+  cells[index] = state.turn
+  const won = state.won.slice()
+  const small = smallBoard(cells, board)
+  if (getWinner(small).winner) won[board] = state.turn
+  else if (isBoardFull(small)) won[board] = 'draw'
+  const big = getWinner(won.map((w) => (w === 'draw' ? null : w)))
+  const target = index % 9
+  return {
+    cells,
+    won,
+    next: won[target] == null ? target : null,
+    turn: otherMark(state.turn),
+    winner: big.winner,
+    line: big.line,
+    over: Boolean(big.winner) || won.every((w) => w != null),
+    last: index,
+  }
+}

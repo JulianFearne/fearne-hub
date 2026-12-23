@@ -270,15 +270,6 @@
 }
 @keyframes fh-workout-rise { from { transform: translateY(14px); opacity: 0 } to { transform: none; opacity: 1 } }
 
-.fh-workout-sets-row { display: flex; gap: var(--sp-5); margin: var(--sp-6) 0 var(--sp-7); }
-.fh-workout-sets-row > div { flex: 1; }
-.fh-workout-sets-row input {
-  text-align: center;
-  font-size: var(--fs-title-sm);
-  font-weight: var(--fw-bold);
-  padding: var(--sp-5) 0;
-}
-
 /* ---------- set logger ---------- */
 .fh-workout-logger__head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-5); }
 .fh-workout-logger__close {

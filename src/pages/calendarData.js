@@ -44,7 +44,7 @@ export async function deleteEvent(id) {
 
 // Date of this event's next occurrence on or after `from` (both YYYY-MM-DD),
 // or null if it has none. A "yearly" event repeats on the same month/day
-// every year — its stored `event_date` only fixes which month/day, the year
+// every year, its stored `event_date` only fixes which month/day, the year
 // is irrelevant, so a birthday added in any past year still recurs.
 export function nextOccurrence(event, from) {
   if (event.recurrence !== 'yearly') {
@@ -78,7 +78,7 @@ export function formatEventTime(time) {
 }
 
 // ---------- .ics export ----------
-// A one-time snapshot download, not a live-syncing subscription — good
+// A one-time snapshot download, not a live-syncing subscription, good
 // enough to import once into Outlook/Google/Apple Calendar. Recurrence is
 // encoded as a native RRULE so the destination calendar keeps it repeating.
 

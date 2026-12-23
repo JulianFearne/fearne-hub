@@ -3,7 +3,7 @@
   --fs-caption: 12px; --fs-meta: 13px; --fs-body: 15px; --fs-body-lg: 17px;
   --fs-title-sm: 20px; --fs-title: 24px; --fs-title-lg: 30px;
   --fs-display-sm: 36px; --fs-display: 44px; --fs-display-lg: 56px;
-  /* focus modes — Cook Mode / live set, read from a metre away */
+  /* focus modes, Cook Mode / live set, read from a metre away */
   --fs-focus: 34px; --fs-focus-lg: 64px; --fs-focus-xl: 96px;
 
   --lh-tight: 1.05;

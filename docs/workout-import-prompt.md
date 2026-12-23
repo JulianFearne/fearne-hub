@@ -13,11 +13,11 @@ session to save as `src/data/programs/<name>.json`.
 
 A programme is a set of **chains**. Each chain is one of two kinds:
 
-- **ladder** — an ordered list of exercises, easiest to hardest, for one
+- **ladder**: an ordered list of exercises, easiest to hardest, for one
   movement pattern (e.g. pushups). Hit the target for several sessions in a
   row and the chain moves up to the next exercise, streak resets. This is
   the bodyweight/calisthenics model.
-- **load** — usually a single exercise (e.g. a barbell lift). Hitting the
+- **load**: usually a single exercise (e.g. a barbell lift). Hitting the
   target doesn't move to a new exercise, it adds weight and stays put. This
   is the barbell model.
 
@@ -39,7 +39,7 @@ or the weight goes up by `increment_kg` (load).
 
 **Per-side chains** (`per_side: true`) log left and right separately. Both
 sides must clear the floor for the session to count, and both must reach the
-ceiling to bank a credit — the weaker side gates progression, on purpose,
+ceiling to bank a credit, the weaker side gates progression, on purpose,
 so it's worth watching asymmetry close rather than letting the strong side
 carry the weak one.
 
@@ -123,7 +123,7 @@ between them.
 |---|---|---|
 | `sets` | number | 1-10 sets per session. |
 | `reps` | number OR `{ "min": n, "max": n }` | 1-100 (1-3600 if the exercise unit is `"seconds"`). A single number behaves as `min === max`. |
-| `streak` | number | 1-10. **Top level only** — a chain can override `sets`/`reps` but never `streak`. |
+| `streak` | number | 1-10. **Top level only**: a chain can override `sets`/`reps` but never `streak`. |
 
 ### Chains
 
@@ -150,7 +150,7 @@ Either a plain string, or an object:
 | Field | Type | Notes |
 |---|---|---|
 | `name` | string | required, up to 120 characters |
-| `unit` | `"reps"` \| `"seconds"` \| `"metres"` | defaults to `"reps"`; `"seconds"` for holds/planks, `"metres"` for carries/distance work. Don't use `"weight"` — load lives on the chain's `progression`/`start_load_kg`, not as a unit. |
+| `unit` | `"reps"` \| `"seconds"` \| `"metres"` | defaults to `"reps"`; `"seconds"` for holds/planks, `"metres"` for carries/distance work. Don't use `"weight"`, load lives on the chain's `progression`/`start_load_kg`, not as a unit. |
 | `reps` | number or `{ min, max }` | overrides sets/reps target for this exercise (1-100 reps, 1-3600 seconds, 1-5000 metres) |
 | `sets` | number | overrides sets target for this exercise, 1-10 |
 | `note` | string | short tip, up to 200 characters |

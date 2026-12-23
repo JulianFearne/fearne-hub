@@ -19,7 +19,7 @@ sits there quietly doing nothing until the function exists.
 
 ## One-time setup
 
-1. **Generate a VAPID key pair** (identifies this app to push services —
+1. **Generate a VAPID key pair** (identifies this app to push services,
    generate once, reuse forever):
 
    ```bash
@@ -29,7 +29,7 @@ sits there quietly doing nothing until the function exists.
    This prints a public and private key.
 
 2. **Put the public key in the client.** Replace
-   `REPLACE_WITH_YOUR_VAPID_PUBLIC_KEY` in `src/pages/pushData.js` with it —
+   `REPLACE_WITH_YOUR_VAPID_PUBLIC_KEY` in `src/pages/pushData.js` with it,
    it's meant to be public, safe to commit.
 
 3. **Set the function's secrets** (from the repo root, with the
@@ -43,9 +43,9 @@ sits there quietly doing nothing until the function exists.
    ```
 
    `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided to every Edge
-   Function automatically — no need to set those.
+   Function automatically, no need to set those.
 
-4. **(Optional) Enable email** — sign up at
+4. **(Optional) Enable email**: sign up at
    [resend.com](https://resend.com) (generous free tier), verify a sending
    domain, then:
 
@@ -54,7 +54,7 @@ sits there quietly doing nothing until the function exists.
    supabase secrets set RESEND_FROM="Fearne Hub <hub@yourdomain>"
    ```
 
-   Leave `RESEND_API_KEY` unset to skip email entirely — the function just
+   Leave `RESEND_API_KEY` unset to skip email entirely, the function just
    sends push and no-ops the email half.
 
 5. **Deploy the function:**
@@ -64,31 +64,32 @@ sits there quietly doing nothing until the function exists.
    ```
 
 6. **Run the SQL** for `push_subscriptions` and the `profiles` notification
-   columns — see [`database-schema.md`](database-schema.md).
+   columns, see [`database-schema.md`](database-schema.md).
 
-That's it — the Settings page's "Turn on" buttons for push/email start
+That's it, the Settings page's "Turn on" buttons for push/email start
 actually doing something as soon as the function is deployed; nothing else
 in the app needs to change.
 
 ## How it's wired up today
 
-The only place the app currently calls `notify()` is chore assignment
-(`Chores.jsx`, right after a chore is created with an assignee) — the
-assignee gets a "New chore" notification if they've opted in. Calling
-`notify({ userId, title, body, url })` from `src/lib/notify.js` anywhere
-else in the app is all that's needed to add another trigger (e.g. a
-reminder before a calendar event); that one would need a scheduled job
-(e.g. `pg_cron` calling the function on a timer) rather than firing on
-creation, since nobody's taking an action right before an event starts —
-that's a reasonable next step rather than something built speculatively
-here.
+- **Chores**: the person a chore is given to hears about it.
+- **Lists**: sharing a list, or giving someone a to-do, tells them.
+- **Online games**: when it becomes your turn. This goes to phones only, never
+  by email, and uses the `push` form of the request (`notifyPhone()` in
+  `src/lib/notify.js`). A copy of the function deployed before December 2026
+  does not know that form, so redeploy it (step 5) to get turn alerts.
+
+Call `notify({ userId, title, body, url })` from `src/lib/notify.js` to add
+another. Something like a reminder before a calendar event would need a
+scheduled job instead (e.g. `pg_cron` calling the function), since nobody is
+using the app at that moment.
 
 ## Security note
 
 The function keeps JWT verification on (the default for Edge Functions),
-so only a signed-in hub member can call it — then checks the caller's
+so only a signed-in hub member can call it, then checks the caller's
 profile is `approved` before doing anything, closing the gap of an
 unapproved account trying to spam a real member. It uses the service role
 key internally to read `push_subscriptions` and `profiles` across users,
-which is expected and safe for a server-side function — that key must
+which is expected and safe for a server-side function, that key must
 never reach the client.

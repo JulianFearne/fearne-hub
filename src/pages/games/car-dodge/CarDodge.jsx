@@ -12,6 +12,8 @@
 // tall: HUD on top, the road in the middle, the big lane buttons underneath.
 
 import { useEffect, useRef, useState } from 'react'
+import { play as sound } from '../../../lib/sound'
+import { ArcadePanel, useArcade } from '../lib/arcade'
 import { useHighScores } from '../lib/scores'
 import Leaderboard from '../lib/Leaderboard'
 import { boardInfo } from '../lib/scoreBoards'
@@ -57,6 +59,7 @@ const MODE_NOTES = {
 export default function CarDodge() {
   const [mode, setMode] = useState(loadMode)
   const scores = useHighScores(GAME_KEY, mode)
+  const arcade = useArcade('car-dodge')
   const [hud, setHud] = useState({ status: 'ready', score: 0, lives: MODES[mode].lives })
   const [paused, setPaused] = useState(false)
   const [result, setResult] = useState(null) // { score, coins, line }
@@ -71,7 +74,7 @@ export default function CarDodge() {
 
   // Read inside the frame loop, which only restarts per game.
   const live = useRef({})
-  live.current = { submit: scores.submit, mode }
+  live.current = { submit: scores.submit, mode, arcade }
   pausedRef.current = paused
 
   function move(dir) {
@@ -93,7 +96,7 @@ export default function CarDodge() {
       canvas.style.height = `${h}px`
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
-      if (gameRef.current) drawGame(canvas, gameRef.current)
+      if (gameRef.current) drawGame(canvas, gameRef.current, live.current.arcade.look)
     }
     resize()
     const ro = new ResizeObserver(resize)
@@ -125,10 +128,12 @@ export default function CarDodge() {
           acc -= STEP_MS
         }
         for (const e of takeEvents(game)) {
+          if (e === 'coin') sound('coin')
+          else if (e === 'crash') sound('boom')
           if (e === 'crash') buzz(game.lives > 0 ? 80 : [60, 40, 140])
         }
       }
-      drawGame(canvasRef.current, game)
+      drawGame(canvasRef.current, game, live.current.arcade.look)
 
       const next = { status: game.status, score: game.score, lives: game.lives }
       const key = `${next.status}|${next.score}|${next.lives}`
@@ -151,6 +156,7 @@ export default function CarDodge() {
 
   async function finish(game) {
     const { score, coins } = game
+    live.current.arcade.finish(live.current.mode, score)
     setResult({ score, coins, line: score > 0 ? 'Saving your score…' : 'Have another go!' })
     if (score <= 0) return
     try {
@@ -263,6 +269,7 @@ export default function CarDodge() {
         <button type="button" className="cd-btn primary" onClick={play}>
           Start
         </button>
+        <ArcadePanel arcade={arcade} />
         <Leaderboard scores={scores} className="cd-board" />
       </div>
     )
@@ -283,6 +290,7 @@ export default function CarDodge() {
           Play again
         </button>
         {modePicker}
+        <ArcadePanel arcade={arcade} />
         <Leaderboard scores={scores} className="cd-board" />
       </div>
     )

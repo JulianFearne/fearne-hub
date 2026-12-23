@@ -12,6 +12,8 @@
 // your paddle, which is easier for small fingers than tapping arrows.
 
 import { useEffect, useRef, useState } from 'react'
+import { play as sound } from '../../../lib/sound'
+import { ArcadePanel, useArcade } from '../lib/arcade'
 import Leaderboard from '../lib/Leaderboard'
 import { useHighScores } from '../lib/scores'
 import { LEVELS, MODES, STEP_MS, WALL_LIVES, WIN_SCORE, WORLD_W, courtHeight, createGame, step } from './engine'
@@ -63,6 +65,7 @@ const HOW_TO = {
 }
 
 export default function Pong() {
+  const arcade = useArcade('pong')
   const [mode, setMode] = useState(() => load(MODE_KEY, MODES, 'cpu'))
   const [level, setLevel] = useState(() => load(LEVEL_KEY, LEVELS, 'easy'))
   const [screen, setScreen] = useState('start') // 'start' | 'playing' | 'over'
@@ -81,7 +84,7 @@ export default function Pong() {
 
   // The frame loop reads these rather than closing over stale state.
   const live = useRef({})
-  live.current = { screen, paused, mode, onEnd: finish, makeGame }
+  live.current = { screen, paused, mode, onEnd: finish, makeGame, arcade }
 
   // The court's height suits the stage's shape at the moment a game starts.
   function makeGame() {
@@ -109,6 +112,8 @@ export default function Pong() {
 
   async function finish(game) {
     setScreen('over')
+    const score = game.mode === 'wall' ? game.hits : game.winner === 'bottom' ? 1 : 0
+    if (!arcade.finish(game.mode, score)) sound(game.mode === 'cpu' && game.winner !== 'bottom' ? 'lose' : 'good')
     if (game.mode === 'cpu') {
       setWins((w) => (game.winner === 'bottom' ? { ...w, you: w.you + 1 } : { ...w, cpu: w.cpu + 1 }))
     }
@@ -150,7 +155,7 @@ export default function Pong() {
       canvas.height = Math.round(h * dpr)
       // Nothing in play yet, so the waiting court can reshape freely.
       if (live.current.screen === 'start') gameRef.current = live.current.makeGame()
-      if (gameRef.current) drawGame(canvas, gameRef.current)
+      if (gameRef.current) drawGame(canvas, gameRef.current, live.current.arcade.look)
     }
     resize()
     const ro = new ResizeObserver(resize)
@@ -192,13 +197,16 @@ export default function Pong() {
           step(game, input)
           acc -= STEP_MS
         }
+        if (game.events.includes('hit')) sound('tap')
+        else if (game.events.includes('wall')) sound('place')
+        if (game.events.includes('miss')) sound('wrong')
         if (game.events.includes('miss')) buzz(game.status === 'over' ? [40, 60, 40] : 35)
         game.events.length = 0
       } else {
         acc = 0
       }
       if (game) {
-        drawGame(canvasRef.current, game)
+        drawGame(canvasRef.current, game, live.current.arcade.look)
         if (scr === 'playing') {
           const next = hudFrom(game)
           const key = JSON.stringify(next)
@@ -396,6 +404,7 @@ export default function Pong() {
             <button type="button" className="pg-btn primary" onClick={start}>
               Start
             </button>
+            <ArcadePanel arcade={arcade} />
             {mode === 'wall' && <Leaderboard scores={scores} className="pg-board" />}
           </div>
         )}
@@ -415,6 +424,7 @@ export default function Pong() {
             </button>
             {modeChips}
             {levelChips}
+            <ArcadePanel arcade={arcade} />
             {mode === 'wall' && <Leaderboard scores={scores} className="pg-board" />}
           </div>
         )}

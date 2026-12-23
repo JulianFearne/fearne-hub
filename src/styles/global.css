@@ -1,4 +1,4 @@
-/* Entry point — tokens + reset + the component layer, then per-feature
+/* Entry point, tokens + reset + the component layer, then per-feature
    CSS. Every page is on the design system now; legacy.css (the old
    corkboard chrome + Fraunces/Inter import) is gone. */
 @import './tokens/fonts.css';

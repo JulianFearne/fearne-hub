@@ -44,7 +44,7 @@ export function isValidSequence(cards) {
 }
 
 // Length of the valid movable run sitting at the top (accessible end) of a
-// column — the cards a player could pick up together as a supermove.
+// column, the cards a player could pick up together as a supermove.
 export function movableRunLength(column) {
   if (column.length === 0) return 0
   let len = 1
@@ -135,7 +135,7 @@ export function moveFreeToFoundation(state, freeIndex) {
 }
 
 // A card is safe to auto-send to its foundation once both opposite-colour
-// foundations are already at least at (rank - 1) — moving it can never strand
+// foundations are already at least at (rank - 1), moving it can never strand
 // a card another pile still needs. Aces and twos are always safe.
 export function isSafeAutoplay(card, foundations) {
   if (!canMoveToFoundation(card, foundations)) return false

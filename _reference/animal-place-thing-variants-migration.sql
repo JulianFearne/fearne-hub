@@ -3,7 +3,7 @@
 --
 -- Adds Categories variants (themed category sets + a selectable round
 -- length) to the existing AnimalPlaceThing game_sessions table. Additive
--- only — no existing column changes, no RLS changes needed (the existing
+-- only, no existing column changes, no RLS changes needed (the existing
 -- "insert own" / "readable by approved" policies on game_sessions already
 -- cover these two new columns).
 --

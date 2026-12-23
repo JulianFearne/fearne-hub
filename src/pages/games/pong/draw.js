@@ -12,7 +12,6 @@ const LINE = 'rgba(160, 180, 255, 0.28)'
 const DIGITS = 'rgba(160, 180, 255, 0.09)'
 const BALL = '#fff6d6'
 const BALL_GLOW = '#ffd34d'
-const BOTTOM = '#3fe0ff'
 const TOP = '#ff5ca8'
 const WALL = '#a98bff'
 
@@ -59,7 +58,7 @@ export function fitWorld(cssW, cssH, worldH) {
   }
 }
 
-export function drawGame(canvas, game) {
+export function drawGame(canvas, game, look) {
   const ctx = canvas.getContext('2d')
   const dpr = canvas.width / (canvas.clientWidth || 1)
   const cssW = canvas.clientWidth
@@ -138,7 +137,7 @@ export function drawGame(canvas, game) {
   }
 
   if (game.top) drawPaddle(ctx, game.top, TOP)
-  drawPaddle(ctx, game.bottom, BOTTOM)
+  drawPaddle(ctx, game.bottom, look.body)
 
   // Serve countdown, drawn for both ends in two-player mode.
   const n = serveCount(game)

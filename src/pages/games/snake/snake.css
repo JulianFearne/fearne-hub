@@ -176,23 +176,6 @@
   border-color: var(--snk-accent);
 }
 
-.snk-skins {
-  display: flex;
-  gap: 0.6rem;
-}
-.snk-skin {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 3px solid;
-  cursor: pointer;
-  padding: 0;
-}
-.snk-skin.active {
-  outline: 3px solid var(--snk-ink);
-  outline-offset: 2px;
-}
-
 /* Arrows: left and right are tall, up and down stack in the middle. */
 .snk-controls {
   display: grid;

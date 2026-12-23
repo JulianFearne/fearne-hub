@@ -101,7 +101,9 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
-      const cached = await cache.match(req);
+      // ignoreVary: the page asks for its script with other headers than the
+      // install step did, and it's the same file either way.
+      const cached = await cache.match(req, { ignoreVary: true });
       if (cached) return cached;
       const fresh = await fetch(req);
       if (fresh.status === 200 && fresh.type === 'basic') cache.put(req, fresh.clone());

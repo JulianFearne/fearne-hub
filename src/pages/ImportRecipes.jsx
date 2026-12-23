@@ -237,7 +237,7 @@ export default function ImportRecipes() {
 
       {problems.length > 0 && (
         <div className="fh-notice fh-notice--danger" style={{ display: 'block' }}>
-          <strong>The file has some problems — nothing was imported:</strong>
+          <strong>The file has some problems, so nothing was imported:</strong>
           <ul style={{ margin: 'var(--sp-4) 0 0 1.1rem' }}>
             {problems.slice(0, MAX_PROBLEMS_SHOWN).map((p, i) => (
               <li key={i}>{p}</li>

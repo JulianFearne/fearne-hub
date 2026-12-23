@@ -8,14 +8,15 @@
 // tall: board in the middle, arrows underneath, nothing to scroll.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { play } from '../../../lib/sound'
+import { ArcadePanel, useArcade } from '../lib/arcade'
 import { useHighScores } from '../lib/scores'
 import Leaderboard from '../lib/Leaderboard'
 import { KIDS_HEARTS, MAZE_FRUIT, MODES, createGame, turn, update } from './engine'
-import { SKINS, drawGame } from './draw'
+import { drawGame } from './draw'
 import './snake.css'
 
 const MODE_KEY = 'snk-mode'
-const SKIN_KEY = 'snk-skin'
 const SWIPE_PX = 22
 
 function load(key, valid, fallback) {
@@ -52,7 +53,7 @@ const OVER_TITLE = { wall: 'Bonk!', tail: 'Tangled up!', hearts: 'Well played!',
 
 export default function Snake() {
   const [mode, setMode] = useState(() => load(MODE_KEY, MODES, 'classic'))
-  const [skin, setSkin] = useState(() => load(SKIN_KEY, SKINS, 'green'))
+  const arcade = useArcade('snake')
   const [phase, setPhase] = useState('ready') // 'ready' | 'playing' | 'paused' | 'over'
   const [hud, setHud] = useState(() => hudFrom(createGame(mode)))
   const [result, setResult] = useState(null) // { score, reason, best, rank, saved }
@@ -62,13 +63,13 @@ export default function Snake() {
   const stageRef = useRef(null)
   const gameRef = useRef(null)
   const phaseRef = useRef(phase)
-  const skinRef = useRef(skin)
+  const arcadeRef = useRef(arcade)
   const popsRef = useRef([])
   const sizeRef = useRef({ w: 0, h: 0, dpr: 1 })
   const submitRef = useRef(scores.submit)
 
   phaseRef.current = phase
-  skinRef.current = skin
+  arcadeRef.current = arcade
   submitRef.current = scores.submit
 
   if (!gameRef.current) gameRef.current = createGame(mode)
@@ -95,10 +96,12 @@ export default function Snake() {
 
   const finish = useCallback((game) => {
     if (navigator.vibrate) navigator.vibrate(game.overReason === 'time' ? 40 : [60, 40, 60])
+    play(game.overReason === 'time' ? 'good' : 'lose')
     const score = game.score
     // A beat to see what happened before the results cover the board.
     setTimeout(async () => {
       setPhase('over')
+      arcadeRef.current.finish(game.mode, score)
       setResult({ score, reason: game.overReason, best: false, rank: null, saved: true, pending: score > 0 })
       if (score > 0) {
         const r = await submitRef.current(score)
@@ -122,6 +125,7 @@ export default function Snake() {
         for (const ev of events) {
           const head = game.snake[0]
           if (ev.type === 'eat') {
+            play(ev.kind === 'star' ? 'good' : 'coin')
             popsRef.current.push({
               x: head.x,
               y: head.y,
@@ -131,9 +135,11 @@ export default function Snake() {
             })
             if (navigator.vibrate) navigator.vibrate(ev.kind === 'star' ? 25 : 10)
           } else if (ev.type === 'snip') {
+            play('wrong')
             popsRef.current.push({ x: head.x, y: head.y, at: now, text: 'Oops!', colour: '#ffcdd2' })
             if (navigator.vibrate) navigator.vibrate(50)
           } else if (ev.type === 'level') {
+            play('win')
             popsRef.current.push({ x: game.cols / 2 - 0.5, y: game.rows / 2, at: now, text: `Maze ${ev.level + 1}!`, colour: '#fff' })
           } else if (ev.type === 'over') {
             phaseRef.current = 'ending'
@@ -155,7 +161,7 @@ export default function Snake() {
               ? 'Swipe to go again'
               : 'Swipe or tap an arrow to go'
             : null
-        drawGame(ctx, game, w, h, { skin: skinRef.current, pops: popsRef.current, now, hint })
+        drawGame(ctx, game, w, h, { skin: arcadeRef.current.look, pops: popsRef.current, now, hint })
       }
     }
     raf = requestAnimationFrame(frame)
@@ -253,11 +259,6 @@ export default function Snake() {
     setPhase('ready')
   }
 
-  function chooseSkin(next) {
-    save(SKIN_KEY, next)
-    setSkin(next)
-  }
-
   // ---------- render ----------
 
   const modePicker = (
@@ -270,21 +271,6 @@ export default function Snake() {
     </div>
   )
 
-  const skinPicker = (
-    <div className="snk-skins" role="group" aria-label="Snake colour">
-      {Object.entries(SKINS).map(([key, s]) => (
-        <button
-          key={key}
-          className={`snk-skin ${skin === key ? 'active' : ''}`}
-          style={{ background: s.body, borderColor: s.dark }}
-          aria-label={s.label}
-          aria-pressed={skin === key}
-          onClick={() => chooseSkin(key)}
-        />
-      ))}
-    </div>
-  )
-
   let overlay = null
   if (phase === 'ready') {
     overlay = (
@@ -292,7 +278,7 @@ export default function Snake() {
         <p className="snk-overlay-title">🐍 Snake</p>
         {modePicker}
         <p className="snk-overlay-sub">{MODES[mode].blurb}</p>
-        {skinPicker}
+        <ArcadePanel arcade={arcade} />
         <button className="snk-btn primary" onClick={() => start()}>
           Start
         </button>
@@ -336,6 +322,7 @@ export default function Snake() {
           </button>
         </div>
         {modePicker}
+        <ArcadePanel arcade={arcade} />
         <Leaderboard scores={scores} />
       </div>
     )

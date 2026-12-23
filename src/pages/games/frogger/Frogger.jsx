@@ -11,6 +11,8 @@
 // canvas takes whatever room is left between the HUD and the d-pad.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { play as sound } from '../../../lib/sound'
+import { ArcadePanel, useArcade } from '../lib/arcade'
 import { useHighScores } from '../lib/scores'
 import Leaderboard from '../lib/Leaderboard.jsx'
 import { MODES, STEP_MS, createGame, hop, startGame, step, timeFraction } from './engine'
@@ -77,6 +79,7 @@ const ARROWS = { up: '▲', down: '▼', left: '◀', right: '▶' }
 export default function Frogger() {
   const [mode, setMode] = useState(loadMode)
   const scores = useHighScores('frogger', mode)
+  const arcade = useArcade('frogger')
   const [screen, setScreen] = useState('start') // 'start' | 'playing' | 'over'
   const [paused, setPaused] = useState(false)
   const [hud, setHud] = useState(() => ({ score: 0, lives: MODES[mode].lives, level: 1, status: 'ready' }))
@@ -92,13 +95,14 @@ export default function Frogger() {
 
   // The latest score hook and screen, read from inside the frame loop.
   const live = useRef({})
-  live.current = { scores, screen }
+  live.current = { scores, screen, arcade }
 
   if (!gameRef.current) gameRef.current = createGame(mode)
 
   const finish = useCallback((game) => {
     const score = game.score
     setScreen('over')
+    live.current.arcade.finish(game.mode, score)
     setResult({ score, level: game.level, res: null })
     if (score > 0) {
       live.current.scores
@@ -120,7 +124,7 @@ export default function Frogger() {
       canvas.style.height = `${h}px`
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
-      if (gameRef.current) drawGame(canvas, gameRef.current)
+      if (gameRef.current) drawGame(canvas, gameRef.current, live.current.arcade.look)
     }
     resize()
     const ro = new ResizeObserver(resize)
@@ -149,13 +153,14 @@ export default function Frogger() {
         }
         while (game.events.length) {
           const ev = game.events.shift()
+          sound({ die: 'hit', home: 'good', level: 'win', over: 'lose' }[ev])
           if (ev === 'die') buzz(80)
           else if (ev === 'level') buzz([40, 60, 40])
           else if (ev === 'over') finish(game)
         }
       }
       if (game) {
-        drawGame(canvasRef.current, game)
+        drawGame(canvasRef.current, game, live.current.arcade.look)
         const next = hudFrom(game)
         const key = JSON.stringify(next)
         if (key !== lastHud) {
@@ -180,6 +185,7 @@ export default function Frogger() {
     const game = gameRef.current
     if (!game || pausedRef.current || game.status !== 'playing') return
     hop(game, dir)
+    sound('hop')
   }, [])
 
   // Keys, and pausing when the page is hidden.
@@ -340,6 +346,7 @@ export default function Frogger() {
             <button type="button" className="fg-btn primary" onClick={play}>
               Start
             </button>
+            <ArcadePanel arcade={arcade} />
             <Leaderboard scores={scores} />
           </div>
         )}
@@ -355,6 +362,7 @@ export default function Frogger() {
               Play again
             </button>
             {modePicker}
+            <ArcadePanel arcade={arcade} />
             <Leaderboard scores={scores} />
           </div>
         )}

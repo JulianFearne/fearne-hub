@@ -18,7 +18,7 @@ export async function updateProfile(updates) {
 }
 
 // Stored at a fixed path per user (no extension) so re-uploading just
-// overwrites it — no orphaned old images piling up in the bucket. The
+// overwrites it, no orphaned old images piling up in the bucket. The
 // public URL never changes, so a cache-busting query param is appended
 // on every upload to make sure viewers see the new image straight away.
 export async function uploadAvatar(file) {

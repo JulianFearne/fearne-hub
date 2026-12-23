@@ -119,7 +119,7 @@ function Round({ round, onDone, onAgain }) {
       <div className="gm qz">
         <div className="gm-panel">
           <p className="gm-title">
-            {players === 1 ? `${scores[0]} out of ${each}! 🎉` : winners.length > 1 ? "It's a tie!" : `${name(winners[0])} wins! 🎉`}
+            {players === 1 ? `${scores[0]} out of ${each}${scores[0] * 2 > each ? '! 🎉' : '. Have another go!'}` : winners.length > 1 ? "It's a tie!" : `${name(winners[0])} wins! 🎉`}
           </p>
           {players > 1 && (
             <ul className="gm-standings">

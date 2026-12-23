@@ -114,3 +114,5 @@
   color: var(--primary);
   font-weight: 600;
 }
+
+.lb-month { display: grid; justify-items: center; gap: var(--sp-5); margin-bottom: var(--sp-8); }

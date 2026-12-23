@@ -20,6 +20,9 @@
 //           you off rather than burn you up
 //   Normal  the full thing
 //
+// First flight (training.js) teaches it one step at a time, with the rivals
+// asleep and nothing saved or scored.
+//
 // The route is marked `fill` in App.jsx, so the page is exactly one screen
 // tall: the view in the middle, the buttons underneath.
 
@@ -27,15 +30,25 @@ import { useEffect, useRef, useState } from 'react'
 import { INSTALL, MODES, SECTOR, STEP, UPGRADES, counts, createGame, fighterOf, launchPlanet, loadGame, saveGame, step, takeEvents, weaponOf } from './engine'
 import { brake, thinkAI } from './ai'
 import { drawGame, radarRect } from './draw'
+import { play as sound } from '../../../lib/sound'
 import { formatTime } from '../lib/scoreBoards'
 import { useHighScores } from '../lib/scores'
 import Leaderboard from '../lib/Leaderboard'
+import { TRAINING, nextStep, startTraining } from './training'
 import './gravity-well.css'
 
 const MODE_KEY = 'gw-mode'
 const RIVALS_KEY = 'gw-rivals'
 const SAVE_KEY = 'gw-save'
 const SAVE_EVERY_S = 5
+
+// Only your own ship makes a noise, apart from things blowing up.
+function soundFor(ev) {
+  if (ev.type === 'boom') return ev.owner === 0 ? 'boom' : null
+  if (ev.type === 'over') return ev.status === 'won' ? 'win' : 'lose'
+  if (ev.owner !== 0) return ev.by === 0 ? 'boom' : null
+  return { shot: 'shoot', rocket: 'shoot', claim: 'good', landed: 'place', bump: 'wrong', star: 'hit', destroyed: 'boom', fitted: 'coin', invented: 'turn', built: 'tap' }[ev.type]
+}
 
 function loadRivals() {
   try {
@@ -177,6 +190,8 @@ export default function GravityWell() {
   submitRef.current = scores.submit
   const [result, setResult] = useState(null)
   const [round, setRound] = useState(0)
+  const [lesson, setLesson] = useState(null) // step of the training flight, or null
+  const lessonRef = useRef(null) // { step, shots }
 
   const stageRef = useRef(null)
   const canvasRef = useRef(null)
@@ -189,7 +204,7 @@ export default function GravityWell() {
 
   if (!gameRef.current) gameRef.current = saved ?? createGame(mode, { empires: rivals + 1 })
   // A game already under way, to offer to carry on with.
-  const inProgress = () => gameRef.current.status === 'playing' && gameRef.current.time > 1
+  const inProgress = () => !lessonRef.current && gameRef.current.status === 'playing' && gameRef.current.time > 1
 
   const keep = () => store(SAVE_KEY, inProgress() ? saveGame(gameRef.current) : null)
 
@@ -246,18 +261,24 @@ export default function GravityWell() {
             me.fire = input.fire
             me.launch = input.launch
           }
-          for (const e of game.empires) if (!e.human && !e.out) thinkAI(game, e, STEP)
+          if (!lessonRef.current) for (const e of game.empires) if (!e.human && !e.out) thinkAI(game, e, STEP)
           step(game, STEP)
           for (const ev of takeEvents(game)) {
             const msg = describe(game, ev)
+            sound(soundFor(ev))
+            if (lessonRef.current && ev.type === 'shot' && ev.owner === 0) lessonRef.current.shots += 1
             if (msg) view.toasts.push({ ...msg, at: now })
             if (ev.owner === 0 && (ev.type === 'destroyed' || ev.type === 'star')) buzz([60, 40, 90])
             else if (ev.type === 'claim' && ev.owner === 0) buzz(30)
-            else if (ev.type === 'over') finish(game)
+            else if (ev.type === 'over' && !lessonRef.current) finish(game)
+          }
+          if (lessonRef.current && nextStep(game, lessonRef.current, view, input)) {
+            sound('good')
+            setLesson(lessonRef.current.step)
           }
         }
         view.toasts = view.toasts.filter((m) => now - m.at < 3400)
-        if (game.status === 'playing' && game.time - savedAt > SAVE_EVERY_S) {
+        if (!lessonRef.current && game.status === 'playing' && game.time - savedAt > SAVE_EVERY_S) {
           savedAt = game.time
           store(SAVE_KEY, saveGame(game))
         }
@@ -428,7 +449,28 @@ export default function GravityWell() {
 
   // ---------- starting ----------
 
+  function train() {
+    if (!okToDrop()) return
+    const { game, lesson: first } = startTraining(mode)
+    gameRef.current = game
+    lessonRef.current = first
+    store(SAVE_KEY, null)
+    viewRef.current.waypoint = null
+    viewRef.current.toasts = []
+    setLesson(0)
+    setRound((r) => r + 1)
+    setPhase('playing')
+  }
+
+  function endTraining() {
+    lessonRef.current = null
+    setLesson(null)
+    fresh(mode, rivals)
+  }
+
   function play() {
+    lessonRef.current = null
+    setLesson(null)
     gameRef.current = createGame(mode, { empires: rivals + 1 })
     store(SAVE_KEY, null)
     viewRef.current.waypoint = null
@@ -536,6 +578,9 @@ export default function GravityWell() {
           <button type="button" className={`gw-btn ${inProgress() ? '' : 'primary'}`} onClick={() => play()}>
             {inProgress() ? 'New game' : 'Start'}
           </button>
+          <button type="button" className="gw-btn" onClick={train}>
+            First flight: learn to play
+          </button>
           {board}
         </div>
       </div>
@@ -548,7 +593,7 @@ export default function GravityWell() {
           <button type="button" className="gw-btn primary" onClick={() => setPhase('playing')}>
             Resume
           </button>
-          <button type="button" className="gw-link" onClick={() => setPhase('ready')}>
+          <button type="button" className="gw-link" onClick={() => (lesson == null ? setPhase('ready') : endTraining())}>
             Settings and new game
           </button>
         </div>
@@ -626,6 +671,14 @@ export default function GravityWell() {
 
       <div ref={stageRef} className="gw-stage" onPointerDown={onStageTap}>
         <canvas ref={canvasRef} className="gw-canvas" aria-label="Space. Tap a planet on the radar to be pointed at it." />
+        {lesson != null && phase === 'playing' && (
+          <div className="gw-lesson" aria-live="polite">
+            <p>{TRAINING[lesson].text(MODES[mode].brake)}</p>
+            <button type="button" className="gw-link" onClick={endTraining}>
+              {lesson === TRAINING.length - 1 ? 'Finish and play for real' : 'Leave the lesson'}
+            </button>
+          </div>
+        )}
         {overlay}
       </div>
 

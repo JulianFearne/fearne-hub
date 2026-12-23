@@ -4,11 +4,14 @@
 // own start and results screens. The boards are listed in
 // lib/scoreBoards.js. ?game=snake opens straight on a game.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext.jsx'
 import { SCORE_GAMES } from './lib/scoreBoards'
 import { useHighScores } from './lib/scores'
 import Leaderboard from './lib/Leaderboard'
+import { fetchMonthWins } from './online/sessions'
+import './lib/game.css'
 import './lib/leaderboard.css'
 
 const GAME_KEYS = Object.keys(SCORE_GAMES)
@@ -16,6 +19,32 @@ const GAME_KEYS = Object.keys(SCORE_GAMES)
 function Board({ game, board }) {
   const scores = useHighScores(game, board)
   return <Leaderboard scores={scores} title={`Family top 10 · ${SCORE_GAMES[game].boards[board].label}`} />
+}
+
+// Online wins since the 1st, so everyone starts level each month.
+function MonthTable() {
+  const { user } = useAuth()
+  const [rows, setRows] = useState(null)
+  useEffect(() => {
+    fetchMonthWins()
+      .then(setRows)
+      .catch(() => {})
+  }, [])
+  if (!rows?.length) return null
+  return (
+    <section className="lb-month">
+      <p className="gm-title">{new Date().toLocaleDateString('en-GB', { month: 'long' })}'s online wins</p>
+      <ul className="gm-standings">
+        {rows.map((r, i) => (
+          <li key={r.userId} className={r.userId === user?.id ? 'is-me' : ''}>
+            <span>{i === 0 ? '👑' : i + 1}</span>
+            <span>{r.name}</span>
+            <span>{r.wins}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }
 
 export default function HighScores() {
@@ -27,6 +56,7 @@ export default function HighScores() {
 
   return (
     <div className="lb-page">
+      <MonthTable />
       <p className="lb-page-sub">The best score each person has got, game by game.</p>
       <div className="lb-page-games" role="group" aria-label="Game">
         {GAME_KEYS.map((key) => (

@@ -1,5 +1,5 @@
 // Sends a push notification and/or email to one hub member. Deployed
-// separately from the main app via the Supabase CLI — see
+// separately from the main app via the Supabase CLI, see
 // docs/push-notifications.md for the full setup (VAPID keys, secrets,
 // deploy command). Called from the client as
 // `supabase.functions.invoke('notify', { body: { userId, title, body, url } })`.
@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
         )
         result.push++
       } catch (err) {
-        // Expired/unsubscribed endpoints report 404/410 — clean them up
+        // Expired/unsubscribed endpoints report 404/410, clean them up
         // rather than retrying forever.
         if (err?.statusCode === 404 || err?.statusCode === 410) {
           await supabase.from('push_subscriptions').delete().eq('id', sub.id)

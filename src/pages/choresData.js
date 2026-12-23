@@ -8,7 +8,7 @@ export const FREQUENCIES = [
   { id: 'weekly', label: 'Weekly' },
 ]
 
-// The "period" a chore's completion is tracked against — today's date for a
+// The "period" a chore's completion is tracked against, today's date for a
 // daily chore, this week's Monday for a weekly one, a fixed constant for a
 // one-off. Comparing period keys (rather than storing a "done" boolean) is
 // what makes recurring chores reset themselves with no cron job: yesterday's

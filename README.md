@@ -1,6 +1,6 @@
 # Fearne Hub
 
-The Fearne family's shared home base — one login, multiple sections
+The Fearne family's shared home base, one login, multiple sections
 (workouts, recipes, meal planning, games, and more to come).
 
 ## Stack
@@ -18,22 +18,22 @@ npm run dev
 
 Then open the local URL it prints (usually http://localhost:5173).
 
-There's no separate backend to run — the app talks straight to Supabase using
+There's no separate backend to run, the app talks straight to Supabase using
 the client in `src/supabaseClient.js`.
 
 ## Features
 
-- **Accounts with approval** — anyone can sign up, but new accounts sit in
+- **Accounts with approval**: anyone can sign up, but new accounts sit in
   "pending" until a family admin approves them (see [Auth &
   accounts](#auth--accounts) below).
-- **Recipes** — a shared recipe book with categories, search, a step-by-step
+- **Recipes**: a shared recipe book with categories, search, a step-by-step
   "Cook Mode" with automatic timers, and JSON import/export for bulk-adding
   recipes (e.g. ones written up by Claude). See
   [`docs/recipe-import-format.md`](docs/recipe-import-format.md).
-- **Meal Planner** — a weekly grid (breakfast/lunch/dinner × 7 days), fed by
+- **Meal Planner**: a weekly grid (breakfast/lunch/dinner × 7 days), fed by
   the recipe book, that can push its ingredients straight into a shopping
   list.
-- **Lists** — shopping lists, to-do lists, reusable checklists and
+- **Lists**: shopping lists, to-do lists, reusable checklists and
   notepads, each with multiple named lists. Notepads hold free text that
   saves as you type; the others have checkable items. Shopping lists take
   amounts and can be combined into one before a shop; to-do lists can clear
@@ -42,112 +42,108 @@ the client in `src/supabaseClient.js`.
   are private to whoever made them until shared with named family members
   as View, Edit or Manage. New kinds of list are added in `LIST_KINDS`
   (`src/pages/listsData.js`).
-- **Chores** — assign one-off, daily or weekly chores to a family member (or
+- **Chores**: assign one-off, daily or weekly chores to a family member (or
   leave them open to anyone), tick them off, and watch recurring ones reset
   themselves each day/week.
-- **Calendar** — one-off or yearly-repeating events (birthdays included),
-  an "export .ics" button for a one-time import into Outlook/Google/Apple
-  Calendar, and a "Coming up" widget on the Home screen.
-- **Account settings** — a nickname and profile picture shown instead of
+- **Calendar**: one-off or yearly-repeating events (birthdays included),
+  which can be edited, and an "export .ics" button for a one-time import into
+  Outlook/Google/Apple Calendar.
+- **Home**: today on one screen: dinner, games waiting for your turn, chores
+  to tick off, what's coming up and your workout.
+- **Account settings**: a nickname and profile picture shown instead of
   your email around the hub, plus push/email notification opt-in.
-- **Push & email notifications** — opt-in alerts (e.g. a chore assigned to
+- **Push & email notifications**: opt-in alerts (e.g. a chore assigned to
   you), sent by a separately-deployed Supabase Edge Function. See
-  [`docs/push-notifications.md`](docs/push-notifications.md) — this is the
+  [`docs/push-notifications.md`](docs/push-notifications.md), this is the
   one feature that needs a deploy step beyond the app itself.
-- **Workouts** — upload or build a bodyweight-style "progression chain"
+- **Workouts**: upload or build a bodyweight-style "progression chain"
   workout, track sets against it, and see history, per-chain progress
   charts, and an optional body-weight tracker (adults/admins only). See
   [`docs/workout-program-format.md`](docs/workout-program-format.md).
-- **Games** — Connect Four, Sudoku, Hangman, Freecell, Bingo, Pictionary,
-  Tic Tac Toe, arcade games (Snake, Car Dodge, Pong, Frogger and Gem Clash,
-  a Swordfight-style falling-gem battler with 2-4 player online matches,
-  each with an easy mode for little ones), Gravity Well (after the 1995
-  Windows game: fly a wireframe fighter through the stars' gravity, land on
-  planets to claim them and drive out up to three computer empires, with
-  lab upgrades and a saved game to carry on later), IQ Puzzler Pro (fit the
-  pieces into the board: 120 challenges in five levels, with hints), Emberdelve (a three.js roguelike for one
-  thumb, built in its own repo, JulianFearne/emberdelve, whose workflow
-  copies each build into public/emberdelve/), Wobbly Towers (an endless physics tower
-  stacker built on matter-js, with Classic and Power-ups modes and medals,
-  plus online races where Power-ups can be thrown at the leader), and
-  several with a computer opponent, pass-and-play and/or online play via a
-  join code or invite link: Battleship, Checkers, Chess, Ludo, Snakes and Ladders,
-  Go Fish, Connect Four and "Animal Place Thing" (categories), all live via Supabase
-  Realtime. Each online game's tables are in `_reference/*-schema.sql`; run
-  the file once to enable that game's online mode. Games with a score
-  (the arcade games, Gravity Well, IQ Puzzler Pro, Wobbly Towers, Sudoku, Freecell, Hangman, and
-  Battleship, Checkers, Chess and Connect Four against the computer) share a family
-  high-score table (`_reference/game-scores-schema.sql`, boards listed in
-  `src/pages/games/lib/scoreBoards.js`), shown in each game and on
-  `/games/scores`. Scores made with no signal wait on the phone and are
-  sent later.
-- **Admin** — approve sign-ups and manage everyone's role
+- **Games**: thirty of them, for one person, the computer, one phone passed
+  round or several phones. See [Games](#games) below.
+- **Admin**: approve sign-ups and manage everyone's role
   (`admin` / `adult` / `kid`).
 
 ## Project structure
 
 ```
 src/
-  main.jsx              entry point; also unwinds the GitHub Pages 404 redirect
-  App.jsx                route table
-  supabaseClient.js       Supabase client (URL + publishable anon key)
-  context/
-    AuthContext.jsx       wraps Supabase session + the profiles row (role, approved)
-  components/
-    Nav.jsx                top nav, adapts to sign-in/approval state
-    ProtectedRoute.jsx     route guard: requires session, approval, optional role
-    RecipeForm.jsx         "add a recipe" form (textarea-based ingredient/step parsing)
-    RecipeModal.jsx        recipe detail view
-    RecipePickerModal.jsx  recipe search/pick, used by the Meal Planner
-    CookMode.jsx            full-screen step-through cooking view with auto timers
-  pages/
-    Home.jsx                landing page, links into each section
-    Login.jsx                sign in / sign up
-    PendingApproval.jsx      shown to signed-in-but-not-yet-approved users
-    Admin.jsx                 approve users, change roles (requireRole="admin")
-    Recipes.jsx / recipesData.js         recipe book + Supabase queries
-    ImportRecipes.jsx                     bulk JSON import for recipes
-    MealPlanner.jsx / mealPlanData.js    weekly planner
-    Lists.jsx                             Lists tab: one tile per kind of list
-    ListCollection.jsx / listsData.js    lists of one kind (/lists/:kind) + LIST_KINDS config
-    Chores.jsx / choresData.js           chores + Supabase queries
-    Calendar.jsx / calendarData.js       events, birthdays, .ics export
-    Settings.jsx / accountData.js        nickname, avatar upload
-    pushData.js                           push subscribe/unsubscribe (Settings.jsx)
-    WorkoutHub.jsx                        choose / upload / build a workout program
-    WorkoutTracker.jsx                    live set-logging against the loaded program
-    WorkoutHistory.jsx                    sessions, per-chain progress charts, weight log
-    Games.jsx                              games index
-    AnimalPlaceThing.jsx / scoring.js     realtime multiplayer game + pure scoring logic
-  lib/
-    workoutSchema.js         validates/normalises uploaded or built workout JSON
-    workoutApi.js             every Supabase call for the workout feature
-    notify.js                  fire-and-forget call to the `notify` Edge Function
-  data/
-    programs/calisthenics-bta.json   built-in starter workout, seeded on first load
-  styles/                     global.css + per-feature CSS files
-supabase/
-  functions/notify/index.ts   Edge Function: sends push/email — deployed separately,
-                               see docs/push-notifications.md
-docs/
-  database-schema.md          Supabase tables this app expects, inferred from the code
-  workout-program-format.md   JSON format for workout programs (upload or hand-write)
-  recipe-import-format.md     JSON format for bulk recipe import
-  push-notifications.md       VAPID keys, secrets, and deploying the notify function
+  main.jsx               entry point; also unwinds the GitHub Pages 404 redirect
+  App.jsx                the shell: header, tab bar (side rail on a big screen), pages
+  routes.jsx             every page: its address, title and options
+  supabaseClient.js      Supabase client (URL + publishable anon key)
+  context/AuthContext    the Supabase session + the profiles row (role, approved)
+  components/            shared by features; ds/ is the design system
+  lib/                   dates, sound, saved copies, notifications, workouts, recipe search
+  pages/                 one file per page, with its queries in <feature>Data.js
+  pages/games/           one folder per game (see Games)
+  styles/                tokens/, components.css, then features/ one file per feature
+tests/                   npm test
+supabase/functions/notify/   Edge Function for push and email, deployed separately
+docs/                    database schema, import formats, notifications, workouts
+_reference/              SQL to run by hand in the Supabase SQL editor
+prototypes/wardrobe/     source of public/wardrobe/, a standalone page
 public/
-  CNAME         custom domain for GitHub Pages
-  404.html      SPA routing workaround for GitHub Pages (see comments inside)
+  sw.js                  service worker; vite.config.js fills in its file list
+  emberdelve/, carve/    games copied in by the workflows of their own repos
+  CNAME, 404.html        custom domain and the GitHub Pages SPA workaround
 ```
 
-Note: `src/pages/Workouts.jsx` is an old placeholder left over from before the
-workout feature was built (`WorkoutHub.jsx` is what's actually routed at
-`/workouts`); it isn't imported anywhere.
+Dates: use `localISO()` and friends from `src/lib/dates.js`, never
+`toISOString()`, which gives the UTC day and is wrong just after midnight in
+summer.
+
+Offline: every page and game is saved on the phone by the service worker, and
+its cache is renewed by each build, so nothing needs bumping by hand. Keep the
+`CACHE_VERSION` line in `public/sw.js`, though: the emberdelve workflow edits
+it.
+
+## Games
+
+- **Alone**: Fearne Five (a word a day), Family Quiz, Pairs, Sudoku, Freecell,
+  Hangman, IQ Puzzler Pro, chess puzzles, and the arcade games Snake, Car
+  Dodge, Pong, Frogger, Gem Clash, Gravity Well and Wobbly Towers.
+- **Together on one phone or online**: Chess, Checkers, Connect Four,
+  Battleship, Ludo, Snakes and Ladders, Go Fish, Colour Clash, Family Dice,
+  Sketch and Guess, Bingo, Gem Clash, Wobbly Towers and Animal Place Thing.
+- **Built in other repos**: Emberdelve and CARVE.
+
+Each folder keeps its rules in `engine.js`, with no React, so they can be
+tested. Shared parts:
+
+| File | What it does |
+|---|---|
+| `games/GamesHub.jsx` | the Games page; each game is one entry in its list |
+| `games/online/onlineGames.js` | every online game in one table; the rest of `online/` does the lobby, invite links, saving, reconnecting, turn alerts and rematches |
+| `games/lib/scoreBoards.js` | the family score boards |
+| `games/lib/GameModes.jsx`, `game.css` | the way of playing picker and the shared layout |
+| `games/lib/arcade.jsx` | daily challenges and the colours they unlock |
+| `games/lib/saved.js` | a game in progress, kept on the phone |
+| `lib/sound.js` | sounds, and the switch that turns them off |
+
+Scores made with no signal wait on the phone and are sent later.
+
+### Adding a game
+
+1. Make `src/pages/games/<key>/` with an `engine.js` and a page.
+2. Add it to `src/routes.jsx` and to the list in `GamesHub.jsx`.
+3. For scores, add its boards to `lib/scoreBoards.js`.
+4. For online play, make the engine replay a list of moves and add an entry to
+   `online/onlineGames.js`. New games share the `play_*` tables, so there is no
+   SQL to write.
+5. Test the engine in `tests/`.
+
+## Tests
+
+`npm test` checks the game rules, puzzles, dates and scoring in about 15
+seconds. The deploy runs it first, so a failing test stops the site updating.
 
 ## Auth & accounts
 
 Signup is open to anyone who visits `/login`. After confirming their email, a
 new user lands on `/pending` until a family admin approves them from
-`/admin` — until then `ProtectedRoute` redirects them away from everything
+`/admin`, until then `ProtectedRoute` redirects them away from everything
 else. Once approved, a `profiles` row carries their `role`
 (`admin` / `adult` / `kid`) and `approved` flag; `AuthContext` reads this
 alongside the Supabase session on every page.
@@ -159,22 +155,23 @@ Supabase dashboard instead.
 
 ## Database
 
-There's no migrations folder in this repo — the schema lives in the Supabase
+There's no migrations tool in this repo: the SQL in `_reference/` is run by
+hand, and the schema lives in the Supabase
 project itself. [`docs/database-schema.md`](docs/database-schema.md) documents
 every table, column and RLS expectation the app code relies on, reverse
 engineered from the Supabase queries in `src/pages/*Data.js`,
-`src/lib/workoutApi.js` and `src/pages/AnimalPlaceThing.jsx` — use it as the
+`src/lib/workoutApi.js` and `src/pages/AnimalPlaceThing.jsx`, use it as the
 source of truth when recreating or auditing the schema.
 
 `src/supabaseClient.js` hardcodes the project URL and the **anon /
 publishable** key. That key is meant to be public (Supabase's own docs say
-so) — everything it can do is governed by Row Level Security policies on the
+so), everything it can do is governed by Row Level Security policies on the
 tables, not by keeping the key secret.
 
 ## Deploying
 
 Every push to `main` automatically builds and deploys via the GitHub Actions
-workflow in `.github/workflows/deploy.yml` — you don't need to build or
+workflow in `.github/workflows/deploy.yml`, you don't need to build or
 deploy by hand.
 
 One-time setup in the GitHub repo (**Settings → Pages**):
@@ -197,10 +194,10 @@ minutes up to 24 hours).
 
 ## Adding a new feature later
 
-1. Add a new page in `src/pages/`
-2. Add a new table in Supabase, linked to `auth.users` via a `user_id` column
-   with Row Level Security so users only see their own rows (see
-   [`docs/database-schema.md`](docs/database-schema.md) for the pattern the
-   existing tables follow)
-3. Add a route in `src/App.jsx` and a nav link in `src/components/Nav.jsx`
-4. Add a pinned card for it on `src/pages/Home.jsx`
+1. Add a page in `src/pages/`, with its Supabase queries in `<feature>Data.js`
+2. Add its table in Supabase with Row Level Security (see
+   [`docs/database-schema.md`](docs/database-schema.md) for the pattern), and
+   keep the SQL in `_reference/`
+3. Add the page to `src/routes.jsx`
+4. If it belongs to today, add a section to `src/pages/Home.jsx`; otherwise a
+   shortcut there is enough

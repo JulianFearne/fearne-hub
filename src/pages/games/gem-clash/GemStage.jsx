@@ -15,6 +15,7 @@
 //   overlay    node drawn over the canvas
 
 import { useCallback, useEffect, useRef } from 'react'
+import { play as sound } from '../../../lib/sound'
 import { hardDrop, move, rotate, setSoftDrop } from './engine'
 import { burst, createFx, drawGame, layout } from './draw'
 
@@ -119,7 +120,9 @@ export default function GemStage({ worldRef, active, onTick, onPauseKey, onHidde
       if (activeRef.current) {
         const feedback = (events) => {
           for (const ev of events) {
+            sound({ lock: 'place', junk: 'hit' }[ev.type])
             if (ev.type === 'clear') {
+              sound(ev.chain > 1 ? 'good' : 'coin')
               const { w, h } = sizeRef.current
               burst(store.fx, game, w, h, rivals.length > 0, now)
               const text = ev.chain > 1 ? `Chain ×${ev.chain}!` : ev.count >= 8 ? 'Smash!' : `+${ev.damage * 10}`

@@ -1,7 +1,7 @@
 import { supabase } from '../supabaseClient'
 import { oneSaved } from '../lib/saved'
 
-// No emoji per the design system's content rules — categories carry a
+// No emoji per the design system's content rules, categories carry a
 // Lucide icon name instead, rendered through the Icon component.
 // The order here is the display order (filter chips, the add-recipe form).
 export const CATEGORIES = [
@@ -134,7 +134,7 @@ export async function addRecipe(recipe) {
     .from('recipes')
     // The design system dropped emoji from the add-recipe form (no emoji,
     // per its content rules), but the `emoji` column still backs the meal
-    // planner's embed until that page is migrated too — keep it filled in.
+    // planner's embed until that page is migrated too, keep it filled in.
     .insert([{ emoji: '🍽️', ...recipe, created_by: userData.user.id }])
     .select()
     .single()

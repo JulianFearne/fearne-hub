@@ -23,33 +23,6 @@
   margin: 0 auto;
 }
 
-.ck-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-.ck-back {
-  text-decoration: none;
-  color: var(--ck-primary);
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-.ck-back.as-button {
-  margin-left: auto;
-  background: none;
-  border: 0;
-  padding: 0;
-  font: inherit;
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-.ck-title {
-  font-family: var(--font-display);
-  margin: 0;
-}
-
 .ck-panel {
   background: var(--ck-card);
   border: 1px solid var(--ck-line);
@@ -62,41 +35,6 @@
 }
 
 /* ---------- mode picker ---------- */
-
-.ck-modepick {
-  display: grid;
-  gap: 0.85rem;
-}
-.ck-modecard {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 1.1rem;
-  border-radius: 12px;
-  border: 1px solid var(--ck-line);
-  background: var(--ck-card);
-  color: var(--ck-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.08s ease, box-shadow 0.12s ease;
-}
-.ck-modecard:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-1);
-}
-.ck-modecard-emoji {
-  font-size: 1.7rem;
-}
-.ck-modecard-title {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 600;
-}
-.ck-modecard-sub {
-  font-size: 0.85rem;
-  opacity: 0.7;
-}
 
 /* ---------- chips, buttons, text ---------- */
 
@@ -153,87 +91,10 @@
   opacity: 0.55;
   cursor: default;
 }
-.ck-hint {
-  margin: 0;
-  opacity: 0.75;
-  font-size: 0.9rem;
-  text-align: center;
-}
-.ck-error {
-  color: var(--danger);
-  font-size: 0.85rem;
-  text-align: center;
-}
 
 /* ---------- online lobby ---------- */
 
-.ck-lobby {
-  display: grid;
-  gap: 0.75rem;
-  justify-items: center;
-  width: 100%;
-}
-.ck-lobby-divider {
-  font-size: 0.8rem;
-  opacity: 0.6;
-}
-.ck-join-row {
-  display: flex;
-  gap: 0.5rem;
-}
-.ck-code-input {
-  font: inherit;
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  letter-spacing: 0.3em;
-  text-align: center;
-  text-transform: uppercase;
-  width: 6.5rem;
-  padding: 0.4rem 0.5rem;
-  border-radius: 10px;
-  border: 1px solid var(--ck-line);
-  background: var(--surface-card);
-  color: var(--ck-ink);
-}
-.ck-code-label {
-  font-size: 0.8rem;
-  opacity: 0.65;
-}
-.ck-code-value {
-  font-family: var(--font-display);
-  font-size: 2.4rem;
-  font-weight: 600;
-  letter-spacing: 0.25em;
-  color: var(--ck-primary);
-}
-.ck-lobby-players {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  justify-content: center;
-}
-
 /* ---------- rules ---------- */
-
-.ck-rules {
-  margin-top: 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--ck-line);
-  border-radius: 12px;
-  background: var(--ck-card);
-  color: var(--ck-ink);
-  font-size: 0.9rem;
-}
-.ck-rules summary {
-  font-weight: 600;
-  cursor: pointer;
-}
-.ck-rules ul {
-  margin: 0.5rem 0 0;
-  padding-left: 1.2rem;
-  display: grid;
-  gap: 0.3rem;
-}
 
 /* ---------- table ---------- */
 

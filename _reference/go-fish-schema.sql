@@ -3,7 +3,7 @@
 -- Mirrors the Connect Four / AnimalPlaceThing pattern: sessions + players +
 -- an append-only event log. Hands, the pond, whose turn it is, and completed
 -- books are all DERIVED in the app (see src/pages/games/go-fish/engine.js)
--- from deck_seed + the gf_events rows — nothing here stores a hand or score.
+-- from deck_seed + the gf_events rows, nothing here stores a hand or score.
 --
 -- Assumes your existing public.is_approved() helper exists (same one used by
 -- recipes, meal plans, workouts, AnimalPlaceThing and Connect Four).

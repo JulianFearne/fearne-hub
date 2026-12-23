@@ -248,7 +248,7 @@ export default function CookMode({ recipe, serves, onExit }) {
                 ) : (
                   <li key={idx}>
                     {i.name}
-                    {i.amount ? ` — ${i.amount}` : ''}
+                    {i.amount ? `: ${i.amount}` : ''}
                   </li>
                 )
               )}

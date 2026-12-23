@@ -206,11 +206,6 @@
   text-align: right;
   font-weight: 700;
 }
-.wt-board-empty {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--ink-3);
-}
 
 .wt-controls {
   display: grid;
@@ -275,13 +270,6 @@
   margin: 0;
   max-width: 22rem;
   font-size: 0.85rem;
-  color: var(--ink-3);
-}
-.wt-board-title {
-  margin: 0.25rem 0 0;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--ink-3);
 }
 
@@ -384,79 +372,10 @@
   justify-content: flex-start;
   overflow-y: auto;
 }
-.wt-panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.7rem;
-  text-align: center;
-  padding: 1.25rem 1rem;
-  border: 1px solid var(--wt-line);
-  border-radius: 12px;
-  background: var(--surface-card);
-}
-.wt-panel .wt-overlay-title {
-  margin: 0;
-}
-.wt-hint {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--ink-2);
-}
 .wt-error {
   margin: 0;
   font-size: 0.85rem;
   color: var(--danger);
-}
-.wt-divider {
-  font-size: 0.8rem;
-  color: var(--ink-3);
-}
-.wt-join-row {
-  display: flex;
-  gap: 0.5rem;
-}
-.wt-code-input {
-  font: inherit;
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  letter-spacing: 0.3em;
-  text-align: center;
-  text-transform: uppercase;
-  width: 6.5rem;
-  padding: 0.4rem 0.5rem;
-  border-radius: 10px;
-  border: 1px solid var(--wt-line);
-  background: var(--surface-card);
-  color: var(--wt-ink);
-}
-.wt-code-label {
-  font-size: 0.8rem;
-  color: var(--ink-3);
-}
-.wt-code-value {
-  font-family: var(--font-display);
-  font-size: 2.4rem;
-  font-weight: 600;
-  letter-spacing: 0.25em;
-  color: var(--wt-accent);
-}
-.wt-lobby-players {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  justify-content: center;
-}
-.wt-setting {
-  display: grid;
-  gap: 0.3rem;
-  justify-items: center;
-}
-.wt-setting-label {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ink-3);
 }
 
 /* ---------- online: rivals strip and countdown ---------- */

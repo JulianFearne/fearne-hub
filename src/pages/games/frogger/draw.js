@@ -401,7 +401,7 @@ function drawFrogShape(ctx, stretch = 0, opts = {}) {
   ellipse(ctx, 0.15, -0.06, 0.04, 0.025, C.cheek)
 }
 
-function drawFrog(ctx, game) {
+function drawFrog(ctx, game, look) {
   const f = game.frog
   const p = hopProgress(f)
   const y = f.hopping ? f.fromRow + (f.toRow - f.fromRow) * p : f.row
@@ -415,7 +415,7 @@ function drawFrog(ctx, game) {
   const along = f.hopping ? 1 + 0.28 * k - 0.12 * (1 - k) : 1
   const across = f.hopping ? 1 - 0.14 * k + 0.08 * (1 - k) : 1
   ctx.scale(across, along)
-  drawFrogShape(ctx, k)
+  drawFrogShape(ctx, k, look)
   ctx.restore()
 }
 
@@ -538,7 +538,7 @@ function paintScene(W, H, s, ox, oy) {
 
 let cache = { key: '', scene: null }
 
-export function drawGame(canvas, game) {
+export function drawGame(canvas, game, look) {
   const ctx = canvas.getContext('2d')
   const W = canvas.width
   const H = canvas.height
@@ -582,7 +582,7 @@ export function drawGame(canvas, game) {
   }
 
   if (game.dying) drawDeath(ctx, game.dying)
-  else if (game.status !== 'over') drawFrog(ctx, game)
+  else if (game.status !== 'over') drawFrog(ctx, game, look)
 
   if (game.banner) {
     const p = game.banner.t

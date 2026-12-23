@@ -7,14 +7,6 @@
 
 import { progress } from './engine'
 
-export const SKINS = {
-  green: { label: 'Green', body: '#43a047', dark: '#1b5e20', light: '#a5d6a7' },
-  blue: { label: 'Blue', body: '#1e88e5', dark: '#0d47a1', light: '#90caf9' },
-  pink: { label: 'Pink', body: '#ec407a', dark: '#880e4f', light: '#f8bbd0' },
-  orange: { label: 'Orange', body: '#fb8c00', dark: '#bf360c', light: '#ffcc80' },
-  purple: { label: 'Purple', body: '#8e24aa', dark: '#4a148c', light: '#e1bee7' },
-}
-
 // Where the board sits inside a canvas of w x h CSS pixels.
 export function layout(game, w, h) {
   const cell = Math.floor(Math.min(w / game.cols, h / game.rows))
@@ -320,7 +312,7 @@ export function drawGame(ctx, game, w, h, { skin, pops, now, hint }) {
   drawLawn(ctx, game, L)
   drawWalls(ctx, game, L)
   for (const f of game.fruits) drawFruit(ctx, f, L, now)
-  drawSnake(ctx, game, L, SKINS[skin] ?? SKINS.green, now)
+  drawSnake(ctx, game, L, skin, now)
   drawPops(ctx, pops, L, now)
   if (hint) drawHint(ctx, L, hint)
 }

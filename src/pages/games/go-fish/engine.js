@@ -4,8 +4,8 @@
 // Follows the same derive-from-rows principle as Connect Four and
 // AnimalPlaceThing: the database only ever stores the sequence of "ask"
 // events (who asked whom for what rank) plus the numeric seed used to
-// shuffle the deck. Everything else — hands, the pond, whose turn it is,
-// completed books, scores — is recomputed by deriveState() by replaying
+// shuffle the deck. Everything else, hands, the pond, whose turn it is,
+// completed books, scores, is recomputed by deriveState() by replaying
 // those events over the deterministic seeded shuffle. Two clients with the
 // same seed and the same event rows always land on the same state, so
 // there's nothing to desync.

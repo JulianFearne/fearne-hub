@@ -1,7 +1,7 @@
 # Recipe import format
 
 This is the JSON format the "Import" page (`/import`, `ImportRecipes.jsx`)
-accepts for bulk-adding recipes — handy for asking Claude (or anyone else) to
+accepts for bulk-adding recipes, handy for asking Claude (or anyone else) to
 write up a batch of recipes and dropping the resulting file straight into the
 cookbook. `ImportRecipes.jsx` validates every recipe client-side before
 anything is saved; this document describes what it checks.
@@ -73,9 +73,9 @@ UI filter, not a valid category. Ids are lower case and must match exactly.
 
 Each entry is either:
 
-- a **group header** — `{ "group": "Sauce" }` — used to break the ingredient
+- a **group header**: `{ "group": "Sauce" }`, used to break the ingredient
   list into labelled sections in the UI, or
-- an **ingredient** — `{ "name": "Tomato passata", "amount": "500g" }` —
+- an **ingredient**: `{ "name": "Tomato passata", "amount": "500g" }`,
   `amount` is optional.
 
 Every entry needs either `name` or `group`; anything else fails validation.
@@ -97,7 +97,7 @@ Steps aren't structured beyond plain text, but `CookMode.jsx` scans each
 step's text for a duration (patterns like `"20 minutes"`, `"1 hr 30 mins"`,
 `"45 secs"`, or a range like `"10-12 mins"`) and, if found, offers an
 automatic countdown timer for that step. Mentioning a time naturally in the
-step text is enough — no special syntax needed.
+step text is enough, no special syntax needed.
 
 ## Validation behaviour
 

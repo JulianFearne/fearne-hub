@@ -8,9 +8,11 @@
 // chosen pool has been used up, even across sessions.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import Button from '../../../components/ds/Button.jsx'
+import { play } from '../../../lib/sound'
 import words from './words.json'
 import { DIFFICULTIES, buildPool, formatClock, pickWord, remainingCount } from './engine'
+import '../lib/game.css'
 import './pictionary.css'
 
 const CATEGORY_KEYS = Object.keys(words)
@@ -36,8 +38,8 @@ const TIMER_OPTIONS = [
   { key: '90', label: '90s', seconds: 90 },
 ]
 const MODES = {
-  draw: { label: 'Draw', title: 'Pictionary', performer: 'drawer', verb: 'draw' },
-  act: { label: 'Act', title: 'Charades', performer: 'actor', verb: 'act out' },
+  draw: { label: 'Draw', performer: 'drawer', verb: 'draw' },
+  act: { label: 'Act it out', performer: 'actor', verb: 'act out' },
 }
 
 export default function Pictionary() {
@@ -72,6 +74,7 @@ export default function Pictionary() {
   useEffect(() => {
     if (!revealed || timerSeconds === 0) return
     if (timeLeft <= 0) {
+      play('lose')
       nextWord()
       return
     }
@@ -96,11 +99,8 @@ export default function Pictionary() {
   }
 
   function markCorrect() {
+    play('good')
     setScores((s) => ({ ...s, [team]: s[team] + 1 }))
-    nextWord()
-  }
-
-  function skip() {
     nextWord()
   }
 
@@ -120,20 +120,14 @@ export default function Pictionary() {
   }
 
   return (
-    <div className="pic">
-      <header className="pic-header">
-        <Link to="/games" className="pic-back">
-          ← Games
-        </Link>
-        <h1 className="pic-title">{modeInfo.title}</h1>
-      </header>
-
-      <div className="pic-panel">
-        <div className="pic-themes">
+    <div className="gm pic">
+      <div className="gm-panel">
+        <div className="gm-chips">
           {Object.keys(MODES).map((key) => (
             <button
               key={key}
-              className={`pic-chip ${mode === key ? 'active' : ''}`}
+              className="fh-chip"
+              aria-pressed={mode === key}
               onClick={() => setMode(key)}
             >
               {MODES[key].label}
@@ -141,9 +135,10 @@ export default function Pictionary() {
           ))}
         </div>
 
-        <div className="pic-themes">
+        <div className="gm-chips">
           <button
-            className={`pic-chip ${categoryKey === 'all' ? 'active' : ''}`}
+            className="fh-chip"
+              aria-pressed={categoryKey === 'all'}
             onClick={() => changeCategory('all')}
           >
             🎲 All
@@ -151,7 +146,8 @@ export default function Pictionary() {
           {CATEGORY_KEYS.map((key) => (
             <button
               key={key}
-              className={`pic-chip ${categoryKey === key ? 'active' : ''}`}
+              className="fh-chip"
+              aria-pressed={categoryKey === key}
               onClick={() => changeCategory(key)}
             >
               {words[key].emoji} {words[key].label}
@@ -159,11 +155,12 @@ export default function Pictionary() {
           ))}
         </div>
 
-        <div className="pic-themes">
+        <div className="gm-chips">
           {[...DIFFICULTIES, 'mixed'].map((key) => (
             <button
               key={key}
-              className={`pic-chip ${difficulty === key ? 'active' : ''}`}
+              className="fh-chip"
+              aria-pressed={difficulty === key}
               onClick={() => changeDifficulty(key)}
             >
               {DIFFICULTY_LABELS[key]}
@@ -171,11 +168,12 @@ export default function Pictionary() {
           ))}
         </div>
 
-        <div className="pic-themes">
+        <div className="gm-chips">
           {TIMER_OPTIONS.map((t) => (
             <button
               key={t.key}
-              className={`pic-chip ${timerKey === t.key ? 'active' : ''}`}
+              className="fh-chip"
+              aria-pressed={timerKey === t.key}
               onClick={() => setTimerKey(t.key)}
             >
               {t.label}
@@ -215,13 +213,13 @@ export default function Pictionary() {
           </span>
         </div>
 
-        <div className="pic-actions">
-          <button className="pic-btn primary" onClick={markCorrect} disabled={!revealed}>
+        <div className="gm-actions">
+          <Button onClick={markCorrect} disabled={!revealed}>
             Correct!
-          </button>
-          <button className="pic-btn" onClick={skip} disabled={!revealed}>
+          </Button>
+          <Button variant="quiet" onClick={nextWord} disabled={!revealed}>
             Skip
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-# Fearne Hub :: Workout Tracker — handover brief
+# Fearne Hub :: Workout Tracker, handover brief
 
 Drop this in `docs/` and point a Claude Code session at it. It carries everything
 needed to continue the feature without re-deriving decisions.
@@ -11,9 +11,9 @@ Last updated: 14 September 2026. Schema v2.
 
 A workout tracking feature inside Fearne Hub, a private family web app. Three screens:
 
-- `/workouts` — programme library. Browse shared programmes, upload JSON, or build one in a form.
-- `/workouts/tracker` — the live tracker. Log sets, progress automatically, rest between sets.
-- `/workouts/history` — sessions, per-chain progression, left/right symmetry, body weight.
+- `/workouts`, programme library. Browse shared programmes, upload JSON, or build one in a form.
+- `/workouts/tracker`, the live tracker. Log sets, progress automatically, rest between sets.
+- `/workouts/history`, sessions, per-chain progression, left/right symmetry, body weight.
 
 It started as a conversion of a calisthenics progression poster and was extended to
 handle barbell training. Both models now work in one schema.
@@ -36,8 +36,8 @@ handle barbell training. Both models now work in one schema.
 - **No em dashes.** Use commas, colons or brackets.
 - **Scoped CSS.** Every feature stylesheet is namespaced under a single root class.
   This feature uses `.workout`. Never add unscoped global selectors.
-- **Design tokens:** forest green `#1f3d2b`, cream `#f6f1e4`, gold `#c9a227`.
-  Headings in Fraunces, body in Inter.
+- **Design tokens:** in `src/styles/tokens/` (plum primary, marigold secondary, clay surfaces).
+  Use the variables, never raw colours, so dark mode keeps working.
 - **Path discipline.** Julian commits via the GitHub web UI, where folders are created
   by typing the full path in the filename box. Missing `src/lib/` or `src/data/programs/`
   has caused build failures before. Verify paths exist before assuming a bug is logical.

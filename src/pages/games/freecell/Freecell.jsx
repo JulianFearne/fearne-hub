@@ -1,11 +1,13 @@
 // src/pages/games/freecell/Freecell.jsx
-// Offline single-player. A win goes on the family high-score board as the
+// Offline single-player, saved as you go, with undo and the same deal again.
+// Tapping a selected card a second time sends it up if it can go. A win goes on the family high-score board as the
 // number of moves (fewest is best, lib/scores.js). Tap-to-select then
 // tap-to-place interaction (works equally well with touch and a mouse,
 // no drag-and-drop library needed).
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import Button from '../../../components/ds/Button.jsx'
+import { play } from '../../../lib/sound'
 import { cardLabel, isRed } from '../lib/deck'
 import {
   autoplaySafeMoves,
@@ -21,7 +23,12 @@ import {
 } from './engine'
 import { useHighScores } from '../lib/scores'
 import Leaderboard from '../lib/Leaderboard'
+import { readSaved, useSaved } from '../lib/saved'
+import '../lib/game.css'
 import './freecell.css'
+
+const KEY = 'fc-state'
+const newGame = (deal = dealGame()) => ({ deal, state: deal, past: [] })
 
 function Card({ card, selected, dimmed }) {
   return (
@@ -32,15 +39,16 @@ function Card({ card, selected, dimmed }) {
 }
 
 export default function Freecell() {
-  const [state, setState] = useState(() => dealGame())
+  const [game, setGame] = useState(() => readSaved(KEY, (g) => g?.state?.tableau && g.deal && Array.isArray(g.past)) ?? newGame())
   const [selection, setSelection] = useState(null) // { type: 'tableau', col, cardIndex } | { type: 'free', index }
-  const [moves, setMoves] = useState(0)
-  const [wins, setWins] = useState(0)
+  const { state, past } = game
+  const moves = past.length
   const [error, setError] = useState('')
   const [record, setRecord] = useState(null)
   const family = useHighScores('freecell', 'moves')
 
   const won = useMemo(() => isWon(state), [state])
+  useSaved(KEY, won ? null : game)
 
   useEffect(() => {
     if (error) {
@@ -51,27 +59,35 @@ export default function Freecell() {
 
   useEffect(() => {
     if (!won) return
-    setWins((w) => w + 1)
+    play('win')
     family.submit(moves).then(setRecord)
     // Once per win.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [won])
 
-  const newGame = useCallback(() => {
-    setState(dealGame())
+  function start(next) {
+    if (moves && !won && !window.confirm('Start again? This game will be lost.')) return
+    setGame(next)
     setSelection(null)
-    setMoves(0)
     setError('')
     setRecord(null)
-  }, [])
+  }
+
+  function undo() {
+    setGame({ ...game, state: past.at(-1), past: past.slice(0, -1) })
+    setSelection(null)
+  }
 
   function applyMove(next, label) {
     if (!next) {
+      play('wrong')
       setError(label)
       return
     }
-    setState(autoplaySafeMoves(next))
-    setMoves((m) => m + 1)
+    const after = autoplaySafeMoves(next)
+    const up = (s) => Object.values(s.foundations).reduce((a, b) => a + b, 0)
+    play(up(after) > up(state) ? 'coin' : 'place')
+    setGame({ ...game, state: after, past: [...past, state] })
     setSelection(null)
   }
 
@@ -87,6 +103,13 @@ export default function Freecell() {
     }
 
     if (selection.type === 'tableau' && selection.col === col) {
+      if (cardIndex === selection.cardIndex) {
+        // A second tap: up to its suit's pile if it can go, otherwise put down.
+        const up = cardIndex === column.length - 1 && moveTableauToFoundation(state, col)
+        if (up) applyMove(up)
+        else setSelection(null)
+        return
+      }
       setSelection(cardIndex < runStart ? null : { type: 'tableau', col, cardIndex })
       return
     }
@@ -112,12 +135,14 @@ export default function Freecell() {
     }
 
     if (selection.type === 'free' && selection.index === index) {
-      setSelection(null)
+      const up = moveFreeToFoundation(state, index)
+      if (up) applyMove(up)
+      else setSelection(null)
       return
     }
 
     if (card) {
-      // Occupied free cell tapped while something else is selected — just
+      // Occupied free cell tapped while something else is selected: just
       // switch the selection to this card instead of attempting a move.
       setSelection({ type: 'free', index })
       return
@@ -143,14 +168,7 @@ export default function Freecell() {
   const supermoveLimit = maxSupermoveSize(state)
 
   return (
-    <div className="freecell">
-      <header className="fc-header">
-        <Link to="/games" className="fc-back">
-          ← Games
-        </Link>
-        <h1 className="fc-title">Freecell</h1>
-      </header>
-
+    <div className="gm freecell">
       <div className="fc-panel">
         <div className="fc-top-row">
           <div className="fc-frees">
@@ -166,10 +184,10 @@ export default function Freecell() {
           </div>
           <div className="fc-foundations">
             {['S', 'H', 'D', 'C'].map((suit) => (
-              <div key={suit} className={`fc-slot fc-foundation ${isRed(suit) ? 'red' : 'black'}`}>
+              <div key={suit} className={`fc-slot fc-foundation ${isRed(suit) ? 'red' : 'black'} ${state.foundations[suit] ? '' : 'is-empty'}`}>
                 {state.foundations[suit] > 0
                   ? cardLabel({ rank: state.foundations[suit], suit })
-                  : ''}
+                  : cardLabel({ rank: 1, suit }).slice(-1)}
               </div>
             ))}
           </div>
@@ -200,33 +218,35 @@ export default function Freecell() {
           ))}
         </div>
 
-        <div className="fc-toolbar">
-          <div className="fc-stats">
-            Moves <strong>{moves}</strong> · Wins <strong>{wins}</strong>
-          </div>
-          <div className="fc-actions">
-            {selection && (
-              <button className="fc-btn" onClick={sendSelectionToFoundation}>
-                Send up ↑
-              </button>
-            )}
-            <button className="fc-btn primary" onClick={newGame}>
-              New deal
-            </button>
-          </div>
-        </div>
-
-        {error && <div className="fc-error">{error}</div>}
-        <p className="fc-hint">
-          Tap a card, then tap where it should go. Up to {supermoveLimit} card
-          {supermoveLimit === 1 ? '' : 's'} can move together right now.
+        <p className="gm-status" aria-live="polite">
+          {won ? `Solved in ${moves} moves! 🎉${record?.best ? ' A new personal best.' : ''}` : error || `${moves} ${moves === 1 ? 'move' : 'moves'}`}
         </p>
-
-        {won && (
-          <div className="fc-won-banner">
-            Solved it in {moves} moves! 🎉
-            {record?.best && <div className="fc-record">New personal best{record.rank ? `, number ${record.rank} in the family` : ''}!</div>}
-          </div>
+        <div className="gm-actions">
+          {won ? (
+            <Button onClick={() => start(newGame())}>New deal</Button>
+          ) : (
+            <>
+              <Button variant="quiet" disabled={!moves} onClick={undo}>
+                Undo
+              </Button>
+              {selection && (
+                <Button variant="secondary" onClick={sendSelectionToFoundation}>
+                  Send up ↑
+                </Button>
+              )}
+              <Button variant="ghost" disabled={!moves} onClick={() => start(newGame(game.deal))}>
+                Restart
+              </Button>
+              <Button variant="ghost" onClick={() => start(newGame())}>
+                New deal
+              </Button>
+            </>
+          )}
+        </div>
+        {!won && (
+          <p className="gm-note">
+            Tap a card, then where it should go. Up to {supermoveLimit} {supermoveLimit === 1 ? 'card' : 'cards'} can move together right now.
+          </p>
         )}
 
         <Leaderboard scores={family} className="fc-leaderboard" />

@@ -77,13 +77,13 @@ function findMRVCell(grid) {
       best = pos
       bestCands = cands
       bestCount = cands.length
-      if (bestCount === 0) break // dead end — nothing beats this, bail early
+      if (bestCount === 0) break // dead end - nothing beats this, bail early
     }
   }
   return best === -1 ? null : { pos: best, cands: bestCands }
 }
 
-// Counts solutions up to `limit` (default 2 — callers only need to know
+// Counts solutions up to `limit` (default 2 - callers only need to know
 // "exactly one" vs "not exactly one", never the true count).
 export function countSolutions(grid, limit = 2) {
   const g = grid.slice()
@@ -107,7 +107,7 @@ export function countSolutions(grid, limit = 2) {
   return count
 }
 
-// Clues remaining after removal, per difficulty tier — not exact (removal
+// Clues remaining after removal, per difficulty tier - not exact (removal
 // stops early if uniqueness can't be preserved), but a reliable ceiling.
 export const DIFFICULTY_REMOVALS = { easy: 38, medium: 46, hard: 54 }
 
@@ -137,7 +137,7 @@ export function generatePuzzle(difficulty = 'medium', rng = Math.random) {
   return { puzzle, solution, given }
 }
 
-// Cell indices whose current value conflicts with a peer — for UI highlighting.
+// Cell indices whose current value conflicts with a peer - for UI highlighting.
 export function findConflicts(grid) {
   const conflicts = new Set()
   for (let r = 0; r < 9; r++) {
@@ -153,4 +153,18 @@ export function findConflicts(grid) {
 
 export function isSolved(grid, solution) {
   return grid.every((v, i) => v === solution[i])
+}
+
+// Every other square in the same row, column or box.
+export function peersOf(pos) {
+  const r = Math.floor(pos / 9)
+  const c = pos % 9
+  const box = (rr, cc) => Math.floor(rr / 3) === Math.floor(r / 3) && Math.floor(cc / 3) === Math.floor(c / 3)
+  const peers = []
+  for (let p = 0; p < 81; p++) {
+    const rr = Math.floor(p / 9)
+    const cc = p % 9
+    if (p !== pos && (rr === r || cc === c || box(rr, cc))) peers.push(p)
+  }
+  return peers
 }

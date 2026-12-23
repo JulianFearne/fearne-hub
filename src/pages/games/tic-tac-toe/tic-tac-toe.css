@@ -14,65 +14,6 @@
   margin: 0 auto;
 }
 
-.ttt-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-.ttt-back {
-  text-decoration: none;
-  color: var(--ttt-forest);
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-.ttt-title {
-  font-family: var(--font-display);
-  margin: 0;
-}
-
-.ttt-panel {
-  background: var(--ttt-card);
-  border: 1px solid var(--ttt-line);
-  border-radius: 14px;
-  padding: 1.5rem;
-  box-shadow: var(--shadow-1);
-  display: grid;
-  gap: 1rem;
-  justify-items: center;
-}
-
-.ttt-themes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  justify-content: center;
-}
-.ttt-chip {
-  border: 1px solid var(--ttt-line);
-  background: var(--surface-card);
-  color: var(--ttt-ink);
-  border-radius: 999px;
-  padding: 0.4rem 0.9rem;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-.ttt-chip.active {
-  background: var(--ttt-forest);
-  color: var(--ttt-cream);
-  border-color: var(--ttt-forest);
-}
-
-.ttt-status {
-  font-weight: 600;
-  color: var(--ttt-ink);
-  text-align: center;
-}
-.ttt-status.is-over {
-  color: var(--ttt-forest-dark);
-  font-size: 1.05rem;
-}
-
 .ttt-board {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -112,30 +53,14 @@
   color: var(--ttt-cream);
 }
 
-.ttt-scoreboard {
-  display: flex;
-  gap: 1.5rem;
-  font-size: 0.9rem;
-  color: var(--ttt-ink);
-}
-
-.ttt-actions {
-  display: flex;
-  gap: 0.75rem;
-}
-.ttt-btn {
-  border-radius: 999px;
-  padding: 0.6rem 1.4rem;
-  font-weight: 600;
-  border: 1px solid var(--ttt-forest);
-  background: var(--surface-card);
-  color: var(--ttt-forest);
-  cursor: pointer;
-}
-.ttt-btn.primary {
-  background: var(--ttt-forest);
-  color: var(--ttt-cream);
-}
-.ttt-btn.primary:hover {
-  background: var(--ttt-forest-dark);
-}
+/* Ultimate: nine small boards */
+.ttt-big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 420px; }
+.ttt-small { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 3px; background: var(--border); border-radius: var(--r-sm); }
+.ttt-small.is-open { box-shadow: 0 0 0 3px var(--secondary); }
+.ttt-tiny { aspect-ratio: 1; min-width: 0; padding: 0; overflow: hidden; font: var(--fw-black) clamp(0.9rem, 4.6vw, 1.4rem)/1 var(--font-display); color: var(--ink-1); background: var(--surface-card); border: 0; border-radius: 3px; cursor: pointer; }
+.ttt-tiny:disabled { cursor: default; }
+.ttt-tiny.x, .ttt-claimed.x { color: var(--primary); }
+.ttt-tiny.o, .ttt-claimed.o { color: var(--secondary-soft-ink); }
+.ttt-tiny.is-last { background: var(--secondary-soft); }
+.ttt-claimed { position: absolute; inset: 0; display: grid; place-items: center; font: var(--fw-black) clamp(3.4rem, 20vw, 5.8rem)/1 var(--font-display); background: color-mix(in srgb, var(--surface-card) 82%, transparent); border-radius: inherit; }
+.ttt-small.win .ttt-claimed { background: var(--secondary-soft); }

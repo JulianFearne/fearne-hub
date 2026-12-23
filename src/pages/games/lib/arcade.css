@@ -1,0 +1,11 @@
+/* The daily challenge and colours, on the arcade games' start and results
+   screens. Takes its text colour from the screen it's on. */
+
+.ar-panel { display: grid; justify-items: center; gap: 0.5rem; font: var(--type-meta); text-align: center; }
+.ar-panel p { margin: 0; color: inherit; }
+.ar-goal { display: grid; gap: 0.1rem; }
+.ar-looks { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.ar-look { width: 34px; height: 34px; padding: 0; font-size: 0.8rem; line-height: 1; border: 3px solid; border-radius: 50%; cursor: pointer; }
+.ar-look:disabled { opacity: 0.55; cursor: default; }
+.ar-look[aria-pressed='true'] { outline: 3px solid currentColor; outline-offset: 2px; }
+.ar-stars { opacity: 0.8; }

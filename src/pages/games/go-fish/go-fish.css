@@ -1,5 +1,5 @@
 /* src/pages/games/go-fish/go-fish.css
-   Scoped under .go-fish — never leaks into the hub shell. */
+   Scoped under .go-fish, never leaks into the hub shell. */
 
 .go-fish {
   --gf2-forest: var(--primary);
@@ -15,23 +15,6 @@
   margin: 0 auto;
 }
 
-.gf2-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-.gf2-back {
-  text-decoration: none;
-  color: var(--gf2-forest);
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-.gf2-title {
-  font-family: var(--font-display);
-  margin: 0;
-}
-
 .gf2-panel {
   background: var(--gf2-card);
   border: 1px solid var(--gf2-line);
@@ -42,113 +25,10 @@
   gap: 1rem;
 }
 
-.gf2-field {
-  display: grid;
-  gap: 0.35rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--gf2-ink);
-}
-.gf2-input,
-.gf2-code-input {
-  padding: 0.6rem 0.8rem;
-  border-radius: 8px;
-  border: 1px solid var(--gf2-line);
-  font-size: 0.95rem;
-}
-.gf2-code-input {
-  font-family: 'Menlo', 'Consolas', monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  flex: 1;
-}
-
-.gf2-divider {
-  text-align: center;
-  font-size: 0.8rem;
-  opacity: 0.6;
-}
-.gf2-join-row {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.gf2-btn {
-  border-radius: 999px;
-  padding: 0.6rem 1.2rem;
-  font-weight: 600;
-  border: 1px solid var(--gf2-forest);
-  background: var(--surface-card);
-  color: var(--gf2-forest);
-  cursor: pointer;
-}
-.gf2-btn.primary {
-  background: var(--gf2-forest);
-  color: var(--gf2-cream);
-}
-.gf2-btn.primary:hover {
-  background: var(--gf2-forest-dark);
-}
-.gf2-btn.ghost {
-  border-color: var(--gf2-line);
-  color: var(--gf2-ink);
-}
-.gf2-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.gf2-error {
-  color: var(--gf2-red);
-  font-size: 0.85rem;
-}
 .gf2-hint {
   margin: 0;
   font-size: 0.85rem;
   opacity: 0.7;
-}
-
-.gf2-waiting-title {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  margin: 0;
-  text-align: center;
-}
-.gf2-code-display {
-  display: grid;
-  gap: 0.25rem;
-  text-align: center;
-}
-.gf2-code-label {
-  font-size: 0.8rem;
-  opacity: 0.6;
-}
-.gf2-code-value {
-  font-family: 'Menlo', 'Consolas', monospace;
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: 0.25em;
-  color: var(--gf2-forest);
-}
-
-.gf2-players {
-  display: grid;
-  gap: 0.4rem;
-}
-.gf2-player-chip {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.7rem;
-  border-radius: 999px;
-  background: rgba(122, 46, 78, 0.08);
-  font-size: 0.9rem;
-}
-.gf2-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--gf2-gold);
 }
 
 .gf2-turn-banner {
@@ -275,59 +155,8 @@
   font-weight: 700;
   color: var(--gf2-forest-dark);
 }
-.gf2-actions {
-  display: flex;
-  gap: 0.6rem;
-  justify-content: center;
-}
 
 /* ---------- mode picker ---------- */
-
-.gf2-back.as-button {
-  margin-left: auto;
-  background: none;
-  border: 0;
-  padding: 0;
-  font: inherit;
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--gf2-forest);
-  cursor: pointer;
-}
-.gf2-modepick {
-  display: grid;
-  gap: 0.85rem;
-}
-.gf2-modecard {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 1.1rem;
-  border-radius: 12px;
-  border: 1px solid var(--gf2-line);
-  background: var(--gf2-card);
-  color: var(--gf2-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.08s ease, box-shadow 0.12s ease;
-}
-.gf2-modecard:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-1);
-}
-.gf2-modecard-emoji {
-  font-size: 1.7rem;
-}
-.gf2-modecard-title {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 600;
-}
-.gf2-modecard-sub {
-  font-size: 0.85rem;
-  opacity: 0.7;
-}
 
 /* ---------- vs computer options ---------- */
 

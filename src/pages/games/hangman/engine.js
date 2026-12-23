@@ -12,7 +12,7 @@ export function createGame(word) {
   return { word: word.toUpperCase(), guessed: [], wrong: 0 }
 }
 
-// Returns a NEW state — never mutates the input. Guessing a letter already
+// Returns a NEW state, never mutates the input. Guessing a letter already
 // guessed, or guessing after the game is already over, is a no-op.
 export function guessLetter(state, letter) {
   const L = letter.toUpperCase()
@@ -22,12 +22,16 @@ export function guessLetter(state, letter) {
   return { ...state, guessed, wrong }
 }
 
-export function getDisplayLetters(state) {
-  return state.word.split('').map((ch) => (state.guessed.includes(ch) ? ch : null))
+// Spaces and hyphens are always shown; only letters are guessed.
+const isLetter = (ch) => /[A-Z]/.test(ch)
+
+// The words of the answer, each a list of letters (null while hidden).
+export function getDisplayWords(state) {
+  return state.word.split(' ').map((word) => [...word].map((ch) => (!isLetter(ch) || state.guessed.includes(ch) ? ch : null)))
 }
 
 export function isWon(state) {
-  return state.word.split('').every((ch) => state.guessed.includes(ch))
+  return [...state.word].every((ch) => !isLetter(ch) || state.guessed.includes(ch))
 }
 
 export function isLost(state) {
@@ -36,4 +40,28 @@ export function isLost(state) {
 
 export function isOver(state) {
   return isWon(state) || isLost(state)
+}
+
+// ---------- setting a word for someone ----------
+// The word travels in the link, scrambled just enough not to be read by
+// accident.
+
+export const cleanWord = (text) =>
+  text
+    .toUpperCase()
+    .replace(/[^A-Z' -]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 30)
+
+const turn = (text, by) => [...text].map((ch) => (/[A-Z]/.test(ch) ? String.fromCharCode(((ch.charCodeAt(0) - 65 + by) % 26) + 65) : ch)).join('')
+export const hideWord = (word) => btoa(turn(cleanWord(word), 11)).replace(/=+$/, '')
+
+export function revealWord(code) {
+  try {
+    const word = cleanWord(turn(atob(code), 15))
+    return /[A-Z]/.test(word) ? word : null
+  } catch {
+    return null
+  }
 }

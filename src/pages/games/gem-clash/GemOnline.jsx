@@ -10,6 +10,7 @@
 // reload, so coming back starts yours afresh. The lobby is shared: online/.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { play as sound } from '../../../lib/sound'
 import Button from '../../../components/ds/Button.jsx'
 import OnlineGame from '../online/OnlineGame'
 import { useOnlineGame } from '../online/useOnlineGame'
@@ -143,6 +144,7 @@ export default function GemOnline({ onExit, ...link }) {
     }
     if (game.phase === 'over' && !knockedRef.current) {
       knockedRef.current = true
+      sound('lose')
       if (navigator.vibrate) navigator.vibrate([60, 40, 60])
       updateMe({ out: true, score: game.score }).catch(() => {})
     }

@@ -1,9 +1,9 @@
 /* ---- Base ramps ---------------------------------------------------- */
 :root {
-  /* plum — primary */
+  /* plum, primary */
   --plum-900: #3b1526; --plum-800: #58203a; --plum-700: #7a2e4e; --plum-600: #95436a;
   --plum-300: #d89bb6; --plum-200: #ebc7d6; --plum-100: #f5e3eb; --plum-050: #fbf2f6;
-  /* marigold — secondary */
+  /* marigold, secondary */
   --marigold-900: #3a2410; --marigold-800: #6b4310; --marigold-700: #8a5a12; --marigold-600: #b07b1e;
   --marigold-500: #f0a32b; --marigold-300: #f7ce86; --marigold-100: #fbebd1; --marigold-050: #fdf6e9;
   /* warm neutrals */
@@ -61,7 +61,7 @@
   --focus-ring: var(--plum-700);
   --focus-ring-offset: var(--surface-page);
 
-  /* member colours — one per household member, all AA with white ink */
+  /* member colours, one per household member, all AA with white ink */
   --member-1: var(--plum-700); --member-2: var(--blue-600); --member-3: var(--green-600);
   --member-4: var(--marigold-700); --member-5: #6a4a8f; --member-6: #0f6c6c;
 }

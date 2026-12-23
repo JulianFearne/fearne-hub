@@ -18,6 +18,7 @@
 // tall: well in the middle, buttons underneath.
 
 import { useCallback, useRef, useState } from 'react'
+import { play as sound } from '../../../lib/sound'
 import { useHighScores } from '../lib/scores'
 import Leaderboard from '../lib/Leaderboard'
 import { MODES, createGame, hardDrop, move, receive, rotate, setSoftDrop, takeEvents, update } from './engine'
@@ -95,6 +96,7 @@ function GemOffline({ onOnline }) {
   const finish = useCallback((youWon) => {
     const game = worldRef.current.game
     endingRef.current = true
+    sound(youWon ? 'win' : 'lose')
     if (navigator.vibrate) navigator.vibrate(youWon ? 40 : [60, 40, 60])
     setTimeout(async () => {
       setPhase('over')

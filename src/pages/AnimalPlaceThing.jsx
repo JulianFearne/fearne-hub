@@ -1,13 +1,13 @@
 // ============================================================================
-// AnimalPlaceThing.jsx — Fearne Hub game component
+// AnimalPlaceThing.jsx: Fearne Hub game component
 // ----------------------------------------------------------------------------
 // Supabase-backed multiplayer. Imports scoring from ./scoring (single source
 // of truth) and DB access from ./animalPlaceThingData (mirrors the
-// recipesData.js pattern — pages never touch the Supabase client directly).
+// recipesData.js pattern, pages never touch the Supabase client directly).
 // Styling scoped under .animal-place-thing (see AnimalPlaceThing.css) so
-// nothing leaks into the hub shell — mirrors the .recipe-book pattern.
+// nothing leaks into the hub shell, mirrors the .recipe-book pattern.
 //
-// User identity comes from useAuth(), like every other page in the hub —
+// User identity comes from useAuth(), like every other page in the hub,
 // this component takes no props.
 // ============================================================================
 
@@ -61,7 +61,7 @@ export default function AnimalPlaceThing() {
   const { user } = useAuth();
   const userId = user?.id ?? null;
 
-  // Nobody needs a Fearne Hub account to play — a hub member gets an
+  // Nobody needs a Fearne Hub account to play, a hub member gets an
   // editable nickname pre-filled from their email, a guest with no session
   // just types one and gets signed in anonymously the moment they act (see
   // createSession/joinSession). Remembered per-browser so it doesn't need
@@ -86,11 +86,11 @@ export default function AnimalPlaceThing() {
     try {
       localStorage.setItem("apt-nickname", value);
     } catch {
-      /* storage unavailable (private browsing etc.) — nickname still works this session */
+      /* storage unavailable (private browsing etc.), nickname still works this session */
     }
   }
 
-  // A shared invite link looks like /games/animal-place-thing?code=ABC123 —
+  // A shared invite link looks like /games/animal-place-thing?code=ABC123,
   // pre-fill the join box so the recipient only has to type their name.
   const [searchParams] = useSearchParams();
 
@@ -122,7 +122,7 @@ export default function AnimalPlaceThing() {
 
   // Derived, never stored locally (framework P0 #4).
   const isHost = !!session && session.host_id === userId;
-  // Which category list this session plays with — additive per-session
+  // Which category list this session plays with, additive per-session
   // variant, defaults to classic for sessions with no category_set set.
   const categories = categoriesFor(session?.category_set);
 
@@ -148,12 +148,19 @@ export default function AnimalPlaceThing() {
     });
     channelRef.current = ch;
 
-    // Slow safety-net poll for reconnect gaps only (framework Phase 1 note).
-    const safety = setInterval(() => loadAll(sessionId), 10000);
+    // Slow safety-net poll for reconnect gaps only (framework Phase 1 note),
+    // and straight away when the phone is picked up again or the signal is back.
+    const refresh = () => loadAll(sessionId);
+    const safety = setInterval(refresh, 10000);
+    const onShow = () => document.visibilityState === "visible" && refresh();
+    document.addEventListener("visibilitychange", onShow);
+    window.addEventListener("online", refresh);
 
     return () => {
       unsubscribeFromSession(ch);
       clearInterval(safety);
+      document.removeEventListener("visibilitychange", onShow);
+      window.removeEventListener("online", refresh);
     };
   }, [sessionId, loadAll]);
 
@@ -228,7 +235,7 @@ export default function AnimalPlaceThing() {
 
   // ── Actions ───────────────────────────────────────────────────────────────
   // Anyone signed in to the hub already has an id (userId). Anyone else
-  // gets a Supabase anonymous session on the spot — no separate signup step.
+  // gets a Supabase anonymous session on the spot, no separate signup step.
   async function resolveUserId() {
     if (userId) return userId;
     const guest = await signInAsGuest();
@@ -322,7 +329,7 @@ export default function AnimalPlaceThing() {
       if (submitted) return;
       setSubmitted(true);
       await upsertSubmission(session.id, session.round, userId, answers || {});
-      // If everyone's in, whoever detects it flips the phase. Idempotent —
+      // If everyone's in, whoever detects it flips the phase. Idempotent,
       // the update is a no-op if another client already flipped it.
       const submittedCount = await getSubmittedUserCount(session.id, session.round);
       if (submittedCount >= players.length) {
@@ -362,10 +369,10 @@ export default function AnimalPlaceThing() {
     const url = `${window.location.origin}/games/animal-place-thing?code=${code}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Animal Place Thing", text: `Join my game — code ${code}`, url });
+        await navigator.share({ title: "Animal Place Thing", text: `Join my game, code ${code}`, url });
         return;
       } catch (err) {
-        if (err?.name === "AbortError") return; // they closed the share sheet — not an error
+        if (err?.name === "AbortError") return; // they closed the share sheet, not an error
       }
     }
     try {
@@ -373,7 +380,7 @@ export default function AnimalPlaceThing() {
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 2000);
     } catch {
-      /* clipboard unavailable — nothing more we can do here */
+      /* clipboard unavailable, nothing more we can do here */
     }
   }
 
@@ -417,7 +424,7 @@ export default function AnimalPlaceThing() {
                 maxLength={24}
                 autoComplete="nickname"
               />
-              <p className="apt-hint">Shown to everyone in the game — no account needed to play.</p>
+              <p className="apt-hint">Shown to everyone in the game. No account needed to play.</p>
             </div>
 
             <div className="apt-or"><span>then</span></div>
@@ -631,7 +638,7 @@ export default function AnimalPlaceThing() {
                       const cell = r?.categories?.[cat];
                       return (
                         <span key={cat} className={"apt-rc apt-rc-" + (cell?.status || "blank")}>
-                          {cell?.raw || "—"}
+                          {cell?.raw || "-"}
                         </span>
                       );
                     })}
@@ -660,7 +667,7 @@ export default function AnimalPlaceThing() {
                         <div key={cat} className="apt-rcard-row">
                           <span className="apt-rcard-cat">{cat}</span>
                           <span className={"apt-rc apt-rc-" + (cell?.status || "blank")}>
-                            {cell?.raw || "—"}
+                            {cell?.raw || "-"}
                           </span>
                         </div>
                       );

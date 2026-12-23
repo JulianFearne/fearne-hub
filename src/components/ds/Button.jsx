@@ -1,6 +1,6 @@
 import Icon from './Icon.jsx'
 
-// One `primary` per view. `size="thumb"` is the one screen-level action —
+// One `primary` per view. `size="thumb"` is the one screen-level action,
 // keep it in the lower half of the screen, sticky above the tab bar.
 export default function Button({
   variant = 'primary',

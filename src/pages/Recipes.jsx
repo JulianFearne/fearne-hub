@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import {
   CATEGORIES,
@@ -123,6 +123,21 @@ export default function Recipes() {
       setSelectedError(err.message || 'That recipe did not load. Try again.')
     }
   }
+
+  // A link to one recipe (/recipes?open=<id>), from Home. Taken out of the
+  // address once used, so closing the recipe is the end of it.
+  const [params, setParams] = useSearchParams()
+  const linked = params.get('open')
+  useEffect(() => {
+    if (!linked) return
+    setParams({}, { replace: true })
+    fetchRecipe(linked)
+      .then((r) => {
+        setSelectedError(null)
+        setSelected(r)
+      })
+      .catch(() => setLoadError('That recipe did not load. It may have been deleted.'))
+  }, [linked, setParams])
 
   function surpriseMe() {
     if (visible.length === 0) return

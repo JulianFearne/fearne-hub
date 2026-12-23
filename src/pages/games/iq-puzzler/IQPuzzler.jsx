@@ -17,6 +17,7 @@
 // solver are in puzzle.js.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { play as sound } from '../../../lib/sound'
 import { useHighScores } from '../lib/scores'
 import Leaderboard from '../lib/Leaderboard'
 import { formatTime } from '../lib/scoreBoards'
@@ -185,6 +186,7 @@ export default function IQPuzzler() {
     if (screen !== 'play' || !solved || result) return
     const time = Math.max(1, total)
     buzz([30, 50, 30, 50, 80])
+    sound('win')
     const keyName = `${level}-${n}`
     setProgress((prev) => {
       const next = { ...prev, [keyName]: prev[keyName] ? Math.min(prev[keyName], time) : time }
@@ -303,6 +305,7 @@ export default function IQPuzzler() {
         setSelected(null)
         setNote(null)
         buzz(12)
+        sound('place')
       } else {
         setOrient((prev) => ({ ...prev, [d.id]: d.o }))
       }

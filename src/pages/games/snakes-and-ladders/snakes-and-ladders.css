@@ -22,33 +22,6 @@
   margin: 0 auto;
 }
 
-.snl-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-.snl-back {
-  text-decoration: none;
-  color: var(--snl-primary);
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-.snl-back.as-button {
-  margin-left: auto;
-  background: none;
-  border: 0;
-  padding: 0;
-  font: inherit;
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-.snl-title {
-  font-family: var(--font-display);
-  margin: 0;
-}
-
 .snl-panel {
   background: var(--snl-card);
   border: 1px solid var(--snl-line);
@@ -61,41 +34,6 @@
 }
 
 /* ---------- mode picker ---------- */
-
-.snl-modepick {
-  display: grid;
-  gap: 0.85rem;
-}
-.snl-modecard {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 1.1rem;
-  border-radius: 12px;
-  border: 1px solid var(--snl-line);
-  background: var(--snl-card);
-  color: var(--snl-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.08s ease, box-shadow 0.12s ease;
-}
-.snl-modecard:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-1);
-}
-.snl-modecard-emoji {
-  font-size: 1.7rem;
-}
-.snl-modecard-title {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 600;
-}
-.snl-modecard-sub {
-  font-size: 0.85rem;
-  opacity: 0.7;
-}
 
 /* ---------- chips, buttons, text ---------- */
 
@@ -152,65 +90,8 @@
   opacity: 0.55;
   cursor: default;
 }
-.snl-hint {
-  margin: 0;
-  opacity: 0.75;
-  font-size: 0.9rem;
-  text-align: center;
-}
-.snl-error {
-  color: var(--danger);
-  font-size: 0.85rem;
-  text-align: center;
-}
 
 /* ---------- online lobby ---------- */
-
-.snl-lobby {
-  display: grid;
-  gap: 0.75rem;
-  justify-items: center;
-  width: 100%;
-}
-.snl-lobby-divider {
-  font-size: 0.8rem;
-  opacity: 0.6;
-}
-.snl-join-row {
-  display: flex;
-  gap: 0.5rem;
-}
-.snl-code-input {
-  font: inherit;
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  letter-spacing: 0.3em;
-  text-align: center;
-  text-transform: uppercase;
-  width: 6.5rem;
-  padding: 0.4rem 0.5rem;
-  border-radius: 10px;
-  border: 1px solid var(--snl-line);
-  background: var(--surface-card);
-  color: var(--snl-ink);
-}
-.snl-code-label {
-  font-size: 0.8rem;
-  opacity: 0.65;
-}
-.snl-code-value {
-  font-family: var(--font-display);
-  font-size: 2.4rem;
-  font-weight: 600;
-  letter-spacing: 0.25em;
-  color: var(--snl-primary);
-}
-.snl-lobby-players {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  justify-content: center;
-}
 
 /* ---------- table ---------- */
 

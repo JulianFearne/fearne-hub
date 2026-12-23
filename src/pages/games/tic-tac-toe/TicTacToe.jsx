@@ -1,183 +1,175 @@
 // src/pages/games/tic-tac-toe/TicTacToe.jsx
-// Offline. Two modes in one screen: pass-and-play for two players, or vs the
-// computer with three difficulties. No Supabase, no props: works with the
-// service worker once the app shell is cached.
+// Noughts and crosses against the computer or passing the phone, on the
+// ordinary board or the Ultimate one (nine boards in one). Works offline.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { applyMove, createBoard, getWinner, isBoardFull, otherMark, X, O } from './engine'
-import { chooseMove } from './ai'
+import { useEffect, useState } from 'react'
+import Button from '../../../components/ds/Button.jsx'
+import { play } from '../../../lib/sound'
+import GameModes, { COMPUTER, PASS } from '../lib/GameModes'
+import { chooseMove, chooseUltimate } from './ai'
+import { O, X, applyMove, createBoard, createUltimate, getWinner, isBoardFull, otherMark, playUltimate, ultimateMoves } from './engine'
 import './tic-tac-toe.css'
 
-const DIFFICULTIES = [
+const LEVELS = [
   { key: 'easy', label: 'Easy' },
   { key: 'medium', label: 'Medium' },
-  { key: 'hard', label: 'Unbeatable' },
+  { key: 'hard', label: 'Hard' },
 ]
+const RULES = [
+  'Three in a row wins, across, down or corner to corner.',
+  'Ultimate: win three small boards in a row. The square you choose decides which board the other player must use next.',
+  "If that board is finished, they can go anywhere.",
+]
+const COMPUTER_MS = 450
+
+// Both boards behind one shape: { turn, winner, over }, play and choose.
+const BOARDS = {
+  classic: {
+    label: 'Classic',
+    create: (first) => ({ cells: createBoard(), turn: first, winner: null, line: null, over: false }),
+    play(state, index) {
+      const cells = applyMove(state.cells, index, state.turn)
+      if (state.over || cells === state.cells) return state
+      const { winner, line } = getWinner(cells)
+      return { cells, turn: otherMark(state.turn), winner, line, over: Boolean(winner) || isBoardFull(cells) }
+    },
+    choose: (state, level) => chooseMove(state.cells, state.turn, otherMark(state.turn), level),
+  },
+  ultimate: { label: 'Ultimate', create: createUltimate, play: playUltimate, choose: chooseUltimate },
+}
 
 export default function TicTacToe() {
-  const [mode, setMode] = useState('2p') // '2p' | 'ai'
-  const [difficulty, setDifficulty] = useState('medium')
-  const [startMark, setStartMark] = useState(X) // alternates so both sides open
-  const [board, setBoard] = useState(createBoard())
-  const [turn, setTurn] = useState(X)
-  const [aiThinking, setAiThinking] = useState(false)
-  const [scores, setScores] = useState({ [X]: 0, [O]: 0, draws: 0 })
-
-  const scoredRef = useRef(false) // ensure a finished game is tallied once
-  const aiTimer = useRef(null)
-
-  const { winner, line } = getWinner(board)
-  const full = isBoardFull(board)
-  const over = Boolean(winner) || full
-  const human = X
-  const ai = O
-
-  const newGame = useCallback((nextStartMark) => {
-    setBoard(createBoard())
-    setTurn(nextStartMark)
-    setStartMark(nextStartMark)
-    scoredRef.current = false
-  }, [])
-
-  function changeMode(nextMode) {
-    setMode(nextMode)
-    newGame(X)
-  }
-
-  function changeDifficulty(key) {
-    setDifficulty(key)
-    newGame(X)
-  }
-
-  function playAgain() {
-    newGame(otherMark(startMark))
-  }
-
-  const place = useCallback(
-    (index) => {
-      if (over || board[index]) return
-      if (mode === 'ai' && turn !== human) return
-      if (navigator.vibrate) navigator.vibrate(15)
-      setBoard((b) => applyMove(b, index, turn))
-      setTurn((t) => otherMark(t))
-    },
-    [board, over, turn, mode, human],
+  return (
+    <GameModes className="ttt" modes={[COMPUTER, PASS]} rules={RULES}>
+      {(mode) => <Game key={mode} computer={mode === 'computer'} />}
+    </GameModes>
   )
+}
 
-  // Tally the running score once per finished game.
+function Game({ computer }) {
+  const [kind, setKind] = useState('classic')
+  const [level, setLevel] = useState('medium')
+  const [first, setFirst] = useState(X) // takes turns, so both get to start
+  const [state, setState] = useState(() => BOARDS.classic.create(X))
+  const [tally, setTally] = useState({ [X]: 0, [O]: 0, draws: 0 })
+  const board = BOARDS[kind]
+  const waiting = computer && state.turn === O && !state.over
+
+  function restart(nextKind = kind, nextFirst = X) {
+    setKind(nextKind)
+    setFirst(nextFirst)
+    setState(BOARDS[nextKind].create(nextFirst))
+  }
+
+  function go(index) {
+    const next = board.play(state, index)
+    if (next === state) return
+    setState(next)
+    if (navigator.vibrate) navigator.vibrate(15)
+    if (!next.over) play('place')
+    else {
+      play(!next.winner ? 'good' : computer && next.winner === O ? 'lose' : 'win')
+      const key = next.winner ?? 'draws'
+      setTally((t) => ({ ...t, [key]: t[key] + 1 }))
+    }
+  }
+
   useEffect(() => {
-    if (!over || scoredRef.current) return
-    scoredRef.current = true
-    setScores((s) =>
-      winner ? { ...s, [winner]: s[winner] + 1 } : { ...s, draws: s.draws + 1 },
-    )
-  }, [over, winner])
+    if (!waiting) return undefined
+    const timer = setTimeout(() => go(board.choose(state, level)), COMPUTER_MS)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, state, level])
 
-  // AI move, driven by whose turn it is.
-  useEffect(() => {
-    if (mode !== 'ai' || over || turn !== ai) return
-    setAiThinking(true)
-    aiTimer.current = setTimeout(() => {
-      const index = chooseMove(board, ai, human, difficulty)
-      if (index != null) {
-        if (navigator.vibrate) navigator.vibrate(15)
-        setBoard((b) => applyMove(b, index, ai))
-        setTurn(human)
-      }
-      setAiThinking(false)
-    }, 350)
-    return () => clearTimeout(aiTimer.current)
-  }, [mode, over, turn, board, difficulty, ai, human])
-
-  const statusText = winner
-    ? mode === 'ai'
-      ? winner === human
-        ? 'You win! 🎉'
-        : 'Computer wins'
-      : `${winner} wins! 🎉`
-    : full
-      ? "It's a draw"
-      : mode === 'ai' && turn === ai
-        ? aiThinking
-          ? 'Computer is thinking…'
-          : "Computer's turn"
-        : mode === 'ai'
-          ? 'Your turn'
-          : `${turn}'s turn`
+  const name = (mark) => (computer ? (mark === X ? 'You' : 'Computer') : mark)
+  let line = computer ? (waiting ? 'The computer is thinking…' : 'Your turn') : `${state.turn}'s turn`
+  if (state.over) line = !state.winner ? "It's a draw" : computer ? (state.winner === X ? 'You win! 🎉' : 'The computer wins') : `${state.winner} wins! 🎉`
+  if (kind === 'ultimate' && !state.over && !waiting) line += state.next == null ? ', on any board' : ', on the glowing board'
 
   return (
-    <div className="ttt">
-      <header className="ttt-header">
-        <Link to="/games" className="ttt-back">
-          ← Games
-        </Link>
-        <h1 className="ttt-title">Tic Tac Toe</h1>
-      </header>
-
-      <div className="ttt-panel">
-        <div className="ttt-themes">
-          <button
-            className={`ttt-chip ${mode === '2p' ? 'active' : ''}`}
-            onClick={() => changeMode('2p')}
-          >
-            2 players
+    <div className="gm-panel">
+      <div className="gm-chips" role="group" aria-label="Board">
+        {Object.entries(BOARDS).map(([key, b]) => (
+          <button key={key} className="fh-chip" aria-pressed={kind === key} onClick={() => restart(key)}>
+            {b.label}
           </button>
-          <button
-            className={`ttt-chip ${mode === 'ai' ? 'active' : ''}`}
-            onClick={() => changeMode('ai')}
-          >
-            vs Computer
-          </button>
-        </div>
-
-        {mode === 'ai' && (
-          <div className="ttt-themes">
-            {DIFFICULTIES.map((d) => (
-              <button
-                key={d.key}
-                className={`ttt-chip ${difficulty === d.key ? 'active' : ''}`}
-                onClick={() => changeDifficulty(d.key)}
-              >
-                {d.label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className={`ttt-status ${over ? 'is-over' : ''}`}>{statusText}</div>
-
-        <div className="ttt-board">
-          {board.map((cell, i) => (
+        ))}
+      </div>
+      {computer && (
+        <div className="gm-chips" role="group" aria-label="Level">
+          {LEVELS.map((l) => (
             <button
-              key={i}
-              className={`ttt-cell ${cell ? cell.toLowerCase() : ''} ${line?.includes(i) ? 'win' : ''}`}
-              onClick={() => place(i)}
-              disabled={over || Boolean(cell) || (mode === 'ai' && turn !== human)}
+              key={l.key}
+              className="fh-chip"
+              aria-pressed={level === l.key}
+              onClick={() => {
+                setLevel(l.key)
+                restart()
+              }}
             >
-              {cell}
+              {l.label}
             </button>
           ))}
         </div>
+      )}
+      <p className="gm-status" aria-live="polite">
+        {line}
+      </p>
 
-        <div className="ttt-scoreboard">
-          <span>
-            {mode === 'ai' ? 'You' : 'X'} <strong>{scores[X]}</strong>
-          </span>
-          <span>
-            {mode === 'ai' ? 'Computer' : 'O'} <strong>{scores[O]}</strong>
-          </span>
-          <span>
-            Draws <strong>{scores.draws}</strong>
-          </span>
+      {kind === 'classic' ? (
+        <div className="ttt-board">
+          {state.cells.map((mark, i) => (
+            <button
+              key={i}
+              className={`ttt-cell ${mark ? mark.toLowerCase() : ''} ${state.line?.includes(i) ? 'win' : ''}`}
+              aria-label={`Square ${i + 1}, ${mark ?? 'empty'}`}
+              disabled={state.over || Boolean(mark) || waiting}
+              onClick={() => go(i)}
+            >
+              {mark}
+            </button>
+          ))}
         </div>
+      ) : (
+        <Ultimate state={state} canPlay={!waiting} onPlay={go} />
+      )}
 
-        <div className="ttt-actions">
-          <button className="ttt-btn primary" onClick={playAgain}>
-            Play again
-          </button>
-        </div>
-      </div>
+      <p className="gm-note">
+        {name(X)} {tally[X]} · {name(O)} {tally[O]} · Draws {tally.draws}
+      </p>
+      <Button variant={state.over ? 'primary' : 'ghost'} onClick={() => restart(kind, state.over ? otherMark(first) : first)}>
+        {state.over ? 'Play again' : 'Start again'}
+      </Button>
+    </div>
+  )
+}
+
+function Ultimate({ state, canPlay, onPlay }) {
+  const moves = new Set(canPlay ? ultimateMoves(state) : [])
+  return (
+    <div className="ttt-big">
+      {state.won.map((won, b) => {
+        const open = !state.over && !won && (state.next == null || state.next === b)
+        return (
+          <div key={b} className={`ttt-small ${open ? 'is-open' : ''} ${state.line?.includes(b) ? 'win' : ''}`}>
+            {state.cells.slice(b * 9, b * 9 + 9).map((mark, c) => {
+              const index = b * 9 + c
+              return (
+                <button
+                  key={c}
+                  className={`ttt-tiny ${mark ? mark.toLowerCase() : ''} ${state.last === index ? 'is-last' : ''}`}
+                  aria-label={`Board ${b + 1}, square ${c + 1}, ${mark ?? 'empty'}`}
+                  disabled={!moves.has(index)}
+                  onClick={() => onPlay(index)}
+                >
+                  {mark}
+                </button>
+              )
+            })}
+            {won && <span className={`ttt-claimed ${won.toLowerCase()}`}>{won === 'draw' ? '–' : won}</span>}
+          </div>
+        )
+      })}
     </div>
   )
 }

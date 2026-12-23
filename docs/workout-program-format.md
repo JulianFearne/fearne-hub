@@ -5,7 +5,7 @@ on the "Upload JSON" tab of `/workouts`, or produced by the "Build your own"
 form, which can express all of it. A programme's "Download" button on the
 library gives back this same format (`toProgramFile`), so a download can be
 edited and uploaded again. It's validated and normalised
-by `src/lib/workoutSchema.js` (`validateProgram`) — that file is the source
+by `src/lib/workoutSchema.js` (`validateProgram`), that file is the source
 of truth; this document describes it in plain language, and both should be
 kept in sync.
 
@@ -18,12 +18,12 @@ example using load mode.
 A program is a set of **chains**. A chain is either:
 
 - a **ladder** of exercises for one movement pattern (e.g. pushups), ordered
-  easiest-to-hardest — climb it by hitting your target for several workouts
+  easiest-to-hardest, climb it by hitting your target for several workouts
   in a row, then move up to the next exercise and the streak resets; or
-- a **load** chain, usually a single barbell lift — instead of moving to a
+- a **load** chain, usually a single barbell lift, instead of moving to a
   new exercise, hitting the streak adds weight and you stay put.
 
-A program can also have **record sections** — simple tick-lists (warmup
+A program can also have **record sections**: simple tick-lists (warmup
 moves done, stretches done, etc.) that don't progress, just get logged per
 session.
 
@@ -36,7 +36,7 @@ session.
   chains.
 
 `validateProgram()` accepts either and upgrades a v1 file to v2 in place
-(with a warning) — a v1 file needs no changes to keep working, it just gets
+(with a warning), a v1 file needs no changes to keep working, it just gets
 none of the v2 features. `schema_version` in a saved program is always `2`.
 
 ## Top-level fields
@@ -71,15 +71,15 @@ or, with a rep range:
 { "sets": 3, "reps": { "min": 6, "max": 8 }, "streak": 3 }
 ```
 
-- `sets` — number of sets per session, 1–10.
-- `reps` — either a single number, or `{ min, max }` (or seconds, if the
+- `sets`, number of sets per session, 1–10.
+- `reps`, either a single number, or `{ min, max }` (or seconds, if the
   exercise's `unit` is `"seconds"`). A single number behaves as if
   `min === max`. 1–100 per side (1–3600 for a `"seconds"` exercise-level
   override).
-- `streak` — how many sessions in a row must clear the target before the
+- `streak`, how many sessions in a row must clear the target before the
   chain advances (or the load goes up), 1–10.
 
-A chain can override `sets`/`reps` (not `streak` — that's always the
+A chain can override `sets`/`reps` (not `streak`, that's always the
 programme's own value, even when a chain provides its own `targets`) with
 its own `targets`, and an individual exercise can override `sets`/`reps`
 again. The effective target is resolved exercise → chain → program (see
@@ -92,7 +92,7 @@ floor and a ceiling to progress sensibly:
   resets to zero.
 - Every set at or above `max` banks one streak credit.
 - Between the two, the session is logged and counts, but the streak just
-  holds where it is — it neither resets nor advances.
+  holds where it is, it neither resets nor advances.
 
 ## Chains
 
@@ -134,7 +134,7 @@ floor and a ceiling to progress sensibly:
 
 Each entry in `exercises` can be either:
 
-- a plain **string** — treated as `{ name: <string>, unit: "reps" }`, or
+- a plain **string**: treated as `{ name: <string>, unit: "reps" }`, or
 - an **object**:
 
   | Field | Type | Notes |
@@ -167,7 +167,7 @@ builder's "How-to cues" section lets you write or edit them by hand.
 ### Load chains
 
 Set `progression.mode` to `"load"` for a chain that progresses by weight
-instead of by moving through a ladder of exercises (the barbell model —
+instead of by moving through a ladder of exercises (the barbell model,
 squat, bench, deadlift and so on). Completing the streak adds
 `progression.increment_kg` to the chain's working weight and keeps the
 current exercise; a ladder chain instead moves to `exercises[index + 1]`.
@@ -189,7 +189,7 @@ left and right (single-arm/single-leg work). The tracker takes a left row
 and a right row and stores two `workout_sets` rows.
 
 **Both sides must clear the floor for the session to count, and both must
-reach the ceiling to bank a streak credit** — the weaker side gates
+reach the ceiling to bank a streak credit**: the weaker side gates
 progression. This is intentional: the point of tracking left/right
 separately is watching asymmetry close, and letting the strong side carry
 the weak one defeats that. Don't change this to "either side" without being
@@ -256,7 +256,7 @@ object, and returns:
 - **Errors** (`ok: false`, nothing is saved) come from missing/invalid
   required fields, bad ids, duplicate ids, or a `schema_version` that isn't
   `1` or `2`.
-- **Warnings** are non-fatal — the program still saves, but something was
+- **Warnings** are non-fatal, the program still saves, but something was
   auto-corrected (an invalid colour swapped for the default, a list
   truncated, a blank exercise skipped, a v1 file upgraded to v2, etc.).
   These are shown to the person uploading so they know what changed.

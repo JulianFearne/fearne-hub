@@ -32,7 +32,7 @@ function serviceWorker() {
       const html = readFileSync(resolve(outDir, 'index.html'), 'utf8')
       const id = createHash('sha256').update(files.join()).update(html).update(source).digest('hex').slice(0, 10)
       const filled = source.replace("'__BUILD_ID__'", JSON.stringify(id)).replace("['__PRECACHE__']", JSON.stringify(files))
-      if (filled.includes('__')) throw new Error('sw.js placeholders were not all filled in')
+      if (filled.includes('__BUILD_ID__') || filled.includes('__PRECACHE__')) throw new Error('sw.js placeholders were not all filled in')
       writeFileSync(path, filled)
     },
   }

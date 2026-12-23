@@ -1,6 +1,6 @@
 # Database schema (Supabase)
 
-There's no migrations folder in this repo — the Postgres schema lives only in
+There's no migrations folder in this repo, the Postgres schema lives only in
 the Supabase project itself. This document is reverse engineered from every
 `supabase.from(...)` / `supabase.rpc(...)` call in the codebase, so it
 reflects what the app *expects* to exist. Treat it as the reference for
@@ -24,7 +24,7 @@ One row per user, keyed to `auth.users`. Read/written by
 | `email` | text | |
 | `role` | text | `admin` \| `adult` \| `kid` |
 | `approved` | boolean | gates access via `ProtectedRoute` |
-| `display_name` | text | nullable; nickname shown instead of email around the hub — see `displayName()` in `accountData.js` |
+| `display_name` | text | nullable; nickname shown instead of email around the hub, see `displayName()` in `accountData.js` |
 | `avatar_url` | text | nullable; public URL into the `avatars` storage bucket, with a `?v=` cache-busting param appended on every upload |
 | `notify_push` | boolean | not null, default `false`; opted in to push notifications |
 | `notify_email` | boolean | not null, default `false`; opted in to email notifications |
@@ -32,7 +32,7 @@ One row per user, keyed to `auth.users`. Read/written by
 
 A user's own profile should be readable by them, and updatable by them for
 the account-settings columns (`display_name`, `avatar_url`, `notify_push`,
-`notify_email`) — but **not** for `role` or `approved`, which must stay
+`notify_email`), but **not** for `role` or `approved`, which must stay
 admin-only even though the row is theirs. See the `profiles_protect_privileged`
 trigger in the consolidated SQL, which is what actually enforces that split
 (a broad "own row" RLS policy alone can't distinguish which columns changed).
@@ -98,7 +98,7 @@ into one meal on one day.
 | `created_by` | uuid | references `auth.users.id` |
 
 Queried with `select('*, recipes(id, title, emoji, category, ingredients)')`
-— a foreign-key relationship to `recipes` must exist for that embed to work.
+a foreign-key relationship to `recipes` must exist for that embed to work.
 Shared/family-readable.
 
 ## `lists`
@@ -174,7 +174,7 @@ Read/written by `src/pages/choresData.js`.
 |---|---|---|
 | `id` | uuid / bigint | PK |
 | `title` | text | |
-| `assigned_to` | uuid | nullable, references `auth.users.id` — `null` means "anyone" |
+| `assigned_to` | uuid | nullable, references `auth.users.id`, `null` means "anyone" |
 | `frequency` | text | `once` \| `daily` \| `weekly` |
 | `created_by` | uuid | references `auth.users.id` |
 | `created_at` | timestamptz | |
@@ -187,7 +187,7 @@ enforced by RLS).
 ## `chore_completions`
 
 Tracks which "period" of a chore has been done, rather than a mutable `done`
-boolean — see `currentPeriodKey()` in `choresData.js`. This is what makes
+boolean, see `currentPeriodKey()` in `choresData.js`. This is what makes
 daily/weekly chores reset themselves with no cron job: yesterday's
 completion just doesn't match today's period key.
 
@@ -199,7 +199,7 @@ completion just doesn't match today's period key.
 | `period_key` | text | today's ISO date (`daily`), this week's Monday ISO date (`weekly`), or the literal `'once'` |
 | `completed_at` | timestamptz | defaults to now |
 
-Unique constraint on `(chore_id, period_key)` — `completeChore()` upserts on
+Unique constraint on `(chore_id, period_key)`, `completeChore()` upserts on
 that conflict target (marking complete again just updates who/when did it).
 Shared/family-readable and writable.
 
@@ -211,7 +211,7 @@ Read/written by `src/pages/calendarData.js`.
 |---|---|---|
 | `id` | uuid / bigint | PK |
 | `title` | text | |
-| `event_date` | date | ISO `YYYY-MM-DD`; for `recurrence = 'yearly'` only the month/day repeats — the stored year is irrelevant |
+| `event_date` | date | ISO `YYYY-MM-DD`; for `recurrence = 'yearly'` only the month/day repeats, the stored year is irrelevant |
 | `event_time` | time | nullable; `null` means all-day |
 | `recurrence` | text | `none` \| `yearly` |
 | `created_by` | uuid | references `auth.users.id` |
@@ -224,7 +224,7 @@ also be enforced by RLS).
 
 `Calendar.jsx` also offers a "Export .ics" button that builds a one-time
 `.ics` snapshot client-side (`buildICS()`/`downloadICS()` in
-`calendarData.js`) for importing into Outlook/Google/Apple Calendar —
+`calendarData.js`) for importing into Outlook/Google/Apple Calendar,
 recurrence is encoded as a native `RRULE:FREQ=YEARLY` so the destination
 calendar keeps it repeating. This is a one-off download, not a
 live-syncing subscription; see the note in the README if a subscribable
@@ -241,12 +241,12 @@ See [`push-notifications.md`](push-notifications.md) for the full feature.
 |---|---|---|
 | `id` | uuid / bigint | PK |
 | `user_id` | uuid | references `auth.users.id` |
-| `endpoint` | text | the browser push service URL — unique per subscription |
+| `endpoint` | text | the browser push service URL, unique per subscription |
 | `p256dh` | text | subscription public key, from `PushSubscription.toJSON().keys` |
 | `auth` | text | subscription auth secret, from the same |
 | `created_at` | timestamptz | |
 
-Unique constraint on `endpoint` — `subscribeToPush()` upserts on that
+Unique constraint on `endpoint`, `subscribeToPush()` upserts on that
 conflict target (re-subscribing the same browser just refreshes the row).
 Own-row read/write only; the `notify` function bypasses RLS entirely via the
 service role key, which is expected for a trusted server-side function.
@@ -255,7 +255,7 @@ service role key, which is expected for a trusted server-side function.
 
 Profile pictures, uploaded by `uploadAvatar()` in `accountData.js`. Public
 bucket (avatars aren't sensitive) with one object per user at a fixed path
-`<user id>/avatar` — re-uploading overwrites it via `upsert: true`, so there's
+`<user id>/avatar`, re-uploading overwrites it via `upsert: true`, so there's
 never more than one file per user. Storage policies must restrict writes to
 `(storage.foldername(name))[1] = auth.uid()::text` so a user can only
 overwrite their own avatar; reads are public. See the consolidated SQL.
@@ -263,7 +263,7 @@ overwrite their own avatar; reads are public. See the consolidated SQL.
 ## `workout_programs`
 
 Read/written by `src/lib/workoutApi.js`. A program's full definition (chains,
-targets, record sections — see
+targets, record sections, see
 [workout-program-format.md](workout-program-format.md)) is stored as one
 JSON blob rather than normalised into rows.
 
@@ -287,7 +287,7 @@ on `source = 'builtin' AND name = …` so neither is ever duplicated.
 
 **Deleting a programme.** The author of a programme, or anyone with
 `role = 'admin'`, can delete it outright (`DELETE` policy:
-`auth.uid() = author_id or is_admin()`) — this is what lets an admin remove
+`auth.uid() = author_id or is_admin()`), this is what lets an admin remove
 a builtin programme or someone else's, which the author-only rule used to
 block entirely. Anyone else gets a "request delete" action instead
 (`request_program_delete(p_program_id)`, a `SECURITY DEFINER` RPC) that only
@@ -313,7 +313,7 @@ Which program each user currently has loaded. One row per
 | `is_active` | boolean | |
 | `started_at` | timestamptz | |
 
-Unique constraint on `(user_id, program_id)` — `enrollInProgram()` upserts on
+Unique constraint on `(user_id, program_id)`, `enrollInProgram()` upserts on
 that conflict target. Own-row read/write only.
 
 ## `workout_progress`
@@ -329,7 +329,7 @@ Per-user, per-program, per-chain position on the ladder.
 | `streak` | int | consecutive sessions hitting target at the current index |
 | `current_load_kg` | numeric | nullable; the chain's current working weight, only meaningful when the chain's `progression.mode` is `"load"` |
 
-Unique constraint on `(user_id, program_id, chain_id)` — everything upserts
+Unique constraint on `(user_id, program_id, chain_id)`, everything upserts
 on that conflict target. Own-row read/write only. See
 [`_reference/workout-schema-v2.sql`](../_reference/workout-schema-v2.sql) for
 the migration that added `current_load_kg` to an existing table.
@@ -425,7 +425,7 @@ Optional body-weight tracker, gated to adults/admins by the `is_adult()` RPC
 | `weight_kg` | numeric | validated client-side to `0 < kg < 500` |
 | `note` | text | nullable |
 
-Unique constraint on `(user_id, logged_on)` — `logWeight()` upserts on that
+Unique constraint on `(user_id, logged_on)`, `logWeight()` upserts on that
 conflict target ("one entry per day, saving again replaces it"). Own-row
 read/write only.
 
@@ -440,7 +440,7 @@ the calling user's role is `adult` or `admin`. Any RPC error is treated as
 ## Games: `game_sessions`, `game_players`, `game_submissions`
 
 Backing store for "Animal Place Thing" (`src/pages/AnimalPlaceThing.jsx`).
-Scoring itself is never stored — it's recomputed on the fly from these rows
+Scoring itself is never stored, it's recomputed on the fly from these rows
 by the pure functions in `src/pages/scoring.js`, so there's no `score`
 column anywhere.
 
@@ -449,13 +449,13 @@ by people with no Fearne Hub account.** The game route
 (`/games/animal-place-thing`) isn't behind `ProtectedRoute`, and anyone who
 opens it with no session gets signed in via **Supabase anonymous sign-in**
 (`signInAsGuest()` in `src/pages/animalPlaceThingData.js`) the moment they
-create or join a game — a real `auth.users` row and `auth.uid()`, just with
+create or join a game, a real `auth.users` row and `auth.uid()`, just with
 no email/password and no `profiles` row. Their `game_players.display_name`
 is whatever nickname they typed, not derived from a hub account. Two
 consequences for the schema:
 
 - **RLS on these three tables must key off `auth.uid() IS NOT NULL`, never
-  `is_approved()`** (or anything else that reads `profiles`) — an anonymous
+  `is_approved()`** (or anything else that reads `profiles`), an anonymous
   guest has no profile row and would be blocked outright. Every other table
   in this document *should* stay gated behind hub approval; these three are
   the exception.
@@ -467,7 +467,7 @@ consequences for the schema:
 
 | Column | Type | Notes |
 |---|---|---|
-| `id` | text | PK — the 6-character join code (see `randCode()`), not a uuid |
+| `id` | text | PK, the 6-character join code (see `randCode()`), not a uuid |
 | `host_id` | uuid | references `auth.users.id` |
 | `phase` | text | `'lobby'` \| `'playing'` \| `'round_result'` \| `'final'` |
 | `end_condition` | text | `'manual'` \| `'points'` \| `'alphabet'` |
@@ -477,7 +477,7 @@ consequences for the schema:
 | `used_letters` | text[] | letters already played this game |
 | `round` | int | current round number, starts at 0 |
 | `deadline` | timestamptz | nullable; round end time, drives the countdown |
-| `category_set` | text | `'classic'` \| `'world'` \| `'bigKids'` — selects which named list from `CATEGORY_SETS` in `scoring.js` this session scores against; defaults to `'classic'` |
+| `category_set` | text | `'classic'` \| `'world'` \| `'bigKids'`, selects which named list from `CATEGORY_SETS` in `scoring.js` this session scores against; defaults to `'classic'` |
 | `round_seconds` | int | round length in seconds, host-selectable (60/90/120); defaults to 90 |
 
 ### `game_players`
@@ -489,7 +489,7 @@ consequences for the schema:
 | `display_name` | text | |
 | `joined_at` | timestamptz | |
 
-Primary key / unique constraint on `(session_id, user_id)` — joining upserts.
+Primary key / unique constraint on `(session_id, user_id)`, joining upserts.
 A player leaving deletes their row (`match({ session_id, user_id })`).
 
 ### `game_submissions`
@@ -499,16 +499,16 @@ A player leaving deletes their row (`match({ session_id, user_id })`).
 | `session_id` | text | references `game_sessions.id` |
 | `round` | int | |
 | `user_id` | uuid | references `auth.users.id` |
-| `answers` | jsonb | keyed by category name, e.g. `{ Object, Name, Animal, Place, Food }` for the classic set — the actual keys depend on the session's `category_set` (see `CATEGORY_SETS` in `scoring.js`) |
+| `answers` | jsonb | keyed by category name, e.g. `{ Object, Name, Animal, Place, Food }` for the classic set, the actual keys depend on the session's `category_set` (see `CATEGORY_SETS` in `scoring.js`) |
 
-Unique constraint on `(session_id, round, user_id)` — one submission per
+Unique constraint on `(session_id, round, user_id)`, one submission per
 player per round, upserted on submit or on timer expiry.
 
 All three game tables need **Realtime** enabled in Supabase (Database →
 Replication), since `AnimalPlaceThing.jsx` subscribes to `postgres_changes`
 on all three, filtered by `session_id`. RLS should allow any authenticated
 user (hub member or anonymous guest alike) to read every row, and to
-insert/update/delete only rows that are theirs — `host_id = auth.uid()` on
+insert/update/delete only rows that are theirs, `host_id = auth.uid()` on
 `game_sessions` insert, `user_id = auth.uid()` on `game_players` and
 `game_submissions` writes. Session codes double as the shared secret for
 joining a specific game; there's otherwise no per-game access control (any
@@ -519,23 +519,23 @@ code).
 
 Backing store for online Connect Four (`src/pages/games/connect-four/`).
 Unlike AnimalPlaceThing, this one is gated behind hub login/approval like
-every other feature (no anonymous-guest exception) — RLS uses `is_approved()`
+every other feature (no anonymous-guest exception), RLS uses `is_approved()`
 throughout. The board and winner are never stored; they're derived from the
 move rows by `deriveState()` in `engine.js`. Full column-by-column definition,
 RLS policies and realtime setup live in
 [`_reference/connect-four-schema.sql`](../_reference/connect-four-schema.sql)
-— run that file to create these tables.
+run that file to create these tables.
 
 ## Games: `gf_sessions`, `gf_players`, `gf_events`
 
 Backing store for online Go Fish (`src/pages/games/go-fish/`). Same
 `is_approved()`-gated pattern as Connect Four. Hands, the pond, whose turn it
-is and completed books are never stored — they're derived by
+is and completed books are never stored, they're derived by
 `deriveState()` in `engine.js` from `gf_sessions.deck_seed` (feeds the shared
 `mulberry32` seeded shuffle in `src/pages/games/lib/deck.js`) plus the
 append-only `gf_events` log of "who asked whom for what rank" rows. Full
 definition, RLS policies and realtime setup live in
-[`_reference/go-fish-schema.sql`](../_reference/go-fish-schema.sql) — run
+[`_reference/go-fish-schema.sql`](../_reference/go-fish-schema.sql), run
 that file to create these tables.
 
 ## Games: `bs_sessions`, `bs_players`, `bs_shots`
@@ -550,7 +550,7 @@ finished game's `rematch_id` points at the follow-up game so the other player
 can join it with one tap. Invite links look like
 `/games/battleship?code=ABCD`. Full definition, RLS policies and realtime
 setup live in
-[`_reference/battleship-schema.sql`](../_reference/battleship-schema.sql) —
+[`_reference/battleship-schema.sql`](../_reference/battleship-schema.sql),
 run that file to create these tables.
 
 ## Games: `ludo_sessions`, `ludo_players`, `ludo_events`
@@ -562,7 +562,7 @@ stamps `num_players`). Each turn is a `roll` row and, if a token can move, a
 `move` row; token positions, turns and the winner are derived by
 `deriveOnline()` in `engine.js`, never stored. Full definition, RLS policies
 and realtime setup live in
-[`_reference/ludo-schema.sql`](../_reference/ludo-schema.sql) — run that
+[`_reference/ludo-schema.sql`](../_reference/ludo-schema.sql), run that
 file to create these tables.
 
 ## Games: `snl_sessions`, `snl_players`, `snl_rolls`
@@ -574,7 +574,7 @@ players). There are no choices in the game, so each turn is one `snl_rolls`
 row; positions, turns and the winner are derived by `deriveOnline()` in
 `engine.js`. Full definition, RLS policies and realtime setup live in
 [`_reference/snakes-and-ladders-schema.sql`](../_reference/snakes-and-ladders-schema.sql)
-— run that file to create these tables.
+run that file to create these tables.
 
 ## Games: `wt_sessions`, `wt_players`
 
@@ -587,7 +587,7 @@ broadcast channel (`wt-<session id>`), which needs no table. Invite links look
 like `/games/wobbly-towers?code=ABCD`. Full definition, RLS policies and
 realtime setup live in
 [`_reference/wobbly-towers-schema.sql`](../_reference/wobbly-towers-schema.sql)
-— run that file to create these tables.
+run that file to create these tables.
 
 ## Games: `ck_sessions`, `ck_players`, `ck_moves`
 
@@ -599,7 +599,7 @@ joins as White. Each move is one `ck_moves` row holding its path of squares
 `deriveOnline()` in `engine.js`, which skips anything illegal. Finished games
 can point at a `rematch_id`. Invite links look like `/games/checkers?code=ABCD`.
 Full definition, RLS policies and realtime setup live in
-[`_reference/checkers-schema.sql`](../_reference/checkers-schema.sql) — run
+[`_reference/checkers-schema.sql`](../_reference/checkers-schema.sql), run
 that file to create these tables.
 
 ## Games: `ch_sessions`, `ch_players`, `ch_moves`
@@ -611,7 +611,7 @@ form (`'e2e4'`, `'e7e8q'` for a promotion); the position, turn and result are
 derived by replaying them through chess.js (`replay()` in `engine.js`).
 Finished games can point at a `rematch_id`. Invite links look like
 `/games/chess?code=ABCD`. Full definition, RLS policies and realtime setup
-live in [`_reference/chess-schema.sql`](../_reference/chess-schema.sql) — run
+live in [`_reference/chess-schema.sql`](../_reference/chess-schema.sql), run
 that file to create these tables.
 
 ## Games: `gc_sessions`, `gc_players`
@@ -625,8 +625,23 @@ each well and the junk thrown between players go over a Realtime broadcast
 channel (`gc-<session id>`), which needs no table. Invite links look like
 `/games/gem-clash?code=ABCD`. Full definition, RLS policies and realtime
 setup live in
-[`_reference/gem-clash-schema.sql`](../_reference/gem-clash-schema.sql) —
+[`_reference/gem-clash-schema.sql`](../_reference/gem-clash-schema.sql),
 run that file to create these tables.
+
+## Games: `play_sessions`, `play_players`, `play_events`
+
+Shared by every online game added since December 2026 (Colour Clash, Family
+Dice, Sketch and Guess, Bingo), told apart by `play_sessions.game`. A session
+has a join `code`, a `seed` and an optional `rematch_id`; `play_events` is an
+append-only log of `{ seat, event_number, data }`, where `data` is whatever
+JSON that game's `engine.js` replays. SQL, RLS policies and realtime setup:
+[`_reference/online-games-migration.sql`](../_reference/online-games-migration.sql),
+which also adds `rematch_id` to the older games that lacked it.
+
+## Games: `quiz_questions`
+
+The family's own questions for Family Quiz, on top of the ones built in. Same
+SQL file.
 
 ## Games: `game_scores`
 
@@ -641,7 +656,7 @@ the owner or an admin. Scores made offline are queued in localStorage
 (`fh-score-queue`) and inserted later. Full definition and RLS policies
 live in
 [`_reference/game-scores-schema.sql`](../_reference/game-scores-schema.sql)
-— run that file to create the table.
+run that file to create the table.
 
 ## Wardrobe: `wardrobe_state` (+ `wardrobe` storage bucket)
 

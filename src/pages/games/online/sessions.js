@@ -203,3 +203,31 @@ export async function fetchMyGames(userId, keys = Object.keys(ONLINE_GAMES)) {
     .flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
     .sort((a, b) => b.yourTurn - a.yourTurn || a.waiting - b.waiting || b.session.created_at.localeCompare(a.session.created_at))
 }
+
+// ---------- this month's wins ----------
+
+// How many online games each person has won since the 1st, best first:
+// [{ userId, name, wins }]. Worked out from the finished games themselves.
+export async function fetchMonthWins(now = new Date()) {
+  const since = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
+  // Several games can share one set of tables, so ask each set just once.
+  const byTable = new Map(Object.entries(ONLINE_GAMES).filter(([, g]) => !g.noWinner).map(([key, g]) => [g.tables, key]))
+  const results = await Promise.allSettled(
+    [...byTable.values()].map(async (key) => {
+      const sessions =
+        must(await supabase.from(sessionsTable(key)).select('id, winner_seat').eq('status', 'finished').gte('created_at', since)) ?? []
+      const won = new Map(sessions.filter((s) => s.winner_seat != null).map((s) => [s.id, s.winner_seat]))
+      if (!won.size) return []
+      const players = must(await supabase.from(playersTable(key)).select('*').in('session_id', [...won.keys()])) ?? []
+      return withNames(key, players.filter((p) => won.get(p.session_id) === p.seat))
+    }),
+  )
+  if (results.every((r) => r.status === 'rejected')) throw results[0].reason
+  const totals = new Map()
+  for (const p of results.flatMap((r) => r.value ?? [])) {
+    const row = totals.get(p.user_id) ?? { userId: p.user_id, name: p.display_name, wins: 0 }
+    row.wins += 1
+    totals.set(p.user_id, row)
+  }
+  return [...totals.values()].sort((a, b) => b.wins - a.wins || a.name.localeCompare(b.name))
+}

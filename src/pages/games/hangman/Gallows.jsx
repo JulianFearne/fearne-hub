@@ -1,5 +1,5 @@
 // src/pages/games/hangman/Gallows.jsx
-// Presentational only. Hand-rolled SVG, no image assets or libraries — draws
+// Presentational only. Hand-rolled SVG, no image assets or libraries, draws
 // one more stroke of the figure per wrong guess (0..MAX_WRONG).
 
 import { MAX_WRONG } from './engine'
@@ -9,7 +9,7 @@ export default function Gallows({ wrong }) {
 
   return (
     <svg viewBox="0 0 140 160" className="hm-gallows" role="img" aria-label={`${wrong} of ${MAX_WRONG} wrong guesses`}>
-      {/* frame — always visible */}
+      {/* frame, always visible */}
       <line x1="10" y1="150" x2="90" y2="150" className="hm-line" />
       <line x1="30" y1="150" x2="30" y2="15" className="hm-line" />
       <line x1="28" y1="15" x2="100" y2="15" className="hm-line" />

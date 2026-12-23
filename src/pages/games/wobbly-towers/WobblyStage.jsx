@@ -19,6 +19,7 @@
 // Ref: { start(), restart(), receive(key, fromName), stop() }
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { play as sound } from '../../../lib/sound'
 import {
   LIVES,
   POWER_EVERY,
@@ -152,6 +153,7 @@ const WobblyStage = forwardRef(function WobblyStage(
       receiveAttack(game, key)
       const info = powerInfo(key)
       if (info) setToast(makeToast(`${info.emoji} ${fromName ? `${fromName}: ` : ''}${info.hit}`, 'hit'))
+      sound('boom')
       if (navigator.vibrate) navigator.vibrate([30, 40, 30])
     },
     stop() {
@@ -202,6 +204,8 @@ const WobblyStage = forwardRef(function WobblyStage(
     let acc = 0
     let raf = 0
     let lastHud = ''
+    let lastHeight = 0
+    let lastLives = null
     let ended = false
 
     function frame(now) {
@@ -216,10 +220,12 @@ const WobblyStage = forwardRef(function WobblyStage(
           if (i.right > 0) i.right -= 1
           if (i.rotate > 0) i.rotate -= 1
           if (game.newMedal && !game.goal) {
+            sound('win')
             const m = game.newMedal
             setToast(makeToast(`${m.emoji} ${m.label}! ${m.blocks} blocks`))
           }
           if (game.event?.type === 'earned') {
+            sound('coin')
             const p = powerInfo(game.event.power)
             setToast(makeToast(`${p.emoji} ${p.label} ready. Tap it to ${game.event.power in POWERS ? 'use' : 'throw'}`))
           }
@@ -234,9 +240,14 @@ const WobblyStage = forwardRef(function WobblyStage(
       if (key !== lastHud) {
         lastHud = key
         setHud(next)
+        if (lastLives != null && next.lives < lastLives) sound('hit')
+        else if (next.height > lastHeight) sound('place')
+        lastHeight = next.height
+        lastLives = next.lives
       }
       if ((game.status === 'over' || game.status === 'won') && !ended) {
         ended = true
+        sound(game.status === 'won' ? 'win' : 'lose')
         live.current.onGameEnd?.(game)
       }
       raf = requestAnimationFrame(frame)

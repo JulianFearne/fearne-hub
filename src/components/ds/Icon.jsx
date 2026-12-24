@@ -92,6 +92,7 @@ import {
   LetterText,
   Copy,
   Medal,
+  Map as MapIcon,
 } from 'lucide-react'
 
 // Lucide (2px stroke, rounded caps), the design system's icon substitution.
@@ -190,6 +191,7 @@ const ICONS = {
   'letter-text': LetterText,
   copy: Copy,
   medal: Medal,
+  map: MapIcon,
 }
 
 export default function Icon({ name, size = 20, label, className, ...rest }) {

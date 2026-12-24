@@ -48,6 +48,7 @@ export const ROUTES = [
   game('word', 'Fearne Five', () => import('./pages/games/word/WordPuzzle.jsx')),
   game('quiz', 'Family Quiz', () => import('./pages/games/quiz/Quiz.jsx')),
   game('pairs', 'Pairs', () => import('./pages/games/pairs/Pairs.jsx')),
+  game('island-explorers', 'Island Explorers', () => import('./pages/games/island-explorers/IslandExplorers.jsx')),
   game('colour-clash', 'Colour Clash', () => import('./pages/games/colour-clash/ColourClash.jsx')),
   game('dice', 'Family Dice', () => import('./pages/games/dice/Dice.jsx')),
   game('sketch', 'Sketch and Guess', () => import('./pages/games/sketch/Sketch.jsx')),

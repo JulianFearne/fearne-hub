@@ -40,6 +40,7 @@ const GAMES = [
   { key: 'gravity-well', title: 'Gravity Well', blurb: 'Fly between the stars and claim planets.', icon: 'orbit', to: '/games/gravity-well', ways: 'solo' },
   { key: 'hangman', title: 'Hangman', blurb: 'Guess the word, or set one for someone.', icon: 'type', to: '/games/hangman', ways: 'solo same' },
   { key: 'iq-puzzler', title: 'IQ Puzzler Pro', blurb: 'Fit the pieces in. 120 challenges.', icon: 'puzzle', to: '/games/iq-puzzler', ways: 'solo', little: true },
+  { key: 'island-explorers', title: 'Island Explorers', blurb: 'Year 1 numbers, words and Malti, round Malta.', icon: 'map', to: '/games/island-explorers', ways: 'solo', little: true },
   { key: 'ludo', title: 'Ludo', blurb: 'Roll a six and race everyone home.', icon: 'dice-6', to: '/games/ludo', ways: 'solo same online', little: true },
   { key: 'pairs', title: 'Pairs', blurb: 'Turn over two cards and remember.', icon: 'brain', to: '/games/pairs', ways: 'solo same', little: true },
   { key: 'pictionary', title: 'Pictionary', blurb: 'Words to draw or act out, with a timer.', icon: 'pencil', to: '/games/pictionary', ways: 'same' },

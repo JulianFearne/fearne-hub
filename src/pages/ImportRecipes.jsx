@@ -3,6 +3,7 @@ import { CATEGORIES, RECIPE_CATEGORY_IDS, addRecipes, currentUserId, fetchRecipe
 import Card from '../components/ds/Card.jsx'
 import Button from '../components/ds/Button.jsx'
 import Icon from '../components/ds/Icon.jsx'
+import { checkRecipe } from '../lib/recipeImportCheck'
 
 const VALID_CATEGORIES = RECIPE_CATEGORY_IDS
 const VALID_DIFFICULTIES = ['Easy', 'Medium', 'Hard']
@@ -15,6 +16,8 @@ const CATEGORY_HELP = CATEGORIES.filter((c) => c.id !== 'all')
 const BATCH_SIZE = 50
 // How many validation problems to list before summarising the rest.
 const MAX_PROBLEMS_SHOWN = 50
+// How many "worth a look" warnings to list in the preview.
+const MAX_WARNINGS_SHOWN = 20
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -78,6 +81,7 @@ export default function ImportRecipes() {
   const [skipped, setSkipped] = useState([]) // titles already in the cookbook
   const [checkFailed, setCheckFailed] = useState(false)
   const [problems, setProblems] = useState([])
+  const [report, setReport] = useState(null) // { fixed, fixCount, warnings } from the import check
   const [status, setStatus] = useState('idle') // idle | checking | previewing | importing | done | error
   const [savedCount, setSavedCount] = useState(0)
   const [error, setError] = useState(null)
@@ -98,6 +102,7 @@ export default function ImportRecipes() {
     if (!file) return
     setError(null)
     setProblems([])
+    setReport(null)
     setParsed(null)
     setToImport([])
     setSkipped([])
@@ -128,7 +133,15 @@ export default function ImportRecipes() {
       return
     }
 
-    const cleaned = data.map(cleanRecipe)
+    // Tidy common import damage and flag anything that looks wrong
+    // (src/lib/recipeImportCheck.js).
+    const checked = data.map(cleanRecipe).map(checkRecipe)
+    const cleaned = checked.map((c) => c.recipe)
+    setReport({
+      fixed: checked.filter((c) => c.fixes.length > 0).length,
+      fixCount: checked.reduce((n, c) => n + c.fixes.length, 0),
+      warnings: checked.flatMap((c) => c.warnings.map((w) => `${c.recipe.title}: ${w}`)),
+    })
     setStatus('checking')
 
     // Recipes already in the cookbook (same title and category) are skipped,
@@ -205,6 +218,7 @@ export default function ImportRecipes() {
     setSkipped([])
     setCheckFailed(false)
     setProblems([])
+    setReport(null)
     setSavedCount(0)
     setError(null)
     setStatus('idle')
@@ -264,6 +278,30 @@ export default function ImportRecipes() {
               {skipped.length} of {parsed.length} {skipped.length === 1 ? 'is' : 'are'} already in the cookbook and
               will be skipped
               {skipped.length <= 20 ? `: ${skipped.join(', ')}` : '.'}
+            </div>
+          )}
+
+          {report && report.fixCount > 0 && (
+            <div className="fh-notice" style={{ display: 'block' }}>
+              Tidied {report.fixed} recipe{report.fixed === 1 ? '' : 's'} automatically ({report.fixCount} fix
+              {report.fixCount === 1 ? '' : 'es'}: wording such as "tin" for "can", °F, split ingredient lines,
+              serves from the notes, and Vegetarian, Vegan or Gluten-Free tags where the ingredients show it).
+            </div>
+          )}
+
+          {report && report.warnings.length > 0 && (
+            <div className="fh-notice" style={{ background: 'var(--warning-soft)', color: 'var(--warning-soft-ink)', display: 'block' }}>
+              <strong>
+                {report.warnings.length} thing{report.warnings.length === 1 ? '' : 's'} worth a look (you can still import):
+              </strong>
+              <ul style={{ margin: 'var(--sp-3) 0 0 1.1rem' }}>
+                {report.warnings.slice(0, MAX_WARNINGS_SHOWN).map((w, i) => (
+                  <li key={i}>{w}</li>
+                ))}
+              </ul>
+              {report.warnings.length > MAX_WARNINGS_SHOWN && (
+                <p style={{ marginTop: 'var(--sp-3)' }}>…and {report.warnings.length - MAX_WARNINGS_SHOWN} more.</p>
+              )}
             </div>
           )}
 

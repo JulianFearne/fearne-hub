@@ -99,6 +99,49 @@ step's text for a duration (patterns like `"20 minutes"`, `"1 hr 30 mins"`,
 automatic countdown timer for that step. Mentioning a time naturally in the
 step text is enough, no special syntax needed.
 
+## Writing recipes for this cookbook
+
+Give these rules to whoever (or whichever Claude) converts a cookbook into
+this format. Each one comes from damage found in earlier imports.
+
+- **UK English and metric.** Grams, millilitres, cm and °C; no cups, ounces,
+  pounds, quarts, sticks of butter or °F. Use UK ingredient names (minced
+  beef, double cream, coriander, aubergine, courgette, plain flour).
+- **Only change the words that need changing.** "Can" the verb stays "can"
+  (only a can of tomatoes becomes a tin). "Pomegranate molasses" stays as it
+  is; plain molasses becomes black treacle.
+- **One ingredient per line, whole.** Never split a line across two entries
+  ("Fennel, cut into slices" + "Mm thick"), and never run two ingredients
+  together ("chicken pieces salt and pepper"). Put the amount in `amount`,
+  not at the start of `name`, and drop the book's double measures
+  ("(170 g/185 g)").
+- **Always give `serves`.** "Makes 3 dozen" means 36, not 3; "Makes 2
+  loaves" is about 20. Estimate if the book doesn't say.
+- **`time` is the total**, including oven or slow-cooker time; put waiting
+  time after a comma ("30 min, plus overnight chilling").
+- **Only real recipes.** Skip essays, contents pages, shopping lists, tips
+  and chapter introductions, and don't paste page references
+  ("see page 23") into the text.
+- **The right category.** Sweet things are `dessert`, sauces and stocks are
+  `basic`, soups are `starter` or `main`.
+- **Book name in the notes**, as "Source: Book Title.", not as a tag.
+
+## The import check
+
+After validation, the import page runs every recipe through
+`src/lib/recipeImportCheck.js` before showing the preview:
+
+- **Fixed automatically:** "tin" where the book meant "can",
+  "pomegranate black treacle", °F temperatures, page references, split
+  ingredient lines, "X salt and pepper" run together, missing serves that
+  the notes give ("Makes 3 dozen"), and Vegetarian, Vegan or Gluten-Free
+  tags where the ingredient list shows it. Tags are only ever added, and
+  anything doubtful (stock of an unknown kind, "see recipe", shop-bought
+  sauces) is left untagged.
+- **Listed as worth a look** (the import can still go ahead): US measures,
+  broken-looking ingredient lines, recipes with no amounts at all (often an
+  essay rather than a recipe), missing serves and titles in capitals.
+
 ## Validation behaviour
 
 On upload, every recipe in the array is checked; if **any** recipe has a

@@ -1,0 +1,109 @@
+/* Island Explorers. Shared panels and buttons are in lib/game.css. The map,
+   boat and coins keep their own colours in light and dark. */
+
+.ie .gm-status { min-height: 1.4em; }
+.ie h2:focus { outline: 0; }
+
+/* ---- the map ---- */
+.ie-map { position: relative; aspect-ratio: 100 / 148; margin: var(--sp-5) 0; overflow: hidden; background: #3f9fc4; border-radius: var(--r-panel); }
+.ie-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ie-land { fill: #ecd59b; stroke: #fff3cf; stroke-width: 1.6; }
+.ie-map__boat { position: absolute; top: 9%; right: 12%; width: 24%; animation: ie-bob 3s ease-in-out infinite alternate; }
+.ie-luzzu { display: block; width: 100%; }
+.ie-stop { position: absolute; display: grid; justify-items: center; gap: 2px; width: 28%; padding: 0; color: #241e22; background: none; border: 0; transform: translate(-50%, -50%); cursor: pointer; }
+.ie-stop__pin { display: grid; place-items: center; width: 56px; height: 56px; font-size: 1.8rem; line-height: 1; background: #fff; border: 3px solid #1f63b5; border-radius: 50%; box-shadow: 0 3px 0 #17497f; transition: transform var(--dur-1) var(--ease-out); }
+.ie-stop:active .ie-stop__pin { transform: translateY(3px); }
+.ie-stop.is-done .ie-stop__pin { background: #fbe08a; }
+.ie-stop__name { font: var(--fw-bold) var(--fs-body)/1.1 var(--font-display); }
+.ie-stars { display: flex; gap: 1px; font-size: 15px; line-height: 1; color: #b39d68; }
+.ie-stars i { font-style: normal; }
+.ie-stars .is-on { color: #c2410c; }
+.ie-stop--gozo { left: 24%; top: 13%; }
+.ie-stop--beach { left: 22%; top: 44%; }
+.ie-stop--shop { left: 51%; top: 44%; }
+.ie-stop--clock { left: 80%; top: 47%; }
+.ie-stop--shapes { left: 45%; top: 64%; }
+.ie-stop--words { left: 78%; top: 69%; }
+.ie-stop--farm { left: 25%; top: 80%; }
+.ie-stop--boats { left: 64%; top: 86%; }
+
+.ie-plan { display: grid; gap: var(--sp-6); margin-top: var(--sp-6); }
+.ie-plan h3 { margin-bottom: var(--sp-3); font: var(--type-label); color: var(--ink-1); }
+.ie-plan .fh-chip { margin: 0 var(--sp-3) var(--sp-3) 0; }
+.ie .gm-rules p { margin-top: var(--sp-5); }
+
+/* ---- a trip ---- */
+.ie-sail { display: flex; align-items: flex-end; gap: var(--sp-3); width: 100%; border-bottom: 5px solid #3f9fc4; font-size: 1.5rem; line-height: 1; }
+.ie-sail__boat { flex: 1; padding-right: 52px; }
+.ie-sail__boat svg { position: relative; left: calc(var(--along) * 100%); width: 52px; transition: left 0.9s var(--ease-in-out); }
+.ie-ask { display: flex; align-items: center; justify-content: center; gap: var(--sp-4); }
+.ie-ask h2 { font: var(--type-title); text-align: center; }
+.ie-maltese { font: var(--type-display); color: var(--primary); text-align: center; }
+
+.ie-count { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-3); width: 100%; max-width: 340px; }
+.ie-count button { position: relative; min-height: 48px; padding: 0; font-size: 2rem; line-height: 1; background: var(--surface-sunken); border: 0; border-radius: var(--r-control); cursor: pointer; }
+.ie-count .is-counted { background: var(--success-soft); }
+.ie-count b { position: absolute; right: 2px; bottom: 2px; min-width: 20px; padding: 3px; font: var(--fw-bold) 14px/1 var(--font-display); color: var(--ink-1); background: var(--surface-card); border-radius: var(--r-pill); }
+
+.ie-line { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-4); width: 100%; max-width: 340px; }
+.ie-line span { display: grid; place-items: center; min-height: 64px; font: var(--type-title-lg); color: #fff; background: #1f63b5; border-top: 7px solid #f6c927; border-radius: 6px 6px 28px 28px; }
+.ie-line .is-gap { color: var(--ink-1); background: var(--surface-sunken); border: 3px dashed var(--border-strong); }
+
+.ie-sum { display: grid; gap: var(--sp-4); justify-items: center; }
+.ie-sum__shells { display: flex; align-items: center; justify-content: center; gap: var(--sp-5); font: var(--type-title-lg); }
+.ie-shells { display: grid; gap: 2px; font-size: 1.4rem; line-height: 1.2; }
+.ie-sum__shells .ie-shells:not(:only-child):has(> :nth-child(6)) { font-size: 1.15rem; }
+.ie-shells .is-gone { position: relative; opacity: 0.45; }
+.ie-shells .is-gone::after { content: ''; position: absolute; inset: 45% 0 auto; height: 3px; background: var(--danger); transform: rotate(-45deg); }
+.ie-sum p { font: var(--type-title-lg); }
+
+.ie-pattern { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); font-size: 2rem; line-height: 1.2; }
+.ie-pattern .is-gap { width: 1.3em; text-align: center; font-family: var(--font-display); border: 3px dashed var(--border-strong); border-radius: var(--r-sm); }
+.ie-big { width: 150px; }
+.ie-picture { position: relative; font-size: 5.5rem; line-height: 1.1; }
+.ie-picture b { position: absolute; right: -46px; bottom: 4px; padding: var(--sp-3) var(--sp-4); font: var(--type-title); color: #3a2410; background: #f7ce86; border-radius: var(--r-sm); }
+
+.ie-shape { width: 100%; fill: var(--secondary); stroke: var(--ink-1); stroke-width: 3; stroke-linejoin: round; }
+.ie-shape line { stroke-width: 4; stroke-dasharray: 7 5; }
+.ie-clock { width: 100%; }
+.ie-clock circle { fill: #fff; stroke: #1f63b5; stroke-width: 5; }
+.ie-clock text { font: 700 12px var(--font-display); fill: #241e22; text-anchor: middle; dominant-baseline: central; }
+.ie-clock line { stroke: #241e22; stroke-linecap: round; }
+.ie-clock .ie-clock__hour { stroke: #cf3a2c; stroke-width: 6; }
+.ie-clock .ie-clock__minute { stroke-width: 3.5; }
+.ie-clock .ie-clock__pin { fill: #241e22; stroke: none; }
+
+/* ---- answers ---- */
+.ie-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-5); width: 100%; }
+.ie-choices.is-wordy { grid-template-columns: 1fr; max-width: 320px; }
+.ie-choice, .ie-tile { display: grid; place-items: center; min-width: 0; min-height: 88px; padding: var(--sp-4); font: var(--type-title-lg); color: var(--ink-1); background: var(--surface-card); border: 3px solid var(--border-strong); border-radius: var(--r-panel); box-shadow: 0 4px 0 var(--border-strong); cursor: pointer; }
+.is-wordy .ie-choice { min-height: 60px; font: var(--type-title); }
+.ie-choice:active:enabled, .ie-tile:active:enabled { transform: translateY(3px); box-shadow: 0 1px 0 var(--border-strong); }
+.ie-choice.is-wrong { opacity: 0.4; animation: ie-wobble 0.35s; }
+.ie-choice.is-right { background: var(--success-soft); border-color: var(--success); box-shadow: 0 4px 0 var(--success); }
+.is-glowing { border-color: var(--secondary); box-shadow: 0 0 0 5px var(--secondary); }
+.ie-emoji { font-size: 2.8rem; line-height: 1; }
+.ie-choice:has(.ie-clock) { padding: 2px; }
+.ie-colour { width: 56px; height: 56px; border: 2px solid var(--ink-3); border-radius: 50%; }
+
+.ie-slots, .ie-tiles, .ie-coins { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-4); }
+.ie-slots span { display: grid; place-items: center; width: 50px; height: 58px; font: var(--type-title-lg); border-bottom: 5px solid var(--border-strong); }
+.ie-slots .is-full { border-color: var(--success); }
+.ie-tile { width: 60px; min-height: 60px; padding: 0 0 4px; border-radius: var(--r-control); }
+.ie-tile:disabled { opacity: 0.25; }
+.ie-tile.is-wobbling { animation: ie-wobble 0.35s; }
+
+.ie-till { display: grid; gap: var(--sp-4); align-content: start; width: 100%; min-height: 116px; padding: var(--sp-5); text-align: center; font: var(--type-label); background: var(--surface-sunken); border-radius: var(--r-control); }
+.ie-till.is-over { color: var(--danger-soft-ink); background: var(--danger-soft); }
+.ie-coin { width: 62px; height: 62px; padding: 0; font: var(--type-title); color: #40200c; background: #d98f5f; border: 5px double #7f431d; border-radius: 50%; cursor: pointer; }
+.ie-coin.is-gold { background: #f2ca52; border-color: #86620b; }
+.ie-coin.is-small { width: 48px; height: 48px; font-size: 15px; }
+.ie-coin:active:enabled { transform: scale(0.94); }
+.ie-coins > .ie-coin:disabled:not(.is-small) { opacity: 0.45; }
+
+.ie-prize { font-size: 6rem; line-height: 1.1; }
+.ie-prize.is-won { animation: ie-prize 0.6s var(--ease-snap); }
+
+@keyframes ie-bob { from { transform: rotate(-3deg); } to { transform: translateY(5px) rotate(3deg); } }
+@keyframes ie-wobble { 25% { transform: translateX(-7px); } 60% { transform: translateX(6px); } }
+@keyframes ie-prize { from { transform: scale(0.2) rotate(-90deg); } }

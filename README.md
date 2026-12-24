@@ -60,7 +60,7 @@ the client in `src/supabaseClient.js`.
   workout, track sets against it, and see history, per-chain progress
   charts, and an optional body-weight tracker (adults/admins only). See
   [`docs/workout-program-format.md`](docs/workout-program-format.md).
-- **Games**: thirty of them, for one person, the computer, one phone passed
+- **Games**: thirty-one of them, for one person, the computer, one phone passed
   round or several phones. See [Games](#games) below.
 - **Admin**: approve sign-ups and manage everyone's role
   (`admin` / `adult` / `kid`).
@@ -102,7 +102,8 @@ it.
 ## Games
 
 - **Alone**: Fearne Five (a word a day), Family Quiz, Pairs, Sudoku, Freecell,
-  Hangman, IQ Puzzler Pro, chess puzzles, and the arcade games Snake, Car
+  Hangman, IQ Puzzler Pro, Island Explorers (Year 1 maths, English and Maltese;
+  what it teaches is all in its `engine.js`), chess puzzles, and the arcade games Snake, Car
   Dodge, Pong, Frogger, Gem Clash, Gravity Well and Wobbly Towers.
 - **Together on one phone or online**: Chess, Checkers, Connect Four,
   Battleship, Ludo, Snakes and Ladders, Go Fish, Colour Clash, Family Dice,
